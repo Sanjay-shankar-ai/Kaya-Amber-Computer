@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{ report.meta.project_name }} — {{ report.meta.report_id }}</title>
+<style>
+  {{ embedded_fonts_css | safe }}
+
+  @page {
+    size: A4;
+    margin: 18mm 13mm 17mm 13mm;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+    color: #1F2A37;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-size: 8.6pt;
+    line-height: 1.46;
+  }
+
+  .font-display {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  /* Cover Title Block */
+  .title-block {
+    border: 1.5px solid #12263F;
+    background: #FFFFFF;
+    margin-bottom: 9px;
+  }
+  .title-block-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 11px 15px 10px 15px;
+    border-bottom: 2px solid #C9A24B;
+    background: #FBF8F2;
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: #84631B;
+    margin: 0 0 3px 0;
+  }
+  h1.doc-title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 17.5pt;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: #12263F;
+  }
+  .doc-subtitle {
+    margin: 3px 0 0 0;
+    font-size: 8.2pt;
+    color: #5B6675;
+  }
+
+  .stamp {
+    display: inline-block;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 8.2pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1.8px solid currentColor;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .stamp-sm { font-size: 6.5pt; padding: 1.5px 6px; border-width: 1.3px; }
+  .tone-ok { color: #2F7D5B; background: #EAF4EF; border-color: #2F7D5B; }
+  .tone-warn { color: #8C5C08; background: #FDF5E6; border-color: #C98A1B; }
+  .tone-risk { color: #B4402F; background: #FBECE9; border-color: #B4402F; }
+  .tone-info { color: #12263F; background: #EFE7D8; border-color: #12263F; }
+  .tone-neutral { color: #5B6675; background: #FBF8F2; border-color: #D4C6AE; }
+
+  .meta-grid { display: table; width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 7pt; }
+  .meta-cell { display: table-cell; padding: 5.5px 9px; border-right: 1px solid #E4DAC8; vertical-align: top; }
+  .meta-cell:last-child { border-right: none; }
+  .meta-label { display: block; font-size: 6pt; color: #5B6675; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .meta-val { font-weight: 600; color: #12263F; }
+
+  /* Verdict Banner */
+  .verdict-banner {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 8px 12px; border: 1px solid #E4DAC8; border-left-width: 5px;
+    margin-bottom: 9px; break-inside: avoid;
+  }
+  .verdict-delayed { border-left-color: #B4402F; background: #FBECE9; }
+  .verdict-risk { border-left-color: #C98A1B; background: #FDF5E6; }
+  .verdict-ok { border-left-color: #2F7D5B; background: #EAF4EF; }
+  .verdict-title { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 10pt; font-weight: 700; color: #12263F; margin: 0 0 2px 0; }
+
+  /* 5 Headline KPIs */
+  .kpi-grid { display: table; width: 100%; table-layout: fixed; border-spacing: 5px 0; margin: 0 -5px 9px -5px; break-inside: avoid; }
+  .kpi-card { display: table-cell; border: 1px solid #E4DAC8; border-top: 3px solid #12263F; background: #FFFFFF; padding: 6px 7.5px; vertical-align: top; }
+  .kpi-card.kpi-risk { border-top-color: #B4402F; }
+  .kpi-card.kpi-warn { border-top-color: #C9A24B; }
+  .kpi-card.kpi-ok { border-top-color: #2F7D5B; }
+  .kpi-label { font-family: "DM Sans", system-ui, sans-serif; font-size: 6.6pt; font-weight: 600; color: #5B6675; display: block; }
+  .kpi-val { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 13.5pt; font-weight: 800; color: #12263F; margin: 3px 0 2px 0; display: block; line-height: 1.08; }
+  .kpi-delta { font-size: 6.5pt; color: #5B6675; display: block; line-height: 1.25; }
+
+  /* Section Headings */
+  .section-block { margin-top: 12px; }
+  .page-break { page-break-before: always; break-before: page; }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1.5px solid #C9A24B; padding-bottom: 4px; margin-bottom: 9px;
+    break-after: avoid; page-break-after: avoid;
+  }
+  .section-num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8pt; font-weight: 600; color: #84631B; margin-right: 8px; }
+  .section-title { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 12.6pt; font-weight: 700; color: #12263F; margin: 0; }
+  .section-tag { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 6.6pt; color: #5B6675; }
+
+  h3.sub-title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 8.6pt; font-weight: 700;
+    color: #12263F; margin: 10px 0 5px 0; border-left: 3px solid #C9A24B; padding-left: 7px; break-after: avoid;
+  }
+
+  .prose-box { border: 1px solid #E4DAC8; background: #FBF8F2; padding: 8px 11px; margin-bottom: 8px; break-inside: avoid; }
+  .prose-box p { margin: 0; font-size: 8.3pt; color: #1F2A37; line-height: 1.45; }
+
+  .decisions-box { border: 1px solid #E4DAC8; border-left: 4px solid #C9A24B; background: #FFFFFF; padding: 7px 11px; margin-bottom: 8px; break-inside: avoid; }
+  .decisions-box ol, .decisions-box ul { margin: 4px 0 0 0; padding-left: 16px; }
+  .decisions-box li { margin-bottom: 2.5px; font-size: 7.9pt; line-height: 1.34; }
+
+  .toc-box { border: 1px solid #E4DAC8; border-top: 2px solid #12263F; background: #FBF8F2; padding: 7px 10px; margin-top: 8px; break-inside: avoid; }
+  .toc-cols { display: table; width: 100%; table-layout: fixed; border-spacing: 12px 0; margin: 0 -12px; }
+  .toc-col { display: table-cell; vertical-align: top; }
+  .toc-table { width: 100%; border-collapse: collapse; font-size: 7.1pt; }
+  .toc-table td { padding: 2px 3px; border-bottom: 1px dotted #D4C6AE; }
+  .toc-table tr:last-child td { border-bottom: none; }
+  .toc-page { text-align: right; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; color: #84631B; width: 38px; white-space: nowrap; }
+
+  table.data-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 7.1pt; border: 1px solid #E4DAC8; }
+  table.data-table thead { display: table-header-group; }
+  table.data-table tr { break-inside: avoid; page-break-inside: avoid; }
+  table.data-table th {
+    background: #12263F; color: #FFFFFF; font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 6.7pt; font-weight: 600; text-align: left; padding: 4.5px 5.5px; border-right: 1px solid #1A3557;
+  }
+  table.data-table th:last-child { border-right: none; }
+  table.data-table td { padding: 3.5px 5px; border-bottom: 1px solid #E4DAC8; border-right: 1px solid #EFE7D8; vertical-align: top; }
+  table.data-table td:last-child { border-right: none; }
+  table.data-table tbody tr:nth-child(even) { background: #FBF8F2; }
+  table.data-table tr.row-alert { background: #FBECE9 !important; }
+  table.data-table tr.row-warn { background: #FDF5E6 !important; }
+  table.data-table tr.row-total td { background: #EFE7D8 !important; font-weight: 700; color: #12263F; border-top: 1.5px solid #12263F; }
+  .num { text-align: right; font-family: "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; }
+
+  .chip {
+    display: inline-block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 6.1pt;
+    font-weight: 600; text-transform: uppercase; padding: 1.5px 5px; border-radius: 3px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .src-ref { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 6pt; color: #5B6675; line-height: 1.25; }
+
+  .chart-box { border: 1px solid #E4DAC8; background: #FFFFFF; padding: 7px 9px 5px 9px; margin: 7px 0 10px 0; break-inside: avoid; page-break-inside: avoid; }
+  .chart-box img { width: 100%; height: auto; display: block; }
+  .chart-caption { margin-top: 4px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 6.3pt; color: #5B6675; }
+
+  .delay-card { border: 1px solid #E4DAC8; border-left: 4px solid #C9A24B; background: #FFFFFF; padding: 7px 10px; margin-bottom: 6px; break-inside: avoid; }
+  .delay-card.suspected { border-left-color: #C98A1B; background: #FDF5E6; }
+  .delay-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+
+  .two-col { display: table; width: 100%; table-layout: fixed; border-spacing: 8px 0; margin: 0 -8px 9px -8px; }
+  .col-half { display: table-cell; vertical-align: top; }
+
+  .stat-strip { display: table; width: 100%; table-layout: fixed; border: 1px solid #E4DAC8; background: #FBF8F2; margin-bottom: 9px; break-inside: avoid; }
+  .stat-cell { display: table-cell; padding: 6px 8px; border-right: 1px solid #E4DAC8; }
+  .stat-cell:last-child { border-right: none; }
+
+  .muted { color: #5B6675; }
+  .small { font-size: 7.3pt; }
+  .mt-6 { margin-top: 5px; }
+</style>
+</head>
+<body>
+
+{# =====================================================================
+   SECTION 01 — COVER & EXECUTIVE SUMMARY
+   ===================================================================== #}
+<div class="title-block">
+  <div class="title-block-top">
+    <div>
+      <p class="eyebrow">SECTION 01 · AMBER COMPUTER · EXECUTIVE PROJECT REPORT</p>
+      <h1 class="doc-title">{{ report.meta.project_name }}</h1>
+      <p class="doc-subtitle">Client: {{ report.meta.client_name }} · Prepared by {{ report.meta.prepared_by }} · Currency: INR (excl. GST)</p>
+    </div>
+    <div style="text-align: right;">
+      <span class="stamp {% if report.cover.verdict == 'DELAYED' %}tone-risk{% elif report.cover.verdict == 'AT RISK' %}tone-warn{% else %}tone-ok{% endif %}">
+        {{ report.cover.verdict }}
+      </span>
+      <div class="mono" style="font-size: 6.5pt; color: #5B6675; margin-top: 5px;">
+        STATE HASH: {{ report.meta.state_hash }}
+      </div>
+    </div>
+  </div>
+  <div class="meta-grid">
+    <div class="meta-cell"><span class="meta-label">Project No.</span><span class="meta-val">{{ report.meta.project_id }}</span></div>
+    <div class="meta-cell"><span class="meta-label">Report ID</span><span class="meta-val">{{ report.meta.report_id }}</span></div>
+    <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-val">{{ report.meta.report_date | ind_date }}</span></div>
+    <div class="meta-cell"><span class="meta-label">Window</span><span class="meta-val">{{ report.meta.simulated_day_range }}</span></div>
+    <div class="meta-cell"><span class="meta-label">Revision</span><span class="meta-val">{{ report.meta.revision }}</span></div>
+    <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-val">{{ report.meta.prepared_by }}</span></div>
+  </div>
+</div>
+
+<div class="verdict-banner {% if report.cover.verdict == 'DELAYED' %}verdict-delayed{% elif report.cover.verdict == 'AT RISK' %}verdict-risk{% else %}verdict-ok{% endif %}">
+  <div>
+    <p class="verdict-title">
+      Project Status: {{ report.cover.verdict }} — Forecast Finish {{ report.cover.forecast_finish_range.earliest | ind_date }} to {{ report.cover.forecast_finish_range.latest | ind_date }} (Likely {{ report.cover.forecast_finish_range.likely | ind_date }})
+    </p>
+    <p style="margin: 0; font-size: 8pt; color: #1F2A37;">
+      Contract Finish: <strong class="mono">{{ report.cover.contract_finish_date | ind_date }}</strong> · Forecast Slip Range:
+      <strong class="mono">+{{ report.cover.forecast_delay_days_earliest }}d / +{{ report.cover.forecast_delay_days_likely }}d / +{{ report.cover.forecast_delay_days_latest }}d</strong> ·
+      Confidence: <strong class="mono">{% if report.cover.forecast_finish_range.confidence >= 0.85 %}High{% elif report.cover.forecast_finish_range.confidence >= 0.70 %}Medium{% else %}Low{% endif %} ({{ (report.cover.forecast_finish_range.confidence * 100)|round|int }}%)</strong>
+    </p>
+  </div>
+  <span class="stamp stamp-sm {% if report.cover.verdict == 'DELAYED' %}tone-risk{% elif report.cover.verdict == 'AT RISK' %}tone-warn{% else %}tone-ok{% endif %}">
+    {{ report.cover.verdict }}
+  </span>
+</div>
+
+<!-- 5 Key Figures: Overall Completion, Floors Built, Budget, Spent, Forecast Final Cost -->
+<div class="kpi-grid">
+  {% for kpi in report.cover.kpis %}
+  <div class="kpi-card kpi-{{ kpi.tone }}">
+    <span class="kpi-label">{{ kpi.label }}</span>
+    <span class="kpi-val">{{ kpi.formatted }}</span>
+    <span class="kpi-delta">{{ kpi.delta_text }}</span>
+    <div class="src-ref mt-6">Ref: {{ kpi.citations[0].document }} ({{ kpi.citations[0].locator }})</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="prose-box">
+  <div class="mono" style="font-size: 6.8pt; font-weight: 600; color: #84631B; text-transform: uppercase; margin-bottom: 3px;">
+    Executive Summary (Computed &amp; Number-Validated · INR excl. GST)
+  </div>
+  <p>{{ report.cover.executive_summary_narrative }}</p>
+</div>
+
+<div class="decisions-box">
+  <div class="mono" style="font-size: 7.2pt; font-weight: 600; color: #84631B; text-transform: uppercase;">
+    Decisions Needed From You (Priority Order)
+  </div>
+  <ol>
+    {% for d in report.cover.decisions_needed %}
+    <li>
+      <strong>{{ d.title }}</strong>
+      {% if d.irreversible %}<span class="chip tone-risk">Needs your approval</span>{% endif %}
+      <br />
+      <span class="small muted">
+        Owner: <strong>{{ d.owner }}</strong> · Deadline: <span class="mono">{{ d.deadline | ind_date }}</span> · Impact: {{ d.impact }}
+        {% if d.citations %} · <span class="src-ref">[{{ d.citations[0].document }} {{ d.citations[0].locator }}]</span>{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="toc-box">
+  <div class="mono" style="font-size: 6.8pt; font-weight: 600; color: #12263F; text-transform: uppercase; margin-bottom: 4px;">
+    Table of Contents (10 Sections)
+  </div>
+  <div class="toc-cols">
+    <div class="toc-col">
+      <table class="toc-table">
+        <tbody>
+          {% for entry in report.cover.toc[:5] %}
+          <tr>
+            <td class="mono" style="width: 24px; color: #84631B; font-weight: 600;">{{ entry.section_num }}</td>
+            <td><strong>{{ entry.title }}</strong></td>
+            <td class="toc-page">p. {{ entry.page_num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="toc-col">
+      <table class="toc-table">
+        <tbody>
+          {% for entry in report.cover.toc[5:] %}
+          <tr>
+            <td class="mono" style="width: 24px; color: #84631B; font-weight: 600;">{{ entry.section_num }}</td>
+            <td><strong>{{ entry.title }}</strong></td>
+            <td class="toc-page">p. {{ entry.page_num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{# =====================================================================
+   SECTION 02 — TODAY AND TO DATE
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 02</span>Today and To Date</h2>
+    <span class="section-tag">As of {{ report.today_and_to_date.report_date | ind_date }} (Day {{ report.today_and_to_date.simulated_day }})</span>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-cell">
+      <span class="meta-label">Floors Built</span>
+      <span class="mono" style="font-size:10pt; font-weight:700; color:#12263F;">{{ report.today_and_to_date.floors_built }} of {{ report.today_and_to_date.floors_total }}</span>
+      <div class="src-ref">{{ report.today_and_to_date.floors_in_progress }} in progress</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Milestones Done</span>
+      <span class="mono" style="font-size:10pt; font-weight:700; color:#12263F;">{{ report.today_and_to_date.milestones_completed_count }} / {{ report.today_and_to_date.milestones_total_count }}</span>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Deliveries On Site</span>
+      <span class="mono" style="font-size:10pt; font-weight:700; color:#2F7D5B;">{{ report.today_and_to_date.deliveries_received_count }} lines</span>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Orders &amp; Payments</span>
+      <span class="mono" style="font-size:10pt; font-weight:700; color:#12263F;">{{ report.today_and_to_date.pos_issued_count }} POs</span>
+      <div class="src-ref">{{ report.today_and_to_date.total_paid_inr | inr }} paid</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Vendor Outreach</span>
+      <span class="mono" style="font-size:10pt; font-weight:700; color:#12263F;">{{ report.today_and_to_date.emails_sent_count }} sent</span>
+      <div class="src-ref">{{ report.today_and_to_date.vendor_replies_received_count }} replies · {{ report.today_and_to_date.waiting_vendor_replies_count }} waiting</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="col-half">
+      <h3 class="sub-title">What Was Done Today ({{ report.today_and_to_date.report_date | ind_date }})</h3>
+      <div class="prose-box">
+        <ul style="margin:0; padding-left:15px; font-size:8pt;">
+          {% for item in report.today_and_to_date.done_today %}
+          <li style="margin-bottom:4px;">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-half">
+      <h3 class="sub-title">What Has Been Done Since the Beginning</h3>
+      <div class="prose-box">
+        <ul style="margin:0; padding-left:15px; font-size:8pt;">
+          {% for item in report.today_and_to_date.done_since_beginning %}
+          <li style="margin-bottom:4px;">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# =====================================================================
+   SECTION 03 — COMPLETION & BUILDING PROGRESS
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 03</span>Completion &amp; Building Progress</h2>
+    <span class="section-tag">Actual {{ "%.1f"|format(report.work_completed.overall_actual_pct) }}% vs. Planned {{ "%.1f"|format(report.work_completed.overall_planned_pct) }}% · {{ report.work_completed.floors_built }} of {{ report.work_completed.floors_total }} Floors Built</span>
+  </div>
+
+  <div class="prose-box">
+    <p>
+      <strong>How Overall Completion Is Calculated:</strong> {{ report.work_completed.calculation_method }}<br />
+      <span class="src-ref">Sources: {% for c in report.work_completed.calculation_sources %}{{ c.document }} ({{ c.locator }}){% if not loop.last %}; {% endif %}{% endfor %}</span>
+    </p>
+  </div>
+
+  <div class="two-col">
+    <div class="col-half">
+      <div class="chart-box">
+        <img src="{{ charts.completion_donut }}" alt="Overall Completion Donut" />
+        <div class="chart-caption">FIG 3.1 — Overall budget-weighted completion vs. plan.</div>
+      </div>
+    </div>
+    <div class="col-half">
+      <div class="chart-box">
+        <img src="{{ charts.floors_diagram }}" alt="Floors Built vs Remaining" />
+        <div class="chart-caption">FIG 3.2 — Building cross-section: built, in progress, and remaining levels.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.package_completion_bar }}" alt="Completion by Package" />
+    <div class="chart-caption">FIG 3.3 — Completion by package (planned vs. actual %, Source: schedule.json).</div>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.s_curve }}" alt="Planned vs Actual S-Curve" />
+    <div class="chart-caption">FIG 3.4 — Cumulative progress S-curve (Source: project.json &amp; schedule.json).</div>
+  </div>
+
+  <h3 class="sub-title">Building Floors Status (6 Floors + Roof)</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Floor</th>
+        <th>Status</th>
+        <th class="num">% Complete</th>
+        <th class="num">Products</th>
+        <th class="num">Delays</th>
+        <th>Work Remaining</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fl in report.work_completed.floors %}
+      <tr class="{% if fl.delay_count > 0 %}row-warn{% endif %}">
+        <td><strong>{{ fl.name }}</strong> <span class="mono muted">({{ fl.floor_id }})</span></td>
+        <td>
+          <span class="chip {% if fl.status == 'BUILT' %}tone-ok{% elif fl.status == 'IN_PROGRESS' %}tone-warn{% else %}tone-neutral{% endif %}">
+            {{ fl.plain_status }}
+          </span>
+        </td>
+        <td class="num"><strong>{{ "%.0f"|format(fl.pct_complete) }}%</strong></td>
+        <td class="num">{{ fl.product_count }}</td>
+        <td class="num">{{ fl.delay_count }}</td>
+        <td>{% if fl.work_remaining %}{{ fl.work_remaining[0] }}{% else %}Complete{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Progress by Package &amp; Key Milestones</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Package</th>
+        <th class="num">Planned %</th>
+        <th class="num">Actual %</th>
+        <th class="num">Variance</th>
+        <th class="num">Tasks Done</th>
+        <th>Status</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pkg in report.work_completed.packages %}
+      <tr class="{% if pkg.status == 'AT_RISK' %}row-alert{% elif pkg.status == 'SLIGHT_LAG' %}row-warn{% endif %}">
+        <td><strong>{{ pkg.package_name }}</strong> <span class="mono muted">({{ pkg.package_id }})</span></td>
+        <td class="num">{{ "%.1f"|format(pkg.planned_pct) }}%</td>
+        <td class="num"><strong>{{ "%.1f"|format(pkg.actual_pct) }}%</strong></td>
+        <td class="num">{{ "%+.1f"|format(pkg.variance_pct) }}%</td>
+        <td class="num">{{ pkg.activities_done }} / {{ pkg.activities_total }}</td>
+        <td><span class="chip {% if pkg.status in ('COMPLETED','ON_TRACK') %}tone-ok{% elif pkg.status == 'AT_RISK' %}tone-risk{% elif pkg.status == 'SLIGHT_LAG' %}tone-warn{% else %}tone-neutral{% endif %}">{{ pkg.status.replace('_', ' ') }}</span></td>
+        <td class="src-ref">{% if pkg.citations %}{{ pkg.citations[0].document }} {{ pkg.citations[0].locator }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# =====================================================================
+   SECTION 04 — PRODUCTS & SUPPLY PIPELINE
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 04</span>Products &amp; Supply Pipeline</h2>
+    <span class="section-tag">
+      Delivered {{ report.materials_status.status_counts.DELIVERED }} · On the way {{ report.materials_status.status_counts.IN_TRANSIT }} ·
+      Ordered {{ report.materials_status.status_counts.ORDERED }} · Submittal Pending {{ report.materials_status.status_counts.SUBMITTAL_PENDING }} ·
+      Still to buy {{ report.materials_status.status_counts.YET_TO_BUY }}
+    </span>
+  </div>
+
+  {% if report.materials_status.past_safe_order_alerts %}
+  <div class="verdict-banner verdict-delayed" style="margin-bottom: 9px;">
+    <div>
+      <p class="verdict-title" style="font-size: 9.2pt;">Products Past Latest Safe Order Date</p>
+      {% for item in report.materials_status.past_safe_order_alerts %}
+      <p style="margin: 2px 0 0 0; font-size: 7.9pt;">
+        <strong>{{ item.item }}</strong> <span class="mono">({{ item.material_id }})</span> — {{ item.vendor_name }}:
+        Required <span class="mono">{{ item.required_on_site_date | ind_date }}</span>; latest safe order date was
+        <strong class="mono">{{ item.latest_safe_order_date | ind_date }}</strong> (<strong class="mono">{{ item.days_past_safe_order }} days past due</strong>).
+        Cost: <span class="mono">{{ item.cost_inr | inr }}</span> (excl. GST).
+      </p>
+      {% endfor %}
+    </div>
+    <span class="stamp stamp-sm tone-risk">ORDER OVERDUE</span>
+  </div>
+  {% endif %}
+
+  <div class="chart-box">
+    <img src="{{ charts.products_stacked_bar }}" alt="Products Used vs On Site vs On the Way vs Still to Buy" />
+    <div class="chart-caption">FIG 4.1 — Share of required quantity installed, available on site, on the way, ordered, and still to buy (Source: materials_bom.json).</div>
+  </div>
+
+  {% set mat_groups = [
+    ("Not Ordered Yet — Latest Safe Order Dates", report.materials_status.yet_to_buy, "tone-risk"),
+    ("Waiting for Drawing Approval (Submittal Pending)", report.materials_status.submittal_pending, "tone-warn"),
+    ("Ordered — In Factory Production", report.materials_status.ordered, "tone-info"),
+    ("On the Way — Shipped From Plant", report.materials_status.in_transit, "tone-info"),
+    ("Delivered & Installed On Site", report.materials_status.delivered, "tone-ok")
+  ] %}
+
+  {% for g_title, g_rows, g_tone in mat_groups %}
+  <h3 class="sub-title">{{ g_title }} ({{ g_rows|length }})</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product (Code)</th>
+        <th>Used / Site / Transit / Ord / Buy</th>
+        <th>Vendor</th>
+        <th>Delivery Range</th>
+        <th>Req. On Site</th>
+        <th class="num">Cost (INR)</th>
+        <th>Status / Safe Order</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in g_rows %}
+      <tr class="{% if m.status_flag == 'PAST_ORDER_DEADLINE' %}row-alert{% elif m.status_flag == 'RISK' %}row-warn{% endif %}">
+        <td>
+          <strong>{{ m.item }}</strong> <span class="mono muted">({{ m.material_id }})</span>
+          <div class="src-ref">{{ m.citations[0].document }} {{ m.citations[0].locator }}</div>
+        </td>
+        <td class="mono">{{ m.qty_installed }} / {{ m.qty_on_site }} / {{ m.qty_in_transit }} / {{ m.qty_ordered }} / {{ m.qty_to_buy }} {{ m.unit }}</td>
+        <td>{{ m.vendor_name }}</td>
+        <td class="mono">{{ m.expected_delivery_range | ind_date }}</td>
+        <td class="mono">{{ m.required_on_site_date | ind_date }}</td>
+        <td class="num">{{ m.cost_inr | inr }}</td>
+        <td>
+          {% if m.status_flag == 'PAST_ORDER_DEADLINE' %}
+            <span class="chip tone-risk">PAST SAFE ORDER</span>
+            <div class="mono" style="font-size:6pt; color:#B4402F;">Safe: {{ m.latest_safe_order_date | ind_date }} (+{{ m.days_past_safe_order }}d)</div>
+          {% elif m.latest_safe_order_date %}
+            <span class="chip tone-warn">BUY SOON</span>
+            <div class="mono" style="font-size:6pt; color:#5B6675;">Safe by {{ m.latest_safe_order_date | ind_date }}</div>
+          {% elif m.status_flag == 'RISK' %}
+            <span class="chip tone-risk">DELAYED</span>
+          {% else %}
+            <span class="chip {{ g_tone }}">{{ m.plain_status or m.status.replace('_',' ') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</div>
+
+{# =====================================================================
+   SECTION 05 — BUDGET & COST EXPOSURE
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 05</span>Budget &amp; Cost Exposure</h2>
+    <span class="section-tag">Allocated vs. Committed vs. Paid · INR (excl. GST)</span>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-cell">
+      <span class="meta-label">Allocated Budget</span>
+      <span class="mono" style="font-size:9.6pt; font-weight:600; color:#12263F;">{{ report.cost_and_budget.total_budget_inr | inr }}</span>
+      <div class="src-ref">{{ report.cost_and_budget.total_budget_inr | inr_compact }}</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Committed (POs)</span>
+      <span class="mono" style="font-size:9.6pt; font-weight:600; color:#12263F;">{{ report.cost_and_budget.committed_inr | inr }}</span>
+      <div class="src-ref">{{ report.cost_and_budget.committed_inr | inr_compact }}</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Spent to Date (Paid)</span>
+      <span class="mono" style="font-size:9.6pt; font-weight:600; color:#2F7D5B;">{{ report.cost_and_budget.spent_to_date_inr | inr }}</span>
+      <div class="src-ref">Invoiced: {{ report.cost_and_budget.invoiced_inr | inr }}</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Remaining</span>
+      <span class="mono" style="font-size:9.6pt; font-weight:600; color:#12263F;">{{ report.cost_and_budget.remaining_budget_inr | inr }}</span>
+      <div class="src-ref">{{ report.cost_and_budget.remaining_budget_inr | inr_compact }}</div>
+    </div>
+    <div class="stat-cell">
+      <span class="meta-label">Forecast Final (EAC)</span>
+      <span class="mono" style="font-size:9.6pt; font-weight:600; color:#12263F;">{{ report.cost_and_budget.forecast_at_completion_inr | inr }}</span>
+      <div class="src-ref">Var: {{ report.cost_and_budget.variance_inr | inr_signed }} ({{ "%+.2f"|format(report.cost_and_budget.variance_pct) }}%)</div>
+    </div>
+  </div>
+
+  <div class="prose-box">
+    <p>
+      <strong>Estimated Cost of Delay Exposure:</strong>
+      {% if report.cost_and_budget.cost_of_delay.available %}
+        <strong class="mono" style="color:#B4402F;">{{ report.cost_and_budget.cost_of_delay.display_text }}</strong>.<br />
+        <span class="small muted">Basis: {{ report.cost_and_budget.cost_of_delay.basis }}
+        {% if report.cost_and_budget.cost_of_delay.citations %} · Source: {{ report.cost_and_budget.cost_of_delay.citations[0].document }} ({{ report.cost_and_budget.cost_of_delay.citations[0].locator }}){% endif %}</span>
+      {% else %}
+        <strong class="mono">Data not available</strong> — {{ report.cost_and_budget.cost_of_delay.basis }}
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.budget_vs_actual }}" alt="Budget vs Committed vs Spent vs Forecast by Package" />
+    <div class="chart-caption">FIG 5.1 — Allocated budget vs. forecast EAC vs. committed POs vs. paid spend (₹ Crore, excl. GST).</div>
+  </div>
+
+  <h3 class="sub-title">Package Cost Breakdown (INR, excl. GST)</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Package</th>
+        <th class="num">Allocated</th>
+        <th class="num">Committed</th>
+        <th class="num">Spent (Paid)</th>
+        <th class="num">Remaining</th>
+        <th class="num">Forecast EAC</th>
+        <th class="num">Variance</th>
+        <th class="num">Var %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in report.cost_and_budget.packages %}
+      <tr>
+        <td><strong>{{ p.package_name }}</strong> <span class="mono muted">({{ p.package_id }})</span></td>
+        <td class="num">{{ p.budget_inr | inr }}</td>
+        <td class="num">{{ p.committed_inr | inr }}</td>
+        <td class="num">{{ p.spent_inr | inr }}</td>
+        <td class="num">{{ p.remaining_budget_inr | inr }}</td>
+        <td class="num">{{ p.forecast_inr | inr }}</td>
+        <td class="num">{{ p.variance_inr | inr_signed }}</td>
+        <td class="num">{{ "%+.1f"|format(p.variance_pct) }}%</td>
+      </tr>
+      {% endfor %}
+      <tr class="row-total">
+        <td>TOTAL PROJECT ALPHA (RECONCILED · EXCL. GST)</td>
+        <td class="num">{{ report.cost_and_budget.total_budget_inr | inr }}</td>
+        <td class="num">{{ report.cost_and_budget.committed_inr | inr }}</td>
+        <td class="num">{{ report.cost_and_budget.spent_to_date_inr | inr }}</td>
+        <td class="num">{{ report.cost_and_budget.remaining_budget_inr | inr }}</td>
+        <td class="num">{{ report.cost_and_budget.forecast_at_completion_inr | inr }}</td>
+        <td class="num">{{ report.cost_and_budget.variance_inr | inr_signed }}</td>
+        <td class="num">{{ "%+.2f"|format(report.cost_and_budget.variance_pct) }}%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+{# =====================================================================
+   SECTION 06 — DELAY ANALYSIS (BY VENDOR & CAUSE)
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 06</span>Delay Analysis (By Vendor &amp; Cause)</h2>
+    <span class="section-tag">{{ report.delay_analysis.known_causes|length }} Confirmed · {{ report.delay_analysis.suspected_causes|length }} Suspected</span>
+  </div>
+
+  <div class="prose-box">
+    <p>{{ report.delay_analysis.delay_narrative }}</p>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.delay_by_vendor }}" alt="Delay Attribution by Vendor" />
+    <div class="chart-caption">FIG 6.1 — Delay attribution by vendor showing which vendor caused each delay (days late &amp; finish-date impact).</div>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.delay_by_cause }}" alt="Delay Attribution by Root Cause" />
+    <div class="chart-caption">FIG 6.2 — Delay attribution by root cause (amber bars include suspected items marked Needs human review).</div>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.gantt }}" alt="Critical-Path Schedule Forecast Ranges" />
+    <div class="chart-caption">FIG 6.3 — Planned baseline vs. earliest / likely / latest forecast ranges (Source: schedule.json &amp; delay_events.json).</div>
+  </div>
+
+  <h3 class="sub-title">Confirmed Delay Causes (Verified Evidence)</h3>
+  {% for d in report.delay_analysis.known_causes %}
+  <div class="delay-card">
+    <div class="delay-head">
+      <div>
+        <strong>{{ d.material_or_equipment }}</strong>
+        <span class="mono muted">({{ d.material_id or d.delay_id }})</span> ·
+        <span class="small">Vendor: <strong>{{ d.vendor_name }}</strong> {% if d.vendor_id %}<span class="mono muted">({{ d.vendor_id }})</span>{% endif %}</span>
+      </div>
+      <div>
+        {% if d.is_critical_path %}<span class="chip tone-risk">Controls Finish Date</span>{% endif %}
+        <span class="chip tone-warn">+{{ d.days_late }}d Late</span>
+        <span class="chip tone-ok">{% if d.confidence >= 0.85 %}High{% else %}Medium{% endif %} Conf ({{ (d.confidence * 100)|round|int }}%)</span>
+      </div>
+    </div>
+    <div class="small" style="margin-bottom:3px;">
+      <strong>Root Cause:</strong> {{ d.root_cause_category }} — {{ d.root_cause_detail }}
+    </div>
+    <div class="mono small muted">
+      Planned: {{ d.planned_date | ind_date }} | Forecast Range: <strong>{{ d.forecast_range.earliest | ind_date }} / {{ d.forecast_range.likely | ind_date }} / {{ d.forecast_range.latest | ind_date }}</strong> |
+      Finish Impact: <strong>+{{ d.impact_on_finish_days }}d</strong>
+    </div>
+    <div class="src-ref mt-6">
+      Sources: {% for c in d.citations %}[{{ c.document }} {{ c.locator }}]{% if not loop.last %}, {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <h3 class="sub-title">Suspected Delay Causes — Needs Human Review</h3>
+  {% for d in report.delay_analysis.suspected_causes %}
+  <div class="delay-card suspected">
+    <div class="delay-head">
+      <div>
+        <strong>{{ d.material_or_equipment }}</strong>
+        <span class="mono muted">({{ d.material_id or d.delay_id }})</span> ·
+        <span class="small">Vendor: <strong>{{ d.vendor_name }}</strong> {% if d.vendor_id %}<span class="mono muted">({{ d.vendor_id }})</span>{% endif %}</span>
+      </div>
+      <div>
+        <span class="stamp stamp-sm tone-warn">NEEDS HUMAN REVIEW</span>
+        <span class="chip tone-warn">Low Conf ({{ (d.confidence * 100)|round|int }}%)</span>
+      </div>
+    </div>
+    <div class="small" style="margin-bottom:3px;">
+      <strong>Suspected Cause (Unconfirmed):</strong> {{ d.root_cause_category }} — {{ d.root_cause_detail }}
+    </div>
+    <div class="mono small muted">
+      Planned: {{ d.planned_date | ind_date }} | Estimated Range: {{ d.forecast_range.earliest | ind_date }} / {{ d.forecast_range.likely | ind_date }} / {{ d.forecast_range.latest | ind_date }}
+    </div>
+    <div class="src-ref mt-6">
+      Sources: {% for c in d.citations %}[{{ c.document }} {{ c.locator }}]{% if not loop.last %}, {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# =====================================================================
+   SECTION 07 — VENDORS & PAST PURCHASE HISTORY
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 07</span>Vendors &amp; Past Purchase History</h2>
+    <span class="section-tag">{{ report.vendors.total_vendors }} Verified Vendors · Top Share {{ "%.1f"|format(report.vendors.top_vendor_share_pct) }}%</span>
+  </div>
+
+  <div class="chart-box">
+    <img src="{{ charts.vendor_spend }}" alt="Spend Concentration by Vendor" />
+    <div class="chart-caption">FIG 7.1 — Committed order value share and reliability standing by vendor (Source: purchase_orders.json &amp; vendors.json).</div>
+  </div>
+
+  <h3 class="sub-title">Vendor Directory &amp; Financial Standing</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Vendor (Code)</th>
+        <th>Items Supplied</th>
+        <th class="num">Order Value</th>
+        <th class="num">Paid</th>
+        <th class="num">Outstanding</th>
+        <th class="num">On-Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in report.vendors.directory %}
+      <tr class="{% if v.reliability_flag == 'AT_RISK' %}row-alert{% elif v.reliability_flag == 'INSUFFICIENT_DATA' %}row-warn{% endif %}">
+        <td>
+          <strong>{{ v.vendor_name }}</strong> <span class="mono muted">({{ v.vendor_id }})</span><br />
+          <span class="muted">{{ v.category }}</span>
+        </td>
+        <td>{{ v.items_supplied|join('; ') }}</td>
+        <td class="num">{{ v.total_po_value_inr | inr }}</td>
+        <td class="num">{{ v.paid_inr | inr }}</td>
+        <td class="num">{{ v.outstanding_inr | inr }}</td>
+        <td class="num">{{ v.on_time_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Past Purchase Value by Vendor (Dataset Records Only)</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Vendor (Code)</th>
+        <th>Prior Projects, Periods &amp; Purchase Values (INR, excl. GST)</th>
+        <th style="width: 18%;">Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in report.vendors.directory %}
+      <tr>
+        <td><strong>{{ v.vendor_name }}</strong> <span class="mono muted">({{ v.vendor_id }})</span></td>
+        <td>{{ v.prior_history_note }}</td>
+        <td class="src-ref">{{ v.citations[0].document }} {{ v.citations[0].locator }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# =====================================================================
+   SECTION 08 — NEXT FOLLOW-UPS & APPROVALS
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 08</span>Next Follow-Ups &amp; Approvals</h2>
+    <span class="section-tag">Nothing Is Sent Without Human Approval</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Pri</th>
+        <th>Action</th>
+        <th>Owner</th>
+        <th>Deadline</th>
+        <th class="num">Days Saved</th>
+        <th>Cost Impact</th>
+        <th>Approval Status</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in report.actions_and_approvals.recommended_actions %}
+      <tr>
+        <td class="mono"><strong>P{{ a.priority }}</strong></td>
+        <td><strong>{{ a.title }}</strong></td>
+        <td>{{ a.owner }}</td>
+        <td class="mono">{{ a.deadline | ind_date }}</td>
+        <td class="num">+{{ a.expected_days_recovered }}d</td>
+        <td>{{ a.cost_impact_display }}</td>
+        <td>
+          <span class="chip {% if a.approval_status == 'APPROVED' %}tone-ok{% elif a.approval_status == 'PENDING' %}tone-warn{% else %}tone-neutral{% endif %}">
+            {% if a.approval_status == 'PENDING' %}Needs your approval{% else %}{{ a.approval_status.replace('_',' ') }}{% endif %}
+          </span>
+        </td>
+        <td class="src-ref">{% if a.citations %}{{ a.citations[0].document }} {{ a.citations[0].locator }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="col-half">
+      <h3 class="sub-title">Waiting for Your Approval ({{ report.actions_and_approvals.approvals_pending|length }})</h3>
+      {% if report.actions_and_approvals.approvals_pending %}
+      <table class="data-table">
+        <thead><tr><th>Summary</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for ap in report.actions_and_approvals.approvals_pending %}
+          <tr class="row-warn">
+            <td>{{ ap.summary }} <span class="mono muted">({{ ap.approval_id }})</span></td>
+            <td><span class="chip tone-warn">Needs your approval</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="prose-box"><p class="small muted">No pending email drafts waiting for sign-off right now.</p></div>
+      {% endif %}
+    </div>
+    <div class="col-half">
+      <h3 class="sub-title">Waiting for Vendor Reply ({{ report.actions_and_approvals.waiting_vendor_replies|length }})</h3>
+      {% if report.actions_and_approvals.waiting_vendor_replies %}
+      <table class="data-table">
+        <thead><tr><th>Product &amp; Vendor</th><th>Status</th><th>Sent</th></tr></thead>
+        <tbody>
+          {% for w in report.actions_and_approvals.waiting_vendor_replies %}
+          <tr>
+            <td><strong>{{ w.vendor_name }}</strong> <span class="mono muted">({{ w.material_id }})</span></td>
+            <td><span class="chip tone-info">{{ w.status }}</span></td>
+            <td class="mono">{{ w.sent_day }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="prose-box"><p class="small muted">No emails are currently waiting for a vendor reply.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# =====================================================================
+   SECTION 09 — TOTAL PROJECT ANALYSIS
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 09</span>Total Project Analysis</h2>
+    <span class="section-tag">Will It Finish on Time? {{ report.finish_forecast.direct_answer }}</span>
+  </div>
+
+  <div class="verdict-banner {% if report.finish_forecast.direct_answer == 'No' %}verdict-delayed{% elif report.finish_forecast.direct_answer == 'At risk' %}verdict-risk{% else %}verdict-ok{% endif %}">
+    <div>
+      <p class="verdict-title">Will Project Alpha Finish on Time? {{ report.finish_forecast.direct_answer }}</p>
+      <p style="margin:0; font-size:8.2pt;">{{ report.finish_forecast.forecast_narrative }}</p>
+    </div>
+    <span class="stamp stamp-sm {% if report.finish_forecast.direct_answer == 'No' %}tone-risk{% elif report.finish_forecast.direct_answer == 'At risk' %}tone-warn{% else %}tone-ok{% endif %}">
+      {{ report.finish_forecast.direct_answer }}
+    </span>
+  </div>
+
+  <div class="two-col">
+    <div class="col-half">
+      <h3 class="sub-title">What Has Gone Well</h3>
+      <div class="prose-box" style="background:#EAF4EF; border-color:#2F7D5B;">
+        <ul style="margin:0; padding-left:15px; font-size:7.8pt;">
+          {% for item in report.finish_forecast.what_went_well %}
+          <li style="margin-bottom:3px;">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-half">
+      <h3 class="sub-title">Main Project Risks</h3>
+      <div class="prose-box" style="background:#FBECE9; border-color:#B4402F;">
+        <ul style="margin:0; padding-left:15px; font-size:7.8pt;">
+          {% for item in report.finish_forecast.main_risks %}
+          <li style="margin-bottom:3px;">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Scenarios — Without vs. With Recommended Actions</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Scenario</th>
+        <th>Assumptions &amp; Actions</th>
+        <th>Finish Range (Earliest / Likely / Latest)</th>
+        <th class="num">Days Saved</th>
+        <th class="num">Added Cost</th>
+        <th>Confidence</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sc in report.finish_forecast.scenarios %}
+      <tr class="{% if loop.index == 2 %}row-warn{% endif %}">
+        <td><strong>{{ sc.name }}</strong></td>
+        <td>{{ sc.description }}</td>
+        <td class="mono">{{ sc.finish_range.earliest | ind_date }} / <strong>{{ sc.finish_range.likely | ind_date }}</strong> / {{ sc.finish_range.latest | ind_date }}</td>
+        <td class="num"><strong>{% if sc.recovered_days > 0 %}+{{ sc.recovered_days }}d{% else %}0d{% endif %}</strong></td>
+        <td class="num">{{ sc.incremental_cost_inr | inr }}</td>
+        <td class="mono">{{ (sc.finish_range.confidence * 100)|round|int }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="decisions-box">
+    <div class="mono" style="font-size: 7.2pt; font-weight: 600; color: #12263F; text-transform: uppercase;">
+      What Would Have to Happen to Finish on Time ({{ report.finish_forecast.contract_finish_date | ind_date }})
+    </div>
+    <ol>
+      {% for cond in report.finish_forecast.conditions_for_on_time %}
+      <li>{{ cond }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+
+{# =====================================================================
+   SECTION 10 — SOURCES, ASSUMPTIONS & LIMITATIONS
+   ===================================================================== #}
+<div class="section-block page-break">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-num">SECTION 10</span>Sources, Assumptions &amp; Limitations</h2>
+    <span class="section-tag">Overall Confidence {{ (report.agent_trail.overall_confidence.score * 100)|round|int }}% · {{ report.agent_trail.sources_appendix|length }} Sources</span>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-cell"><span class="meta-label">Plan Versions</span><span class="mono" style="font-size:10.5pt; font-weight:700;">{{ report.agent_trail.plan_versions_count }}</span></div>
+    <div class="stat-cell"><span class="meta-label">Restarts Survived</span><span class="mono" style="font-size:10.5pt; font-weight:700; color:#12263F;">{{ report.agent_trail.restarts_survived }}</span></div>
+    <div class="stat-cell">
+      <span class="meta-label">Duplicate Sends</span>
+      <span class="mono" style="font-size:10.5pt; font-weight:700; color:#2F7D5B;">{{ report.agent_trail.duplicate_actions_executed }}</span>
+      <div class="src-ref">{{ report.agent_trail.duplicates_blocked_by_lock }} blocked</div>
+    </div>
+    <div class="stat-cell"><span class="meta-label">Verified Sources</span><span class="mono" style="font-size:10.5pt; font-weight:700;">{{ report.agent_trail.sources_appendix|length }}</span></div>
+    <div class="stat-cell">
+      <span class="meta-label">AI Compute Cost</span>
+      <span class="mono" style="font-size:10pt; font-weight:600; color:#12263F;">{{ report.agent_trail.total_cost_inr | inr_dec }}</span>
+      <div class="src-ref">{{ report.agent_trail.total_llm_calls }} calls</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="col-half">
+      <h3 class="sub-title">Data Gaps &amp; Limitations</h3>
+      <div class="prose-box" style="background:#FDF5E6; border-color:#C98A1B;">
+        <ul style="margin:0; padding-left:15px; font-size:7.4pt;">
+          {% for lim in report.agent_trail.limitations %}
+          <li style="margin-bottom:3px;">{{ lim }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-half">
+      <h3 class="sub-title">Assumptions &amp; Confidence Basis</h3>
+      <div class="prose-box">
+        <p style="font-size:7.6pt;"><strong>Overall Confidence ({{ (report.agent_trail.overall_confidence.score * 100)|round|int }}%):</strong> {{ report.agent_trail.overall_confidence.rationale }}</p>
+        <ul style="margin:5px 0 0 0; padding-left:15px; font-size:7.3pt; color:#5B6675;">
+          {% for a in report.agent_trail.assumptions %}
+          <li>{{ a }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Verified Sources Appendix ({{ report.agent_trail.sources_appendix|length }} Citations)</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 6%;">#</th>
+        <th style="width: 28%;">Source Document</th>
+        <th style="width: 20%;">Locator</th>
+        <th>Verified Excerpt</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in report.agent_trail.sources_appendix %}
+      <tr>
+        <td class="mono">[{{ loop.index }}]</td>
+        <td class="mono"><strong>{{ c.document }}</strong></td>
+        <td class="mono">{{ c.locator }}</td>
+        <td>{{ c.excerpt }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

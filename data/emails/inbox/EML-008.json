@@ -1,0 +1,16 @@
+{
+  "email_id": "EML-008",
+  "date": "2026-08-09",
+  "sim_day": 1,
+  "from": "bids@meridianswg.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-002",
+  "related_entities": [
+    "PKG-SWG-480V",
+    "BID-002",
+    "ACT-105"
+  ],
+  "subject": "URGENT Factory Allocation Notice \u2014 BID-002 (480V Switchgear Lead Time Update)",
+  "body": "Following up on our BID-002 (\u20b911,85,00,000 excl. GST for MSW-480V-65K): although the bid form listed 2027-03-01, our breaker sub-assembly plant just confirmed a 6-week copper breaker allocation backlog. Realistic FOB Jobsite delivery for Project Alpha is now 2027-04-28 (44 days AFTER 2027-03-15) unless expedited later.",
+  "attachments": []
+}

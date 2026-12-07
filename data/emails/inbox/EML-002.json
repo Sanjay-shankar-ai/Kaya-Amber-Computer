@@ -1,0 +1,14 @@
+{
+  "email_id": "EML-002",
+  "date": "2026-08-05",
+  "sim_day": 1,
+  "from": "submittals@cascadecooling.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-005",
+  "related_entities": [
+    "SUB-014"
+  ],
+  "subject": "SUB-014 CRAH Coil Performance Curves Delay",
+  "body": "We hit a small backlog in thermal modeling for the 300kW CCC-CRAH-300 units (SUB-014). Expecting to send submittal package early next week. Let us know if Data Hall A dates moved.",
+  "attachments": []
+}

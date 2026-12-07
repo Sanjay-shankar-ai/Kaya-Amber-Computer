@@ -1,0 +1,56 @@
+/* ==========================================================================
+   AMBER COMPUTER — Architectural Light Design Tokens (Single Source of Truth)
+   Warm beige canvas, crisp paper surfaces, deep architectural navy,
+   and restrained soft gold accents. Light theme only.
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --color-beige: #F5EFE4;
+  --color-beige-subtle: #EFE7D8;
+  --color-paper: #FBF8F2;
+  --color-white: #FFFFFF;
+  --color-sand: #E4DAC8;
+  --color-sand-strong: #D4C6AE;
+
+  /* Brand Navy */
+  --color-navy: #12263F;
+  --color-navy-hover: #1A3557;
+  --color-navy-deep: #0B1A2E;
+  --color-navy-tint: rgba(18, 38, 63, 0.06);
+
+  /* Soft Gold Accent (small accents only: rules, underlines, icons, dots) */
+  --color-gold: #C9A24B;
+  --color-gold-hover: #B38C37;
+  --color-gold-soft: rgba(201, 162, 75, 0.14);
+  --color-gold-ink: #84631B; /* WCAG AA >= 4.5:1 on beige/paper when small accent text is needed */
+
+  /* Typography Ink */
+  --color-text: #1F2A37;
+  --color-muted: #5B6675; /* WCAG AA 5.12:1 on #F5EFE4, 5.53:1 on #FBF8F2 */
+
+  /* Functional Status Colors (Status Indicators Only) */
+  --color-success: #2F7D5B;
+  --color-success-bg: #EAF4EF;
+  --color-success-border: rgba(47, 125, 91, 0.28);
+
+  --color-warning: #C98A1B;
+  --color-warning-ink: #8C5C08; /* WCAG AA readable amber text on light surfaces */
+  --color-warning-bg: #FDF5E6;
+  --color-warning-border: rgba(201, 138, 27, 0.34);
+
+  --color-risk: #B4402F;
+  --color-risk-bg: #FBECE9;
+  --color-risk-border: rgba(180, 64, 47, 0.30);
+
+  /* Shape & Elevation */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-sm: 0 1px 2px rgba(18, 38, 63, 0.05);
+  --shadow-md: 0 8px 24px rgba(18, 38, 63, 0.07);
+  --shadow-lg: 0 16px 40px rgba(11, 26, 46, 0.10);
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 200ms cubic-bezier(0.2, 0, 0, 1);
+}

@@ -1,0 +1,45 @@
+{
+  "specialist_id": "schedule-risk-scorer",
+  "display_name": "Delivery & Schedule Risk Scorer",
+  "version": "1.0.0",
+  "description": "Evaluates overdue submittals and vendor bid delivery dates against CPM critical path, total float, milestone deadlines, and latest vendor inbox emails to rank which items genuinely put the project schedule at risk.",
+  "transport": {
+    "mode": "stdio",
+    "command": "python",
+    "args": ["-m", "src.mcp_gateway"],
+    "http_url_env": "AMBER_MCP_URL"
+  },
+  "mcp_tools": [
+    {
+      "name": "score_submittal_schedule_risk",
+      "description": "Rank overdue submittals by real CPM critical-path impact, cross-referencing submittal_log.csv, schedule.json, and emails/inbox.",
+      "input_schema": {
+        "type": "object",
+        "required": ["as_of_date"],
+        "properties": {
+          "as_of_date": { "type": "string", "description": "Current simulated project date (YYYY-MM-DD)" },
+          "overdue_gt_days": { "type": "integer", "default": 7, "description": "Filter submittals overdue by strictly more than N days" }
+        }
+      },
+      "output_schema_ref": "ScheduleRiskReport"
+    },
+    {
+      "name": "score_package_delivery_risk",
+      "description": "Assess schedule/milestone delivery risk for every vendor bid on a procurement package using schedule.json, bid PDFs, and latest inbox notices.",
+      "input_schema": {
+        "type": "object",
+        "required": ["package_id", "target_date"],
+        "properties": {
+          "package_id": { "type": "string", "description": "Equipment package ID, e.g. PKG-SWG-480V" },
+          "target_date": { "type": "string", "description": "Hard contractual delivery date (YYYY-MM-DD)" }
+        }
+      },
+      "output_schema_ref": "ScheduleRiskReport"
+    }
+  ],
+  "domain_tags": ["schedule", "critical_path", "float", "submittals", "delivery_risk", "switchgear"],
+  "entity_types": ["submittal", "bid", "activity", "equipment_package"],
+  "conflict_dimensions": ["schedule_feasibility", "milestone_breach", "lead_time_slip"],
+  "side_effects": false,
+  "default_timeout_sec": 45
+}

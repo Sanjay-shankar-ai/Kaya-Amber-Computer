@@ -1,0 +1,13 @@
+# Reverse-proxy template for exposing Docker backend + continuous MCP Gateway with automatic HTTPS.
+# Copy to Caddyfile on your server and replace yourdomain.com with your real DNS domain pointing to the VPS.
+
+api.yourdomain.com {
+	reverse_proxy 127.0.0.1:8000
+}
+
+mcp.yourdomain.com {
+	# Streamable HTTP requires unbuffered SSE / streaming support (Caddy handles this automatically)
+	reverse_proxy 127.0.0.1:8100 {
+		flush_interval -1
+	}
+}

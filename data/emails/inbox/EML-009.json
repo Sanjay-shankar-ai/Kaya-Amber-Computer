@@ -1,0 +1,17 @@
+{
+  "email_id": "EML-009",
+  "date": "2026-08-08",
+  "sim_day": 1,
+  "from": "quotes@voltedgedist.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-004",
+  "related_entities": [
+    "PKG-SWG-480V",
+    "BID-004"
+  ],
+  "subject": "VoltEdge BID-004 Cover Note",
+  "body": "Submitting our budget quote (\u20b911,35,00,000 excl. GST for VED-LV-480). Please note UL 65kAIC short-circuit certification and firm ship date are still TBD pending lab audit.",
+  "attachments": [
+    "bids/BID-004-VoltEdge-Distribution.pdf"
+  ]
+}

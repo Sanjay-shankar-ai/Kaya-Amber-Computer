@@ -1,0 +1,458 @@
+[
+  {
+    "vendor_id": "VND-001",
+    "vendor_name": "Apex Power Systems",
+    "trade": "Electrical Switchgear",
+    "contact_name": "Jordan Patel",
+    "email": "sales@apexpower.example.com",
+    "typical_lead_weeks": 24,
+    "approved_models": [
+      "APX-SWG-480A",
+      "APX-SWG-480C",
+      "APX-PNL-800"
+    ],
+    "category": "Switchgear & Panelboards",
+    "on_time_delivery_rate": 0.82,
+    "avg_lead_time_days": 168,
+    "reply_profile": {
+      "behavior": "vague_reply",
+      "typical_response_days": 3,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Slow to commit to binding copper-bus redesign dates; often sends tentative estimates."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q2\u2013Q4",
+        "po_count": 3,
+        "total_value_inr": 136000000
+      },
+      {
+        "project": "Project Cedar 16MW",
+        "period": "2025 Q1\u2013Q3",
+        "po_count": 2,
+        "total_value_inr": 79000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-002",
+    "vendor_name": "Meridian Switchgear Works",
+    "trade": "Electrical Switchgear",
+    "contact_name": "Elena Rostova",
+    "email": "bids@meridianswg.example.com",
+    "typical_lead_weeks": 28,
+    "approved_models": [
+      "MSW-480V-65K",
+      "MSW-480V-42K",
+      "MSW-TIE-4000"
+    ],
+    "category": "Switchgear & Power Gear",
+    "on_time_delivery_rate": 0.76,
+    "avg_lead_time_days": 196,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 2,
+      "expedite_available": true,
+      "expedite_days_saved": 24,
+      "expedite_cost_inr": 2950000,
+      "reliability_notes": "Responds with factory slot ranges and an air-freight expedite option once escalated."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Cedar 16MW",
+        "period": "2025 Q1\u2013Q4",
+        "po_count": 2,
+        "total_value_inr": 200000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-003",
+    "vendor_name": "Northstar Electrical Supply",
+    "trade": "Electrical Switchgear & Distribution",
+    "contact_name": "Marcus Vance",
+    "email": "estimating@northstarelec.example.com",
+    "typical_lead_weeks": 26,
+    "approved_models": [
+      "NES-SG480-PRO",
+      "NES-PDU-400",
+      "NES-XFMR-2500"
+    ],
+    "category": "Medium Voltage & PDUs",
+    "on_time_delivery_rate": 0.95,
+    "avg_lead_time_days": 182,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 1,
+      "expedite_available": true,
+      "expedite_days_saved": 14,
+      "expedite_cost_inr": 1250000,
+      "reliability_notes": "Highly responsive supplier; confirms production slots rapidly upon PO inquiry."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q1\u2013Q3",
+        "po_count": 4,
+        "total_value_inr": 158800000
+      },
+      {
+        "project": "Project Horizon 8MW",
+        "period": "2025 Q2\u2013Q4",
+        "po_count": 2,
+        "total_value_inr": 94000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-004",
+    "vendor_name": "VoltEdge Distribution",
+    "trade": "Electrical Distribution",
+    "contact_name": "Dana Morales",
+    "email": "",
+    "typical_lead_weeks": 30,
+    "approved_models": [
+      "VED-LV-480",
+      "VED-RPP-225"
+    ],
+    "category": "Electrical Distribution",
+    "on_time_delivery_rate": null,
+    "avg_lead_time_days": 210,
+    "reply_profile": {
+      "behavior": "silent",
+      "typical_response_days": null,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Verified contact email missing from dataset; no automated reply expected."
+    },
+    "prior_purchase_history": []
+  },
+  {
+    "vendor_id": "VND-005",
+    "vendor_name": "Cascade Cooling Corp",
+    "trade": "Mechanical / Chilled Water CRAH",
+    "contact_name": "Liam Chen",
+    "email": "submittals@cascadecooling.example.com",
+    "typical_lead_weeks": 22,
+    "approved_models": [
+      "CCC-CRAH-300",
+      "CCC-CHLR-1200",
+      "CCC-PMP-450"
+    ],
+    "category": "Chillers & Cooling",
+    "on_time_delivery_rate": 0.86,
+    "avg_lead_time_days": 154,
+    "reply_profile": {
+      "behavior": "asks_for_info",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "clarification_needed": "Confirm chilled-water glycol mix percentage and Floor 4 structural curb load limit before releasing CRAH production.",
+      "reliability_notes": "Requests engineering clarification before locking manufacturing slots."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q2\u20132025 Q1",
+        "po_count": 3,
+        "total_value_inr": 264500000
+      },
+      {
+        "project": "Project Horizon 8MW",
+        "period": "2025 Q1\u2013Q4",
+        "po_count": 2,
+        "total_value_inr": 146000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-006",
+    "vendor_name": "Helios Power & Controls",
+    "trade": "Standby Generators & ATS",
+    "contact_name": "Priya Nair",
+    "email": "engineering@heliospower.example.com",
+    "typical_lead_weeks": 34,
+    "approved_models": [
+      "HPC-GEN-2500",
+      "HPC-ATS-4000",
+      "HPC-LOAD-3000"
+    ],
+    "category": "Standby Generators & ATS",
+    "on_time_delivery_rate": 0.89,
+    "avg_lead_time_days": 238,
+    "reply_profile": {
+      "behavior": "vague_reply",
+      "typical_response_days": 3,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Often replies without a firm delivery window until engineering management escalates."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Cedar 16MW",
+        "period": "2024 Q3\u20132025 Q3",
+        "po_count": 3,
+        "total_value_inr": 346000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-007",
+    "vendor_name": "Vanguard Fire & Life Safety",
+    "trade": "Fire Protection & Clean Agent",
+    "contact_name": "Trevor Walsh",
+    "email": "projects@vanguardfls.example.com",
+    "typical_lead_weeks": 12,
+    "approved_models": [
+      "VFL-FM200-DC",
+      "VFL-VESDA-900",
+      "VFL-FACP-400"
+    ],
+    "category": "Fire Protection & Clean Agent",
+    "on_time_delivery_rate": 0.93,
+    "avg_lead_time_days": 84,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Consistent delivery windows once piping isometrics are signed off."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q3\u2013Q4",
+        "po_count": 2,
+        "total_value_inr": 43600000
+      },
+      {
+        "project": "Project Cedar 16MW",
+        "period": "2025 Q2\u2013Q3",
+        "po_count": 2,
+        "total_value_inr": 51200000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-008",
+    "vendor_name": "Ironclad Structural Fabrication",
+    "trade": "Structural Steel & Seismic Bracing",
+    "contact_name": "Hannah Lindqvist",
+    "email": "shopdrawings@ironcladfab.example.com",
+    "typical_lead_weeks": 10,
+    "approved_models": [
+      "ISF-SEIS-Z4",
+      "ISF-RACK-HV",
+      "ISF-DUNN-900"
+    ],
+    "category": "Structural Steel & Seismic",
+    "on_time_delivery_rate": 0.84,
+    "avg_lead_time_days": 70,
+    "reply_profile": {
+      "behavior": "asks_for_info",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "clarification_needed": "Confirm Engineer-of-Record seismic anchor bolt spacing on the Floor 3 electrical room slab to complete the PE stamp.",
+      "reliability_notes": "Needs structural engineer sign-off on Zone 4 lateral calculations before stamping."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q1\u2013Q2",
+        "po_count": 5,
+        "total_value_inr": 124300000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-009",
+    "vendor_name": "Crestline Busway & Conduit",
+    "trade": "Overhead Busway & Raceway",
+    "contact_name": "Devon Brooks",
+    "email": "orders@crestlinebus.example.com",
+    "typical_lead_weeks": 16,
+    "approved_models": [
+      "CBC-BUS-3200",
+      "CBC-TRAY-24",
+      "CBC-TAP-400"
+    ],
+    "category": "Overhead Busway & Raceway",
+    "on_time_delivery_rate": 0.88,
+    "avg_lead_time_days": 112,
+    "reply_profile": {
+      "behavior": "silent",
+      "typical_response_days": null,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Unresponsive during peak copper mill allocation periods; requires reminder escalation past reply-by date."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Horizon 8MW",
+        "period": "2025 Q1\u2013Q3",
+        "po_count": 3,
+        "total_value_inr": 73000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-010",
+    "vendor_name": "Summit Architectural Finishes",
+    "trade": "Architectural Louvers & Signage",
+    "contact_name": "Chloe Park",
+    "email": "pm@summitfinishes.example.com",
+    "typical_lead_weeks": 8,
+    "approved_models": [
+      "SAF-LVR-600",
+      "SAF-SGN-101",
+      "SAF-DR-300"
+    ],
+    "category": "Architectural Finishes & Security",
+    "on_time_delivery_rate": 0.94,
+    "avg_lead_time_days": 56,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Steady schedule adherence with prompt confirmations."
+    },
+    "prior_purchase_history": []
+  },
+  {
+    "vendor_id": "VND-011",
+    "vendor_name": "Bharati PowerGrid Switchgear",
+    "trade": "Electrical Switchgear",
+    "contact_name": "Vikram Kulkarni",
+    "email": "tenders@bharatipowergrid.example.in",
+    "typical_lead_weeks": 27,
+    "approved_models": [
+      "BPG-SWG-65K",
+      "BPG-MCC-4000"
+    ],
+    "category": "Switchgear & Power Distribution",
+    "on_time_delivery_rate": 0.87,
+    "avg_lead_time_days": 189,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Competitive base equipment pricing; routinely excludes site rigging and ETAP studies."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Deccan 10MW",
+        "period": "2025 Q1\u2013Q3",
+        "po_count": 2,
+        "total_value_inr": 98500000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-012",
+    "vendor_name": "Vanguard Heavy Electricals",
+    "trade": "Electrical Switchgear",
+    "contact_name": "Rohan Deshmukh",
+    "email": "bids@vanguardheavy.example.in",
+    "typical_lead_weeks": 25,
+    "approved_models": [
+      "VHE-LV480-PRO",
+      "VHE-TIE-3200"
+    ],
+    "category": "Switchgear & Heavy Electricals",
+    "on_time_delivery_rate": 0.9,
+    "avg_lead_time_days": 175,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 2,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "reliability_notes": "Includes freight and factory testing; excludes structural seismic anchorage by trade convention."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Cedar 16MW",
+        "period": "2024 Q4\u20132025 Q2",
+        "po_count": 2,
+        "total_value_inr": 114000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-013",
+    "vendor_name": "Kaveri Controls & Switchgear",
+    "trade": "Electrical Switchgear & Distribution",
+    "contact_name": "Ananya Iyer",
+    "email": "quotes@kavericontrols.example.in",
+    "typical_lead_weeks": 28,
+    "approved_models": [
+      "KCS-SG480-E",
+      "KCS-PNL-600"
+    ],
+    "category": "Switchgear & Controls",
+    "on_time_delivery_rate": 0.81,
+    "avg_lead_time_days": 196,
+    "reply_profile": {
+      "behavior": "asks_for_info",
+      "typical_response_days": 3,
+      "expedite_available": false,
+      "expedite_days_saved": 0,
+      "expedite_cost_inr": 0,
+      "clarification_needed": "Confirm whether owner accepts tin-plated aluminum busbars instead of copper.",
+      "reliability_notes": "Submits value-engineered aluminum bus alternates below budget cap."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Horizon 8MW",
+        "period": "2025 Q2\u2013Q4",
+        "po_count": 1,
+        "total_value_inr": 64000000
+      }
+    ]
+  },
+  {
+    "vendor_id": "VND-014",
+    "vendor_name": "Indus Critical Power Ltd",
+    "trade": "Electrical Switchgear",
+    "contact_name": "Siddharth Rao",
+    "email": "proposals@induscritical.example.in",
+    "typical_lead_weeks": 24,
+    "approved_models": [
+      "ICP-480V-MAX",
+      "ICP-PDU-500"
+    ],
+    "category": "Switchgear & Critical Power",
+    "on_time_delivery_rate": 0.96,
+    "avg_lead_time_days": 168,
+    "reply_profile": {
+      "behavior": "confirms_date",
+      "typical_response_days": 1,
+      "expedite_available": true,
+      "expedite_days_saved": 12,
+      "expedite_cost_inr": 1800000,
+      "reliability_notes": "High schedule reliability with dedicated express assembly line; excludes site freight."
+    },
+    "prior_purchase_history": [
+      {
+        "project": "Project Borealis 12MW",
+        "period": "2024 Q2\u2013Q4",
+        "po_count": 3,
+        "total_value_inr": 142000000
+      }
+    ]
+  }
+]

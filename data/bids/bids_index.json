@@ -1,0 +1,73 @@
+{
+  "package_id": "PKG-SWG-480V",
+  "currency": "INR",
+  "gst_note": "All figures exclude GST (excl. GST).",
+  "spec_document": "specs/SPEC-26-24-13-480V-Switchgear.pdf",
+  "budget_limit_inr": 122000000,
+  "target_delivery_date": "2027-03-15",
+  "standard_allowances_inr": {
+    "seismic_zone_4_bracing": 8000000,
+    "factory_witness_test": 3800000,
+    "fob_jobsite_freight": 3200000,
+    "spare_800a_breakers_x2": 2850000,
+    "relay_coordination_study": 1850000
+  },
+  "bids": [
+    {
+      "bid_id": "BID-001",
+      "vendor_id": "VND-001",
+      "vendor_name": "Apex Power Systems",
+      "model_number": "APX-SWG-480A",
+      "document": "bids/BID-001-Apex-Power-Systems.pdf"
+    },
+    {
+      "bid_id": "BID-002",
+      "vendor_id": "VND-002",
+      "vendor_name": "Meridian Switchgear Works",
+      "model_number": "MSW-480V-65K",
+      "document": "bids/BID-002-Meridian-Switchgear-Works.pdf"
+    },
+    {
+      "bid_id": "BID-003",
+      "vendor_id": "VND-003",
+      "vendor_name": "Northstar Electrical Supply",
+      "model_number": "NES-SG480-PRO",
+      "document": "bids/BID-003-Northstar-Electrical-Supply.pdf"
+    },
+    {
+      "bid_id": "BID-004",
+      "vendor_id": "VND-004",
+      "vendor_name": "VoltEdge Distribution",
+      "model_number": "VED-LV-480",
+      "document": "bids/BID-004-VoltEdge-Distribution.pdf"
+    },
+    {
+      "bid_id": "BID-005",
+      "vendor_id": "VND-011",
+      "vendor_name": "Bharati PowerGrid Switchgear",
+      "model_number": "BPG-SWG-65K",
+      "document": "bids/BID-005-Bharati-PowerGrid-Switchgear.pdf"
+    },
+    {
+      "bid_id": "BID-006",
+      "vendor_id": "VND-012",
+      "vendor_name": "Vanguard Heavy Electricals",
+      "model_number": "VHE-LV480-PRO",
+      "document": "bids/BID-006-Vanguard-Heavy-Electricals.pdf"
+    },
+    {
+      "bid_id": "BID-007",
+      "vendor_id": "VND-013",
+      "vendor_name": "Kaveri Controls & Switchgear",
+      "model_number": "KCS-SG480-E",
+      "document": "bids/BID-007-Kaveri-Controls-Switchgear.pdf"
+    },
+    {
+      "bid_id": "BID-008",
+      "vendor_id": "VND-014",
+      "vendor_name": "Indus Critical Power Ltd",
+      "model_number": "ICP-480V-MAX",
+      "document": "bids/BID-008-Indus-Critical-Power.pdf"
+    }
+  ]
+}

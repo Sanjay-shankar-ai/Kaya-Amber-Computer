@@ -1,0 +1,33 @@
+{
+  "specialist_id": "bid-leveling-specialist",
+  "display_name": "Bid Leveling & Vendor Selection Specialist",
+  "version": "1.0.0",
+  "description": "Normalizes vendor bids for a construction equipment package to a common commercial scope, uncovers hidden exclusions, computes leveled total cost using spec allowances, and provides an award recommendation with citations.",
+  "transport": {
+    "mode": "stdio",
+    "command": "python",
+    "args": ["-m", "src.mcp_gateway"],
+    "http_url_env": "AMBER_MCP_URL"
+  },
+  "mcp_tools": [
+    {
+      "name": "level_package_bids",
+      "description": "Level all bids for an equipment package against the governing spec allowances, budget cap, and target date.",
+      "input_schema": {
+        "type": "object",
+        "required": ["package_id"],
+        "properties": {
+          "package_id": { "type": "string", "description": "Equipment package ID, e.g. PKG-SWG-480V" },
+          "budget_limit_inr": { "type": "integer", "description": "Optional budget limit override in integer INR (excl. GST)" },
+          "target_date": { "type": "string", "description": "Optional target delivery date override (YYYY-MM-DD)" }
+        }
+      },
+      "output_schema_ref": "BidLevelingReport"
+    }
+  ],
+  "domain_tags": ["bids", "procurement", "leveling", "exclusions", "commercial", "switchgear", "vendor_selection"],
+  "entity_types": ["bid", "equipment_package", "vendor"],
+  "conflict_dimensions": ["commercial_award", "budget_compliance", "hidden_exclusions"],
+  "side_effects": false,
+  "default_timeout_sec": 45
+}

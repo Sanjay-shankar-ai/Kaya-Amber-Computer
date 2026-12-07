@@ -1,0 +1,4245 @@
+{
+  "schema_version": "3.0.0",
+  "currency": "INR",
+  "meta": {
+    "report_id": "RPT-BASELINE-3EAF0F",
+    "job_id": "PROJECT-ALPHA-BASELINE",
+    "project_id": "PA-24MW-2026",
+    "project_name": "Project Alpha — 24MW Tier III Data Center",
+    "client_name": "Atlas Cloud Infrastructure (Synthetic)",
+    "report_date": "2026-08-10",
+    "simulated_day_range": "Day 1",
+    "revision": "REV 01",
+    "currency": "INR",
+    "gst_note": "All monetary figures exclude GST (excl. GST); tax schedules are not itemized in the project dataset.",
+    "prepared_by": "Amber Computer",
+    "state_hash": "3eaf0fc8eb9698b1",
+    "generated_at": "2026-12-03T14:40:49.009840+00:00"
+  },
+  "cover": {
+    "verdict": "DELAYED",
+    "verdict_detail": "Project Alpha is forecast 44 days late (range +30d to +58d; finish 2027-06-29 to 2027-07-27 vs. contract 2027-05-30), driven primarily by 480V Main Switchgear (ACT-105 / EML-008).",
+    "contract_start_date": "2026-05-01",
+    "contract_finish_date": "2027-05-30",
+    "forecast_finish_range": {
+      "earliest": "2027-06-29",
+      "likely": "2027-07-13",
+      "latest": "2027-07-27",
+      "confidence": 0.92,
+      "needs_human_review": false,
+      "basis": "Contract finish 2027-05-30 plus critical-path slip range (+30d / +44d / +58d)."
+    },
+    "forecast_delay_days_earliest": 30,
+    "forecast_delay_days_likely": 44,
+    "forecast_delay_days_latest": 58,
+    "kpis": [
+      {
+        "key": "overall_pct_complete",
+        "label": "Overall Completion",
+        "value": 14.9,
+        "formatted": "14.9%",
+        "unit": "%",
+        "delta_text": "vs. 19.7% planned (-4.8%)",
+        "tone": "warn",
+        "formula": "sum(actual_pct * budget_weight_inr) / total_budget_inr",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activities=1..26",
+            "excerpt": "Weighted earned value across 26 activities: planned 19.7%, actual 14.9%.",
+            "verified": true
+          },
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "key=pct_complete_method",
+            "excerpt": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "key": "floors_built",
+        "label": "Floors Built",
+        "value": 2.0,
+        "formatted": "2 of 6",
+        "unit": "floors",
+        "delta_text": "1 floor in progress · +44d forecast slip",
+        "tone": "warn",
+        "formula": "count(floors where status == BUILT) / total_floors",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "floors.json",
+            "locator": "floors_summary",
+            "excerpt": "2 of 6 floors built (1 in progress).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "key": "total_budget",
+        "label": "Total Budget (excl. GST)",
+        "value": 1045000000.0,
+        "formatted": "₹104.5 Cr",
+        "unit": "INR",
+        "delta_text": "₹1,04,50,00,000 · 13 packages",
+        "tone": "neutral",
+        "formula": "sum(project.packages.budget_inr)",
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "key=total_budget_inr",
+            "excerpt": "Total budget ₹1,04,50,00,000 (excl. GST) across 13 packages.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "key": "spent_to_date",
+        "label": "Spent to Date (Paid)",
+        "value": 246590000.0,
+        "formatted": "₹24.66 Cr",
+        "unit": "INR",
+        "delta_text": "23.6% of budget · ₹67.3 Cr committed",
+        "tone": "ok",
+        "formula": "sum(purchase_orders.paid_inr)",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_count=14",
+            "excerpt": "Committed ₹67,30,40,000, invoiced ₹29,07,50,000, paid ₹24,65,90,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "key": "forecast_final_cost",
+        "label": "Forecast Final Cost",
+        "value": 1020840000.0,
+        "formatted": "₹102.08 Cr",
+        "unit": "INR",
+        "delta_text": "Variance -₹2.42 Cr (-2.31%)",
+        "tone": "ok",
+        "formula": "committed_inr + sum(uncommitted_bom_and_service_estimates)",
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "key=total_budget_inr",
+            "excerpt": "Total budget ₹1,04,50,00,000 (excl. GST) across 13 packages.",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_count=14",
+            "excerpt": "Committed ₹67,30,40,000, invoiced ₹29,07,50,000, paid ₹24,65,90,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "executive_summary_narrative": "Project Alpha — 24MW Tier III Data Center stands at 14.9% complete versus 19.7% planned (-4.8%) as of 10-08-2026, with verdict DELAYED. Forecast completion ranges from 29-06-2027 to 27-07-2027 (likely 13-07-2027, +44 days vs. contract 30-05-2027). The primary schedule driver is 480V Main Switchgear Lineup (4000A, 65 kAIC Copper) (DLY-001), currently forecast 44 days late (14-04-2027 to 12-05-2027). Committed POs total ₹67,30,40,000 with ₹24,65,90,000 paid against the ₹1,04,50,00,000 budget excl. GST (forecast final cost ₹1,02,08,40,000). In addition, 1 yet-to-buy item (MAT-018) is already 24 days past its latest safe order date (17-07-2026).",
+    "decisions_needed": [
+      {
+        "priority": 1,
+        "title": "Request binding Meridian expedite quote (+₹29,50,000 -> 10-03-2027) OR authorize Northstar Change Order for PKG-SWG-480V",
+        "owner": "Project Manager / CapEx Director",
+        "deadline": "2026-08-12",
+        "impact": "Recovers ~38d | +₹29.5 L expedite (in budget) or +₹56.5 L CO (excl. GST)",
+        "irreversible": true,
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-008.json",
+            "locator": "email_id=EML-008",
+            "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=5",
+            "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-105",
+            "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 2,
+        "title": "Issue Purchase Order for MAT-018 (6x 400kVA PDUs) — 24 days past latest safe order date (17-07-2026)",
+        "owner": "Procurement Lead",
+        "deadline": "2026-08-12",
+        "impact": "Recovers ~4d | ₹7,32,00,000 (within PKG-DIST budget, excl. GST)",
+        "irreversible": true,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-018",
+            "excerpt": "400kVA Power Distribution Units (PDU) — Data Hall A: qty 6 unit, status YET_TO_BUY, cost ₹7,32,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 3,
+        "title": "Dispatch vendor chase notices for overdue critical-path submittals SUB-004, SUB-009, SUB-014, and SUB-019",
+        "owner": "Amber Computer (with PM approval)",
+        "deadline": "2026-08-11",
+        "impact": "Recovers ~12d | ₹0 direct cost",
+        "irreversible": true,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=10",
+            "excerpt": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=15",
+            "excerpt": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=20",
+            "excerpt": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 4,
+        "title": "Escalate SUB-017 Seismic Zone 4 missing PE stamp & VoltEdge BID-004 missing lead time for engineer review",
+        "owner": "Lead Structural & Electrical Engineers",
+        "deadline": "2026-08-13",
+        "impact": "Recovers ~11d | ₹0 direct cost",
+        "irreversible": false,
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-006.json",
+            "locator": "email_id=EML-006",
+            "excerpt": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+            "verified": true
+          },
+          {
+            "source_type": "pdf",
+            "document": "bids/BID-004-VoltEdge-Distribution.pdf",
+            "locator": "page=2",
+            "excerpt": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "toc": [
+      {
+        "section_num": "01",
+        "title": "Cover & Executive Summary",
+        "page_num": 1
+      },
+      {
+        "section_num": "02",
+        "title": "Today and To Date",
+        "page_num": 2
+      },
+      {
+        "section_num": "03",
+        "title": "Completion & Building Progress",
+        "page_num": 3
+      },
+      {
+        "section_num": "04",
+        "title": "Products & Supply Pipeline",
+        "page_num": 6
+      },
+      {
+        "section_num": "05",
+        "title": "Budget & Cost Exposure",
+        "page_num": 9
+      },
+      {
+        "section_num": "06",
+        "title": "Delay Analysis (By Vendor & Cause)",
+        "page_num": 11
+      },
+      {
+        "section_num": "07",
+        "title": "Vendors & Past Purchase History",
+        "page_num": 14
+      },
+      {
+        "section_num": "08",
+        "title": "Next Follow-Ups & Approvals",
+        "page_num": 16
+      },
+      {
+        "section_num": "09",
+        "title": "Total Project Analysis",
+        "page_num": 17
+      },
+      {
+        "section_num": "10",
+        "title": "Sources, Assumptions & Limitations",
+        "page_num": 18
+      }
+    ]
+  },
+  "today_and_to_date": {
+    "report_date": "2026-08-10",
+    "simulated_day": 1,
+    "done_today": [
+      "Verified Floor 3 raised-floor pedestal alignment and busway hanger spacing (ACT-103).",
+      "Logged vendor delivery slip email (EML-008) from Meridian Switchgear Works on 480V Main Switchgear (MAT-013).",
+      "Flagged 4 overdue equipment submittals (SUB-004, SUB-009, SUB-014, SUB-019) and 1 past-due order window (MAT-018).",
+      "Confirmed 2500kVA Substation Transformers (MAT-005) passed factory witness testing and entered heavy-haul transit."
+    ],
+    "done_since_beginning": [
+      "Completed 2 of 6 building floors (Floor 1 & Floor 2 built; Floor 3 in progress at 55%).",
+      "Reached 14.9% budget-weighted project completion (1 of 10 key milestones completed).",
+      "Received 4 delivered material lines on site, with 3 additional lines on the way.",
+      "Issued 14 purchase orders totaling ₹67,30,40,000 committed and ₹24,65,90,000 paid (excl. GST).",
+      "Tracked 0 outgoing vendor follow-up email(s) and 10 vendor inbox record(s)."
+    ],
+    "milestones_completed_count": 1,
+    "milestones_total_count": 10,
+    "floors_built": 2,
+    "floors_in_progress": 1,
+    "floors_total": 6,
+    "deliveries_received_count": 4,
+    "pos_issued_count": 14,
+    "total_paid_inr": 246590000,
+    "emails_sent_count": 0,
+    "vendor_replies_received_count": 0,
+    "waiting_vendor_replies_count": 0,
+    "citations": [
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activities=1..26",
+        "excerpt": "Weighted earned value across 26 activities: planned 19.7%, actual 14.9%.",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=pct_complete_method",
+        "excerpt": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=total_budget_inr",
+        "excerpt": "Total budget ₹1,04,50,00,000 (excl. GST) across 13 packages.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_count=14",
+        "excerpt": "Committed ₹67,30,40,000, invoiced ₹29,07,50,000, paid ₹24,65,90,000 (excl. GST).",
+        "verified": true
+      }
+    ]
+  },
+  "work_completed": {
+    "overall_planned_pct": 19.7,
+    "overall_actual_pct": 14.9,
+    "variance_pct": -4.8,
+    "floors_built": 2,
+    "floors_in_progress": 1,
+    "floors_total": 6,
+    "floors": [
+      {
+        "floor_id": "FLR-01",
+        "floor_number": 1,
+        "is_roof": false,
+        "short_label": "Floor 1",
+        "name": "Floor 1 — Foundation Pad & Ground Utility Yard",
+        "status": "BUILT",
+        "plain_status": "Built",
+        "pct_complete": 100.0,
+        "product_count": 3,
+        "delay_count": 0,
+        "work_done": [
+          "Concrete equipment pads poured and cured (15 of 15 pours completed)",
+          "Anchor bolt templates and embed plates installed (48 of 48 sets)",
+          "Primary electrical room conduit stub-ups and ductbank received on site (4 of 12 runs installed, 8 staged)"
+        ],
+        "work_remaining": []
+      },
+      {
+        "floor_id": "FLR-02",
+        "floor_number": 2,
+        "is_roof": false,
+        "short_label": "Floor 2",
+        "name": "Floor 2 — Structural Frame & Lower Cable Gallery",
+        "status": "BUILT",
+        "plain_status": "Built",
+        "pct_complete": 100.0,
+        "product_count": 3,
+        "delay_count": 0,
+        "work_done": [
+          "Main structural steel columns and girders erected across core bays (16 installed, 4 staged for upper tie-in)",
+          "Lower cable gallery decking and tray supports completed (2 tray zones staged on site)",
+          "Security lobby rough-in ready for ballistic mantrap doors"
+        ],
+        "work_remaining": []
+      },
+      {
+        "floor_id": "FLR-03",
+        "floor_number": 3,
+        "is_roof": false,
+        "short_label": "Floor 3",
+        "name": "Floor 3 — Main Switchgear & Power Distribution Hall",
+        "status": "IN_PROGRESS",
+        "plain_status": "In progress",
+        "pct_complete": 55.0,
+        "product_count": 4,
+        "delay_count": 4,
+        "work_done": [
+          "Electrical room slab, raised-floor pedestals, and busway hangers installed",
+          "Medium-voltage transformer vault pad ready for heavy-haul rigging"
+        ],
+        "work_remaining": [
+          "Receive and install 480V Main Switchgear lineup (delayed by vendor factory backlog)",
+          "Complete stamped Seismic Zone 4 bracing drawings and install bracing assemblies",
+          "Receive 2500kVA Medium Voltage Substation Transformers (currently on the way)",
+          "Approve shop drawings and install 3200A Overhead Copper Busway"
+        ]
+      },
+      {
+        "floor_id": "FLR-04",
+        "floor_number": 4,
+        "is_roof": false,
+        "short_label": "Floor 4",
+        "name": "Floor 4 — Data Hall A (Server White Space)",
+        "status": "REMAINING",
+        "plain_status": "Remaining",
+        "pct_complete": 10.0,
+        "product_count": 4,
+        "delay_count": 3,
+        "work_done": [
+          "Core floor slab poured; fire suppression piping layout submitted"
+        ],
+        "work_remaining": [
+          "Place urgent purchase order for 400kVA Power Distribution Units (past safe order date)",
+          "Finalize vendor quote and order 225A Remote Power Panels",
+          "Release 300kW Chilled Water CRAH cooling units after submittal approval",
+          "Install Clean Agent FM-200 & VESDA fire suppression system"
+        ]
+      },
+      {
+        "floor_id": "FLR-05",
+        "floor_number": 5,
+        "is_roof": false,
+        "short_label": "Floor 5",
+        "name": "Floor 5 — Standby Generation & Transfer Hall",
+        "status": "REMAINING",
+        "plain_status": "Remaining",
+        "pct_complete": 5.0,
+        "product_count": 3,
+        "delay_count": 1,
+        "work_done": [
+          "Generator acoustic enclosure and vibration slab design reviewed"
+        ],
+        "work_remaining": [
+          "Receive and rig 2.5MW Standby Diesel Generators (currently in factory production)",
+          "Approve overdue submittal for 4000A Automatic Transfer Switches",
+          "Order 3000kW Commissioning Load Bank Connection Cabinets before safe order date"
+        ]
+      },
+      {
+        "floor_id": "FLR-06",
+        "floor_number": 6,
+        "is_roof": false,
+        "short_label": "Floor 6",
+        "name": "Floor 6 — Chilled Water Plant & Mechanical Level",
+        "status": "REMAINING",
+        "plain_status": "Remaining",
+        "pct_complete": 0.0,
+        "product_count": 2,
+        "delay_count": 0,
+        "work_done": [
+          "Mechanical piping routing coordinated with structural frame"
+        ],
+        "work_remaining": [
+          "Receive and set 1200-Ton Magnetic Bearing Chillers (ordered, production slot locked)",
+          "Receive and connect Primary & Secondary Chilled Water Pump Skids (ordered)"
+        ]
+      },
+      {
+        "floor_id": "FLR-ROOF",
+        "floor_number": 7,
+        "is_roof": true,
+        "short_label": "Roof",
+        "name": "Roof — Chiller Structural Dunnage & Exhaust Deck",
+        "status": "REMAINING",
+        "plain_status": "Remaining",
+        "pct_complete": 15.0,
+        "product_count": 1,
+        "delay_count": 0,
+        "work_done": [
+          "Roof curb anchor templates verified; galvanized steel dunnage dispatched from plant"
+        ],
+        "work_remaining": [
+          "Crane-lift and bolt Rooftop Chiller Structural Steel Dunnage upon flatbed arrival",
+          "Complete roof weatherproofing and lightning protection grid"
+        ]
+      }
+    ],
+    "calculation_method": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+    "calculation_sources": [
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activities=1..26",
+        "excerpt": "Weighted earned value across 26 activities: planned 19.7%, actual 14.9%.",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=pct_complete_method",
+        "excerpt": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+        "verified": true
+      }
+    ],
+    "packages": [
+      {
+        "package_id": "PKG-SWG-480V",
+        "package_name": "480V Main Switchgear",
+        "planned_pct": 11.6,
+        "actual_pct": 3.1,
+        "variance_pct": -8.5,
+        "activities_done": 0,
+        "activities_total": 3,
+        "status": "AT_RISK",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-SWG-480V",
+            "excerpt": "480V Main Switchgear: planned 11.6%, actual 3.1% across 3 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "planned_pct": 18.9,
+        "actual_pct": 13.7,
+        "variance_pct": -5.2,
+        "activities_done": 0,
+        "activities_total": 3,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-MECH",
+            "excerpt": "Chillers & Cooling (CRAH): planned 18.9%, actual 13.7% across 3 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "planned_pct": 23.8,
+        "actual_pct": 19.3,
+        "variance_pct": -4.5,
+        "activities_done": 0,
+        "activities_total": 3,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-GEN",
+            "excerpt": "Standby Generators & ATS: planned 23.8%, actual 19.3% across 3 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "planned_pct": 7.0,
+        "actual_pct": 0.0,
+        "variance_pct": -7.0,
+        "activities_done": 0,
+        "activities_total": 2,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-DIST",
+            "excerpt": "UPS, PDUs & Distribution: planned 7.0%, actual 0.0% across 2 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-MV",
+        "package_name": "Medium Voltage Transformers",
+        "planned_pct": 20.0,
+        "actual_pct": 18.0,
+        "variance_pct": -2.0,
+        "activities_done": 0,
+        "activities_total": 1,
+        "status": "ON_TRACK",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-MV",
+            "excerpt": "Medium Voltage Transformers: planned 20.0%, actual 18.0% across 1 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-BUSWAY",
+        "package_name": "Overhead Busway & Cabling",
+        "planned_pct": 14.6,
+        "actual_pct": 7.4,
+        "variance_pct": -7.2,
+        "activities_done": 0,
+        "activities_total": 3,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-BUSWAY",
+            "excerpt": "Overhead Busway & Cabling: planned 14.6%, actual 7.4% across 3 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-ELEC-ROUGH",
+        "package_name": "Electrical Room Rough-In",
+        "planned_pct": 15.0,
+        "actual_pct": 12.0,
+        "variance_pct": -3.0,
+        "activities_done": 0,
+        "activities_total": 1,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-ELEC-ROUGH",
+            "excerpt": "Electrical Room Rough-In: planned 15.0%, actual 12.0% across 1 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-FIRE",
+        "package_name": "Fire & Life Safety",
+        "planned_pct": 9.9,
+        "actual_pct": 9.9,
+        "variance_pct": 0.0,
+        "activities_done": 0,
+        "activities_total": 2,
+        "status": "ON_TRACK",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-FIRE",
+            "excerpt": "Fire & Life Safety: planned 9.9%, actual 9.9% across 2 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-CIVIL",
+        "package_name": "Civil & Site Concrete",
+        "planned_pct": 100.0,
+        "actual_pct": 100.0,
+        "variance_pct": 0.0,
+        "activities_done": 1,
+        "activities_total": 1,
+        "status": "COMPLETED",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-CIVIL",
+            "excerpt": "Civil & Site Concrete: planned 100.0%, actual 100.0% across 1 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-STRUCT",
+        "package_name": "Structural Steel & Dunnage",
+        "planned_pct": 35.0,
+        "actual_pct": 32.0,
+        "variance_pct": -3.0,
+        "activities_done": 0,
+        "activities_total": 2,
+        "status": "SLIGHT_LAG",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-STRUCT",
+            "excerpt": "Structural Steel & Dunnage: planned 35.0%, actual 32.0% across 2 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-SEISMIC",
+        "package_name": "Seismic Bracing (Zone 4)",
+        "planned_pct": 12.0,
+        "actual_pct": 4.0,
+        "variance_pct": -8.0,
+        "activities_done": 0,
+        "activities_total": 1,
+        "status": "AT_RISK",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-SEISMIC",
+            "excerpt": "Seismic Bracing (Zone 4): planned 12.0%, actual 4.0% across 1 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-ARCH",
+        "package_name": "Architectural Enclosure & Security",
+        "planned_pct": 5.6,
+        "actual_pct": 5.6,
+        "variance_pct": 0.0,
+        "activities_done": 0,
+        "activities_total": 3,
+        "status": "ON_TRACK",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-ARCH",
+            "excerpt": "Architectural Enclosure & Security: planned 5.6%, actual 5.6% across 3 activities.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-CX",
+        "package_name": "L4/L5 Commissioning & Energization",
+        "planned_pct": 0.0,
+        "actual_pct": 0.0,
+        "variance_pct": 0.0,
+        "activities_done": 0,
+        "activities_total": 1,
+        "status": "NOT_STARTED",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "package_id=PKG-CX",
+            "excerpt": "L4/L5 Commissioning & Energization: planned 0.0%, actual 0.0% across 1 activities.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "s_curve": [
+      {
+        "month": "2026-05",
+        "planned_pct": 3.5,
+        "actual_pct": 3.5
+      },
+      {
+        "month": "2026-06",
+        "planned_pct": 9.0,
+        "actual_pct": 8.8
+      },
+      {
+        "month": "2026-07",
+        "planned_pct": 15.2,
+        "actual_pct": 13.4
+      },
+      {
+        "month": "2026-08",
+        "planned_pct": 19.7,
+        "actual_pct": 14.9
+      },
+      {
+        "month": "2026-09",
+        "planned_pct": 26.5,
+        "actual_pct": null
+      },
+      {
+        "month": "2026-10",
+        "planned_pct": 35.0,
+        "actual_pct": null
+      },
+      {
+        "month": "2026-11",
+        "planned_pct": 44.5,
+        "actual_pct": null
+      },
+      {
+        "month": "2026-12",
+        "planned_pct": 54.0,
+        "actual_pct": null
+      },
+      {
+        "month": "2027-01",
+        "planned_pct": 65.0,
+        "actual_pct": null
+      },
+      {
+        "month": "2027-02",
+        "planned_pct": 76.5,
+        "actual_pct": null
+      },
+      {
+        "month": "2027-03",
+        "planned_pct": 86.0,
+        "actual_pct": null
+      },
+      {
+        "month": "2027-04",
+        "planned_pct": 94.5,
+        "actual_pct": null
+      },
+      {
+        "month": "2027-05",
+        "planned_pct": 100.0,
+        "actual_pct": null
+      }
+    ],
+    "milestones": [
+      {
+        "activity_id": "ACT-101",
+        "name": "Site Grading & Pad Concrete",
+        "package_name": "Civil & Site Concrete",
+        "status": "DONE",
+        "planned_date": "2026-07-15",
+        "actual_or_forecast_date": "2026-07-14",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-101",
+          "excerpt": "Site Grading & Pad Concrete: planned finish 2026-07-15, actual 100%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-102",
+        "name": "Structural Steel Superstructure",
+        "package_name": "Structural Steel & Dunnage",
+        "status": "IN_PROGRESS",
+        "planned_date": "2026-10-10",
+        "actual_or_forecast_date": "Planned 2026-10-10",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-102",
+          "excerpt": "Structural Steel Superstructure: planned finish 2026-10-10, actual 38%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-104",
+        "name": "480V Main Switchgear Submittal & Release",
+        "package_name": "480V Main Switchgear",
+        "status": "IN_PROGRESS",
+        "planned_date": "2026-08-25",
+        "actual_or_forecast_date": "Forecast 2026-09-05 (2026-09-01..2026-09-12)",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-104",
+          "excerpt": "480V Main Switchgear Submittal & Release: planned finish 2026-08-25, actual 25%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-105",
+        "name": "480V Main Switchgear Fabrication & Delivery",
+        "package_name": "480V Main Switchgear",
+        "status": "NOT_STARTED",
+        "planned_date": "2027-03-15",
+        "actual_or_forecast_date": "Forecast 2027-04-28",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-105",
+          "excerpt": "480V Main Switchgear Fabrication & Delivery: planned finish 2027-03-15, actual 0%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-107",
+        "name": "2.5MW Standby Generator Pad & Delivery",
+        "package_name": "Standby Generators & ATS",
+        "status": "IN_PROGRESS",
+        "planned_date": "2027-02-20",
+        "actual_or_forecast_date": "Planned 2027-02-20",
+        "is_critical_path": false,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-107",
+          "excerpt": "2.5MW Standby Generator Pad & Delivery: planned finish 2027-02-20, actual 26%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-108",
+        "name": "Standby Generator 4000A ATS Submittal & Fab",
+        "package_name": "Standby Generators & ATS",
+        "status": "IN_PROGRESS",
+        "planned_date": "2027-02-28",
+        "actual_or_forecast_date": "Forecast 2027-03-14 (2027-03-07..2027-03-28)",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-108",
+          "excerpt": "Standby Generator 4000A ATS Submittal & Fab: planned finish 2027-02-28, actual 5%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-111",
+        "name": "Chiller Plant Primary Piping & Equipment",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "status": "IN_PROGRESS",
+        "planned_date": "2027-01-30",
+        "actual_or_forecast_date": "Planned 2027-01-30",
+        "is_critical_path": false,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-111",
+          "excerpt": "Chiller Plant Primary Piping & Equipment: planned finish 2027-01-30, actual 20%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-112",
+        "name": "Data Hall A CRAH Units Submittal & Delivery",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "status": "IN_PROGRESS",
+        "planned_date": "2027-02-15",
+        "actual_or_forecast_date": "Forecast 2027-02-27 (2027-02-22..2027-03-15)",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-112",
+          "excerpt": "Data Hall A CRAH Units Submittal & Delivery: planned finish 2027-02-15, actual 4%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-115",
+        "name": "3200A Overhead Busway Fab & Hang",
+        "package_name": "Overhead Busway & Cabling",
+        "status": "IN_PROGRESS",
+        "planned_date": "2027-02-22",
+        "actual_or_forecast_date": "Forecast 2027-03-04 (2027-02-28..2027-03-18)",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-115",
+          "excerpt": "3200A Overhead Busway Fab & Hang: planned finish 2027-02-22, actual 5%.",
+          "verified": true
+        }
+      },
+      {
+        "activity_id": "ACT-126",
+        "name": "Project Alpha L4/L5 Integrated Systems Test & Energization",
+        "package_name": "L4/L5 Commissioning & Energization",
+        "status": "NOT_STARTED",
+        "planned_date": "2027-05-30",
+        "actual_or_forecast_date": "Forecast 2027-07-13",
+        "is_critical_path": true,
+        "citation": {
+          "source_type": "schedule",
+          "document": "schedule.json",
+          "locator": "activity_id=ACT-126",
+          "excerpt": "Project Alpha L4/L5 Integrated Systems Test & Energization: planned finish 2027-05-30, actual 0%.",
+          "verified": true
+        }
+      }
+    ]
+  },
+  "delay_analysis": {
+    "delay_narrative": "Amber verified 6 known delay causes across critical-path procurement and flagged 2 suspected cause(s) below confidence threshold for human review. The primary schedule driver is 480V Main Switchgear Lineup (4000A, 65 kAIC Copper) (DLY-001), currently forecast 44 days late (14-04-2027 to 12-05-2027). Executing the top recovery actions recovers up to 38 days.",
+    "known_causes": [
+      {
+        "delay_id": "DLY-001",
+        "material_id": "MAT-013",
+        "material_or_equipment": "480V Main Switchgear Lineup (4000A, 65 kAIC Copper)",
+        "package_id": "PKG-SWG-480V",
+        "package_name": "480V Main Switchgear",
+        "activity_id": "ACT-105",
+        "vendor_id": "VND-002",
+        "vendor_name": "Meridian Switchgear Works",
+        "planned_date": "2027-03-15",
+        "forecast_range": {
+          "earliest": "2027-04-14",
+          "likely": "2027-04-28",
+          "latest": "2027-05-12",
+          "confidence": 0.94,
+          "needs_human_review": false,
+          "basis": "Derived from email_id=EML-008"
+        },
+        "days_late": 44,
+        "is_critical_path": true,
+        "root_cause_category": "Factory lead time / vendor delivery slip",
+        "root_cause_detail": "Meridian factory breaker sub-assembly backlog slips BID-002 delivery from 15-03-2027 to 28-04-2027; SUB-004 shop drawings also 17 days overdue.",
+        "impact_on_finish_days": 44,
+        "confidence": 0.94,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-008.json",
+            "locator": "email_id=EML-008",
+            "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=5",
+            "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-105",
+            "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-002",
+        "material_id": "MAT-014",
+        "material_or_equipment": "4000A Automatic Transfer Switch & Paralleling Gear",
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "activity_id": "ACT-108",
+        "vendor_id": "VND-006",
+        "vendor_name": "Helios Power & Controls",
+        "planned_date": "2027-02-28",
+        "forecast_range": {
+          "earliest": "2027-03-07",
+          "likely": "2027-03-14",
+          "latest": "2027-03-28",
+          "confidence": 0.92,
+          "needs_human_review": false,
+          "basis": "Derived from row=10"
+        },
+        "days_late": 14,
+        "is_critical_path": true,
+        "root_cause_category": "Submittal overdue",
+        "root_cause_detail": "SUB-009 (4000A ATS & paralleling gear) is 14 days overdue as of 10-08-2026, consuming all 2 days of critical-path float on ACT-108.",
+        "impact_on_finish_days": 12,
+        "confidence": 0.92,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=10",
+            "excerpt": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-108",
+            "excerpt": "ACT-108 is_critical_path=True, total_float_days=2",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-003",
+        "material_id": "MAT-015",
+        "material_or_equipment": "300kW Chilled Water CRAH Units (Data Hall A)",
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "activity_id": "ACT-112",
+        "vendor_id": "VND-005",
+        "vendor_name": "Cascade Cooling Corp",
+        "planned_date": "2027-02-15",
+        "forecast_range": {
+          "earliest": "2027-02-22",
+          "likely": "2027-02-27",
+          "latest": "2027-03-15",
+          "confidence": 0.91,
+          "needs_human_review": false,
+          "basis": "Derived from row=15"
+        },
+        "days_late": 12,
+        "is_critical_path": true,
+        "root_cause_category": "Submittal overdue",
+        "root_cause_detail": "SUB-014 CRAH submittal is 12 days overdue, holding Cascade Cooling manufacturing slot release on ACT-112 (3d float).",
+        "impact_on_finish_days": 9,
+        "confidence": 0.91,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=15",
+            "excerpt": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-112",
+            "excerpt": "ACT-112 is_critical_path=True, total_float_days=3",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-004",
+        "material_id": "MAT-017",
+        "material_or_equipment": "3200A Overhead Copper Busway & Tap Units",
+        "package_id": "PKG-BUSWAY",
+        "package_name": "Overhead Busway & Cabling",
+        "activity_id": "ACT-115",
+        "vendor_id": "VND-009",
+        "vendor_name": "Crestline Busway & Conduit",
+        "planned_date": "2027-02-22",
+        "forecast_range": {
+          "earliest": "2027-02-28",
+          "likely": "2027-03-04",
+          "latest": "2027-03-18",
+          "confidence": 0.89,
+          "needs_human_review": false,
+          "basis": "Derived from row=20"
+        },
+        "days_late": 10,
+        "is_critical_path": true,
+        "root_cause_category": "Submittal overdue",
+        "root_cause_detail": "SUB-019 busway shop drawings are 10 days overdue on critical-path ACT-115 (4d float).",
+        "impact_on_finish_days": 6,
+        "confidence": 0.89,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=20",
+            "excerpt": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-115",
+            "excerpt": "ACT-115 is_critical_path=True, total_float_days=4",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-005",
+        "material_id": "MAT-013",
+        "material_or_equipment": "480V Switchgear Alternate Tie-Breaker Submittal (Apex)",
+        "package_id": "PKG-SWG-480V",
+        "package_name": "480V Main Switchgear",
+        "activity_id": "ACT-104",
+        "vendor_id": "VND-001",
+        "vendor_name": "Apex Power Systems",
+        "planned_date": "2026-08-25",
+        "forecast_range": {
+          "earliest": "2026-09-01",
+          "likely": "2026-09-05",
+          "latest": "2026-09-12",
+          "confidence": 0.96,
+          "needs_human_review": false,
+          "basis": "Derived from page=2"
+        },
+        "days_late": 11,
+        "is_critical_path": true,
+        "root_cause_category": "Spec deviation / submittal rejected",
+        "root_cause_detail": "Apex SUB-005 deviates from SPEC-26-24-13 (offers 42 kAIC & aluminum bus instead of required 65 kAIC & silver-plated copper bus), forcing resubmittal rejection.",
+        "impact_on_finish_days": 0,
+        "confidence": 0.96,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "Rated 42 kAIC with tin-plated aluminum main bus; deviates from SPEC-26-24-13 65 kAIC copper requirement.",
+        "citations": [
+          {
+            "source_type": "pdf",
+            "document": "submittals/SUB-005-Apex-Switchgear-Submittal.pdf",
+            "locator": "page=2",
+            "excerpt": "Rated 42 kAIC with tin-plated aluminum main bus; deviates from SPEC-26-24-13 65 kAIC copper requirement.",
+            "verified": true
+          },
+          {
+            "source_type": "pdf",
+            "document": "specs/SPEC-26-24-13-480V-Switchgear.pdf",
+            "locator": "page=1",
+            "excerpt": "Minimum 65 kAIC interrupting rating and silver-plated copper bus mandatory.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-006",
+        "material_id": "MAT-018",
+        "material_or_equipment": "400kVA Power Distribution Units (PDU) — Data Hall A",
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "activity_id": "ACT-114",
+        "vendor_id": "VND-003",
+        "vendor_name": "Northstar Electrical Supply",
+        "planned_date": "2027-01-15",
+        "forecast_range": {
+          "earliest": "2027-01-18",
+          "likely": "2027-02-02",
+          "latest": "2027-02-18",
+          "confidence": 0.88,
+          "needs_human_review": false,
+          "basis": "Derived from material_id=MAT-018"
+        },
+        "days_late": 18,
+        "is_critical_path": false,
+        "root_cause_category": "Late PO (yet to buy)",
+        "root_cause_detail": "MAT-018 remains unbought 24 days past its latest safe order date (17-07-2026 at 182d max lead time), eroding ACT-114's 14-day float.",
+        "impact_on_finish_days": 4,
+        "confidence": 0.88,
+        "needs_human_review": false,
+        "certainty": "KNOWN",
+        "evidence_summary": "Status YET_TO_BUY; required_on_site_date 15-01-2027 with 140-182d lead time.",
+        "citations": [
+          {
+            "source_type": "schedule",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-018",
+            "excerpt": "Status YET_TO_BUY; required_on_site_date 15-01-2027 with 140-182d lead time.",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-114",
+            "excerpt": "ACT-114 total_float_days=14, milestone 15-03-2027",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "suspected_causes": [
+      {
+        "delay_id": "DLY-007",
+        "material_id": "MAT-016",
+        "material_or_equipment": "Electrical Room Seismic Zone 4 Bracing Assemblies",
+        "package_id": "PKG-SEISMIC",
+        "package_name": "Seismic Bracing (Zone 4)",
+        "activity_id": "ACT-109",
+        "vendor_id": "VND-008",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "planned_date": "2026-11-15",
+        "forecast_range": {
+          "earliest": "2026-11-22",
+          "likely": "2026-12-01",
+          "latest": "2026-12-14",
+          "confidence": 0.54,
+          "needs_human_review": true,
+          "basis": "Derived from email_id=EML-006"
+        },
+        "days_late": 16,
+        "is_critical_path": false,
+        "root_cause_category": "Missing document",
+        "root_cause_detail": "EML-006 claims stamped seismic calculations were attached, but SUB-017 draft PDF omits PE stamp and Zone 4 lateral force tables; true engineering readiness unconfirmed.",
+        "impact_on_finish_days": 11,
+        "confidence": 0.54,
+        "needs_human_review": true,
+        "certainty": "SUSPECTED",
+        "evidence_summary": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-006.json",
+            "locator": "email_id=EML-006",
+            "excerpt": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+            "verified": true
+          },
+          {
+            "source_type": "pdf",
+            "document": "submittals/SUB-017-Seismic-Bracing-Draft.pdf",
+            "locator": "page=1",
+            "excerpt": "DRAFT — PE signature block blank; lateral force calculations omitted.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "delay_id": "DLY-008",
+        "material_id": "MAT-019",
+        "material_or_equipment": "225A Remote Power Panels (RPP) — VoltEdge Quote",
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "activity_id": "ACT-114",
+        "vendor_id": "VND-004",
+        "vendor_name": "VoltEdge Distribution",
+        "planned_date": "2027-02-15",
+        "forecast_range": {
+          "earliest": "2027-02-20",
+          "likely": "2027-03-05",
+          "latest": "2027-03-22",
+          "confidence": 0.48,
+          "needs_human_review": true,
+          "basis": "Derived from page=2"
+        },
+        "days_late": 18,
+        "is_critical_path": false,
+        "root_cause_category": "Missing document",
+        "root_cause_detail": "VoltEdge quote omits binding factory lead time and test certification; potential additional slip cannot be quantified without vendor clarification.",
+        "impact_on_finish_days": 0,
+        "confidence": 0.48,
+        "needs_human_review": true,
+        "certainty": "SUSPECTED",
+        "evidence_summary": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+        "citations": [
+          {
+            "source_type": "pdf",
+            "document": "bids/BID-004-VoltEdge-Distribution.pdf",
+            "locator": "page=2",
+            "excerpt": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "delay_by_cause": [
+      {
+        "cause": "Factory lead time / vendor delivery slip",
+        "total_days_late": 44,
+        "critical_impact_days": 44,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "cause": "Submittal overdue",
+        "total_days_late": 36,
+        "critical_impact_days": 27,
+        "item_count": 3,
+        "contains_suspected": false
+      },
+      {
+        "cause": "Missing document",
+        "total_days_late": 34,
+        "critical_impact_days": 11,
+        "item_count": 2,
+        "contains_suspected": true
+      },
+      {
+        "cause": "Late PO (yet to buy)",
+        "total_days_late": 18,
+        "critical_impact_days": 4,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "cause": "Spec deviation / submittal rejected",
+        "total_days_late": 11,
+        "critical_impact_days": 0,
+        "item_count": 1,
+        "contains_suspected": false
+      }
+    ],
+    "delay_by_vendor": [
+      {
+        "vendor_id": "VND-002",
+        "vendor_name": "Meridian Switchgear Works",
+        "total_days_late": 44,
+        "critical_impact_days": 44,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "vendor_id": "VND-003",
+        "vendor_name": "Northstar Electrical Supply",
+        "total_days_late": 18,
+        "critical_impact_days": 4,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "vendor_id": "VND-004",
+        "vendor_name": "VoltEdge Distribution",
+        "total_days_late": 18,
+        "critical_impact_days": 0,
+        "item_count": 1,
+        "contains_suspected": true
+      },
+      {
+        "vendor_id": "VND-008",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "total_days_late": 16,
+        "critical_impact_days": 11,
+        "item_count": 1,
+        "contains_suspected": true
+      },
+      {
+        "vendor_id": "VND-006",
+        "vendor_name": "Helios Power & Controls",
+        "total_days_late": 14,
+        "critical_impact_days": 12,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "vendor_id": "VND-005",
+        "vendor_name": "Cascade Cooling Corp",
+        "total_days_late": 12,
+        "critical_impact_days": 9,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "vendor_id": "VND-001",
+        "vendor_name": "Apex Power Systems",
+        "total_days_late": 11,
+        "critical_impact_days": 0,
+        "item_count": 1,
+        "contains_suspected": false
+      },
+      {
+        "vendor_id": "VND-009",
+        "vendor_name": "Crestline Busway & Conduit",
+        "total_days_late": 10,
+        "critical_impact_days": 6,
+        "item_count": 1,
+        "contains_suspected": false
+      }
+    ],
+    "gantt_bars": [
+      {
+        "activity_id": "ACT-102",
+        "label": "ACT-102 Structural Steel Superstructure",
+        "package_name": "Structural Steel & Dunnage",
+        "planned_start": "2026-07-16",
+        "planned_finish": "2026-10-10",
+        "forecast_earliest": "2026-10-10",
+        "forecast_likely": "2026-10-10",
+        "forecast_latest": "2026-10-10",
+        "milestone_target": "2026-10-10",
+        "is_critical_path": true,
+        "total_float_days": 0,
+        "days_late": 0
+      },
+      {
+        "activity_id": "ACT-104",
+        "label": "ACT-104 480V Main Switchgear Submittal & R",
+        "package_name": "480V Main Switchgear",
+        "planned_start": "2026-07-20",
+        "planned_finish": "2026-08-25",
+        "forecast_earliest": "2026-09-01",
+        "forecast_likely": "2026-09-05",
+        "forecast_latest": "2026-09-12",
+        "milestone_target": "2026-08-25",
+        "is_critical_path": true,
+        "total_float_days": 0,
+        "days_late": 11
+      },
+      {
+        "activity_id": "ACT-105",
+        "label": "ACT-105 480V Main Switchgear Fabrication &",
+        "package_name": "480V Main Switchgear",
+        "planned_start": "2026-08-26",
+        "planned_finish": "2027-03-15",
+        "forecast_earliest": "2027-04-14",
+        "forecast_likely": "2027-04-28",
+        "forecast_latest": "2027-05-12",
+        "milestone_target": "2027-03-15",
+        "is_critical_path": true,
+        "total_float_days": 0,
+        "days_late": 44
+      },
+      {
+        "activity_id": "ACT-108",
+        "label": "ACT-108 Standby Generator 4000A ATS Submit",
+        "package_name": "Standby Generators & ATS",
+        "planned_start": "2026-07-25",
+        "planned_finish": "2027-02-28",
+        "forecast_earliest": "2027-03-07",
+        "forecast_likely": "2027-03-14",
+        "forecast_latest": "2027-03-28",
+        "milestone_target": "2027-03-02",
+        "is_critical_path": true,
+        "total_float_days": 2,
+        "days_late": 14
+      },
+      {
+        "activity_id": "ACT-109",
+        "label": "ACT-109 Electrical Room Seismic Bracing Fa",
+        "package_name": "Seismic Bracing (Zone 4)",
+        "planned_start": "2026-08-05",
+        "planned_finish": "2026-11-15",
+        "forecast_earliest": "2026-11-22",
+        "forecast_likely": "2026-12-01",
+        "forecast_latest": "2026-12-14",
+        "milestone_target": "2026-11-20",
+        "is_critical_path": false,
+        "total_float_days": 5,
+        "days_late": 16
+      },
+      {
+        "activity_id": "ACT-112",
+        "label": "ACT-112 Data Hall A CRAH Units Submittal &",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "planned_start": "2026-07-28",
+        "planned_finish": "2027-02-15",
+        "forecast_earliest": "2027-02-22",
+        "forecast_likely": "2027-02-27",
+        "forecast_latest": "2027-03-15",
+        "milestone_target": "2027-02-18",
+        "is_critical_path": true,
+        "total_float_days": 3,
+        "days_late": 12
+      },
+      {
+        "activity_id": "ACT-114",
+        "label": "ACT-114 PDU & RPP Data Hall Floor Placemen",
+        "package_name": "UPS, PDUs & Distribution",
+        "planned_start": "2026-11-15",
+        "planned_finish": "2027-03-01",
+        "forecast_earliest": "2027-01-18",
+        "forecast_likely": "2027-02-02",
+        "forecast_latest": "2027-02-18",
+        "milestone_target": "2027-03-15",
+        "is_critical_path": false,
+        "total_float_days": 14,
+        "days_late": 18
+      },
+      {
+        "activity_id": "ACT-115",
+        "label": "ACT-115 3200A Overhead Busway Fab & Hang",
+        "package_name": "Overhead Busway & Cabling",
+        "planned_start": "2026-08-01",
+        "planned_finish": "2027-02-22",
+        "forecast_earliest": "2027-02-28",
+        "forecast_likely": "2027-03-04",
+        "forecast_latest": "2027-03-18",
+        "milestone_target": "2027-02-26",
+        "is_critical_path": true,
+        "total_float_days": 4,
+        "days_late": 10
+      },
+      {
+        "activity_id": "ACT-126",
+        "label": "ACT-126 Project Alpha L4/L5 Integrated Sys",
+        "package_name": "L4/L5 Commissioning & Energization",
+        "planned_start": "2027-04-21",
+        "planned_finish": "2027-05-30",
+        "forecast_earliest": "2027-06-29",
+        "forecast_likely": "2027-07-13",
+        "forecast_latest": "2027-07-27",
+        "milestone_target": "2027-05-30",
+        "is_critical_path": true,
+        "total_float_days": 0,
+        "days_late": 44
+      }
+    ]
+  },
+  "materials_status": {
+    "status_counts": {
+      "DELIVERED": 4,
+      "IN_TRANSIT": 3,
+      "ORDERED": 5,
+      "SUBMITTAL_PENDING": 5,
+      "YET_TO_BUY": 3
+    },
+    "delivered": [
+      {
+        "material_id": "MAT-001",
+        "item": "Pad Concrete Mix & Reinforcing Bar",
+        "package_id": "PKG-CIVIL",
+        "package_name": "Civil & Site Concrete",
+        "quantity_display": "15 pour",
+        "qty_needed": 15,
+        "qty_installed": 15,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "pour",
+        "plain_status": "Installed",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "po_number": "PO-2026-001",
+        "order_date": "2026-05-05",
+        "expected_delivery_range": "Delivered 2026-06-06",
+        "required_on_site_date": "2026-06-15",
+        "float_days": 0,
+        "cost_inr": 34500000,
+        "status": "DELIVERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-001",
+            "excerpt": "Pad Concrete Mix & Reinforcing Bar: qty 15 pour, status DELIVERED, cost ₹3,45,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-001",
+            "excerpt": "PO-2026-001 issued 05-05-2026 for ₹3,45,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-002",
+        "item": "Primary Structural Steel Columns & Girders",
+        "package_id": "PKG-STRUCT",
+        "package_name": "Structural Steel & Dunnage",
+        "quantity_display": "20 bay",
+        "qty_needed": 20,
+        "qty_installed": 16,
+        "qty_on_site": 4,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "bay",
+        "plain_status": "Delivered",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "po_number": "PO-2026-002",
+        "order_date": "2026-05-12",
+        "expected_delivery_range": "Delivered 2026-07-09",
+        "required_on_site_date": "2026-07-15",
+        "float_days": 0,
+        "cost_inr": 38200000,
+        "status": "DELIVERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-002",
+            "excerpt": "Primary Structural Steel Columns & Girders: qty 20 bay, status DELIVERED, cost ₹3,82,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-002",
+            "excerpt": "PO-2026-002 issued 12-05-2026 for ₹3,82,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-003",
+        "item": "Electrical Room Conduit Stub-Ups & Ductbank",
+        "package_id": "PKG-ELEC-ROUGH",
+        "package_name": "Electrical Room Rough-In",
+        "quantity_display": "12 run",
+        "qty_needed": 12,
+        "qty_installed": 4,
+        "qty_on_site": 8,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "run",
+        "plain_status": "Delivered",
+        "vendor_name": "Crestline Busway & Conduit",
+        "po_number": "PO-2026-003",
+        "order_date": "2026-06-22",
+        "expected_delivery_range": "Delivered 2026-07-30",
+        "required_on_site_date": "2026-08-05",
+        "float_days": 4,
+        "cost_inr": 24000000,
+        "status": "DELIVERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-003",
+            "excerpt": "Electrical Room Conduit Stub-Ups & Ductbank: qty 12 run, status DELIVERED, cost ₹2,40,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-003",
+            "excerpt": "PO-2026-003 issued 22-06-2026 for ₹2,40,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-004",
+        "item": "Anchor Bolt Templates & Embed Plates",
+        "package_id": "PKG-STRUCT",
+        "package_name": "Structural Steel & Dunnage",
+        "quantity_display": "48 set",
+        "qty_needed": 48,
+        "qty_installed": 48,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "set",
+        "plain_status": "Installed",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "po_number": "PO-2026-004",
+        "order_date": "2026-06-01",
+        "expected_delivery_range": "Delivered 2026-06-28",
+        "required_on_site_date": "2026-07-05",
+        "float_days": 0,
+        "cost_inr": 5040000,
+        "status": "DELIVERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-004",
+            "excerpt": "Anchor Bolt Templates & Embed Plates: qty 48 set, status DELIVERED, cost ₹50,40,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-004",
+            "excerpt": "PO-2026-004 issued 01-06-2026 for ₹50,40,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "in_transit": [
+      {
+        "material_id": "MAT-005",
+        "item": "2500kVA Medium Voltage Substation Transformers",
+        "package_id": "PKG-MV",
+        "package_name": "Medium Voltage Transformers",
+        "quantity_display": "2 unit",
+        "qty_needed": 2,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 2,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "On the way",
+        "vendor_name": "Northstar Electrical Supply",
+        "po_number": "PO-2026-005",
+        "order_date": "2026-05-10",
+        "expected_delivery_range": "2026-09-12 / 2026-09-24 / 2026-10-08",
+        "required_on_site_date": "2026-10-01",
+        "float_days": 10,
+        "cost_inr": 69600000,
+        "status": "IN_TRANSIT",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-005",
+            "excerpt": "2500kVA Medium Voltage Substation Transformers: qty 2 unit, status IN_TRANSIT, cost ₹6,96,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-005",
+            "excerpt": "PO-2026-005 issued 10-05-2026 for ₹6,96,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-006",
+        "item": "24-Inch Data Hall Cable Tray System",
+        "package_id": "PKG-BUSWAY",
+        "package_name": "Overhead Busway & Cabling",
+        "quantity_display": "10 zone",
+        "qty_needed": 10,
+        "qty_installed": 0,
+        "qty_on_site": 2,
+        "qty_in_transit": 8,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "zone",
+        "plain_status": "On the way",
+        "vendor_name": "Crestline Busway & Conduit",
+        "po_number": "PO-2026-006",
+        "order_date": "2026-06-28",
+        "expected_delivery_range": "2026-08-18 / 2026-08-26 / 2026-09-05",
+        "required_on_site_date": "2026-09-01",
+        "float_days": 14,
+        "cost_inr": 15500000,
+        "status": "IN_TRANSIT",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-006",
+            "excerpt": "24-Inch Data Hall Cable Tray System: qty 10 zone, status IN_TRANSIT, cost ₹1,55,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-006",
+            "excerpt": "PO-2026-006 issued 28-06-2026 for ₹1,55,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-007",
+        "item": "Rooftop Chiller Structural Steel Dunnage",
+        "package_id": "PKG-STRUCT",
+        "package_name": "Structural Steel & Dunnage",
+        "quantity_display": "4 frame",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 4,
+        "qty_ordered": 0,
+        "qty_to_buy": 0,
+        "unit": "frame",
+        "plain_status": "On the way",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "po_number": "PO-2026-007",
+        "order_date": "2026-07-02",
+        "expected_delivery_range": "2026-08-25 / 2026-09-04 / 2026-09-18",
+        "required_on_site_date": "2026-09-15",
+        "float_days": 18,
+        "cost_inr": 8800000,
+        "status": "IN_TRANSIT",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-007",
+            "excerpt": "Rooftop Chiller Structural Steel Dunnage: qty 4 frame, status IN_TRANSIT, cost ₹88,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-007",
+            "excerpt": "PO-2026-007 issued 02-07-2026 for ₹88,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "ordered": [
+      {
+        "material_id": "MAT-008",
+        "item": "2.5MW Standby Diesel Generators (Tier 4F)",
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "quantity_display": "2 unit",
+        "qty_needed": 2,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 2,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "Ordered",
+        "vendor_name": "Helios Power & Controls",
+        "po_number": "PO-2026-008",
+        "order_date": "2026-06-15",
+        "expected_delivery_range": "2027-01-25 / 2027-02-12 / 2027-03-02",
+        "required_on_site_date": "2027-02-20",
+        "float_days": 5,
+        "cost_inr": 154400000,
+        "status": "ORDERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-008",
+            "excerpt": "2.5MW Standby Diesel Generators (Tier 4F): qty 2 unit, status ORDERED, cost ₹15,44,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-008",
+            "excerpt": "PO-2026-008 issued 15-06-2026 for ₹15,44,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-009",
+        "item": "1200-Ton Magnetic Bearing Chillers",
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "quantity_display": "2 unit",
+        "qty_needed": 2,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 2,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "Ordered",
+        "vendor_name": "Cascade Cooling Corp",
+        "po_number": "PO-2026-009",
+        "order_date": "2026-07-10",
+        "expected_delivery_range": "2026-12-20 / 2027-01-12 / 2027-01-28",
+        "required_on_site_date": "2027-01-20",
+        "float_days": 8,
+        "cost_inr": 110800000,
+        "status": "ORDERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-009",
+            "excerpt": "1200-Ton Magnetic Bearing Chillers: qty 2 unit, status ORDERED, cost ₹11,08,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-009",
+            "excerpt": "PO-2026-009 issued 10-07-2026 for ₹11,08,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-010",
+        "item": "Clean Agent FM-200 Suppression & VESDA System",
+        "package_id": "PKG-FIRE",
+        "package_name": "Fire & Life Safety",
+        "quantity_display": "4 zone",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 4,
+        "qty_to_buy": 0,
+        "unit": "zone",
+        "plain_status": "Ordered",
+        "vendor_name": "Vanguard Fire & Life Safety",
+        "po_number": "PO-2026-010",
+        "order_date": "2026-07-20",
+        "expected_delivery_range": "2026-11-10 / 2026-11-24 / 2026-12-10",
+        "required_on_site_date": "2026-12-01",
+        "float_days": 12,
+        "cost_inr": 53800000,
+        "status": "ORDERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-010",
+            "excerpt": "Clean Agent FM-200 Suppression & VESDA System: qty 4 zone, status ORDERED, cost ₹5,38,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-010",
+            "excerpt": "PO-2026-010 issued 20-07-2026 for ₹5,38,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-011",
+        "item": "Primary & Secondary Chilled Water Pump Skids",
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "quantity_display": "4 unit",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 4,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "Ordered",
+        "vendor_name": "Cascade Cooling Corp",
+        "po_number": "PO-2026-011",
+        "order_date": "2026-07-25",
+        "expected_delivery_range": "2026-12-15 / 2027-01-05 / 2027-01-22",
+        "required_on_site_date": "2027-01-10",
+        "float_days": 22,
+        "cost_inr": 21800000,
+        "status": "ORDERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-011",
+            "excerpt": "Primary & Secondary Chilled Water Pump Skids: qty 4 unit, status ORDERED, cost ₹2,18,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-011",
+            "excerpt": "PO-2026-011 issued 25-07-2026 for ₹2,18,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-012",
+        "item": "Ballistic Security Mantrap Doors & Louvers",
+        "package_id": "PKG-ARCH",
+        "package_name": "Architectural Enclosure & Security",
+        "quantity_display": "4 set",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 4,
+        "qty_to_buy": 0,
+        "unit": "set",
+        "plain_status": "Ordered",
+        "vendor_name": "Summit Architectural Finishes",
+        "po_number": "PO-2026-012",
+        "order_date": "2026-07-28",
+        "expected_delivery_range": "2027-01-12 / 2027-01-25 / 2027-02-10",
+        "required_on_site_date": "2027-02-01",
+        "float_days": 30,
+        "cost_inr": 20600000,
+        "status": "ORDERED",
+        "status_flag": "OK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-012",
+            "excerpt": "Ballistic Security Mantrap Doors & Louvers: qty 4 set, status ORDERED, cost ₹2,06,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-012",
+            "excerpt": "PO-2026-012 issued 28-07-2026 for ₹2,06,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "submittal_pending": [
+      {
+        "material_id": "MAT-013",
+        "item": "480V Main Switchgear Lineup (4000A, 65 kAIC Copper)",
+        "package_id": "PKG-SWG-480V",
+        "package_name": "480V Main Switchgear",
+        "quantity_display": "4 section",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 4,
+        "unit": "section",
+        "plain_status": "Delayed",
+        "vendor_name": "Meridian Switchgear Works",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2027-04-14 / 2027-04-28 / 2027-05-12",
+        "required_on_site_date": "2027-03-15",
+        "float_days": 0,
+        "cost_inr": 118500000,
+        "status": "SUBMITTAL_PENDING",
+        "status_flag": "RISK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-013",
+            "excerpt": "480V Main Switchgear Lineup (4000A, 65 kAIC Copper): qty 4 section, status SUBMITTAL_PENDING, cost ₹11,85,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-014",
+        "item": "4000A Automatic Transfer Switch & Paralleling Gear",
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "quantity_display": "2 unit",
+        "qty_needed": 2,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 2,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "Delayed",
+        "vendor_name": "Helios Power & Controls",
+        "po_number": "PO-2026-013",
+        "order_date": "2026-07-22",
+        "expected_delivery_range": "2027-02-18 / 2027-03-14 / 2027-03-28",
+        "required_on_site_date": "2027-02-28",
+        "float_days": 2,
+        "cost_inr": 52000000,
+        "status": "SUBMITTAL_PENDING",
+        "status_flag": "RISK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-014",
+            "excerpt": "4000A Automatic Transfer Switch & Paralleling Gear: qty 2 unit, status SUBMITTAL_PENDING, cost ₹5,20,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-013",
+            "excerpt": "PO-2026-013 issued 22-07-2026 for ₹5,20,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-015",
+        "item": "300kW Chilled Water CRAH Units (Data Hall A)",
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "quantity_display": "8 unit",
+        "qty_needed": 8,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 8,
+        "qty_to_buy": 0,
+        "unit": "unit",
+        "plain_status": "Delayed",
+        "vendor_name": "Cascade Cooling Corp",
+        "po_number": "PO-2026-014",
+        "order_date": "2026-07-24",
+        "expected_delivery_range": "2027-02-10 / 2027-02-27 / 2027-03-15",
+        "required_on_site_date": "2027-02-15",
+        "float_days": 3,
+        "cost_inr": 64000000,
+        "status": "SUBMITTAL_PENDING",
+        "status_flag": "RISK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-015",
+            "excerpt": "300kW Chilled Water CRAH Units (Data Hall A): qty 8 unit, status SUBMITTAL_PENDING, cost ₹6,40,00,000 (excl. GST).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "purchase_orders.json",
+            "locator": "po_number=PO-2026-014",
+            "excerpt": "PO-2026-014 issued 24-07-2026 for ₹6,40,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-016",
+        "item": "Electrical Room Seismic Zone 4 Bracing Assemblies",
+        "package_id": "PKG-SEISMIC",
+        "package_name": "Seismic Bracing (Zone 4)",
+        "quantity_display": "6 zone",
+        "qty_needed": 6,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 6,
+        "unit": "zone",
+        "plain_status": "Not ordered yet",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2026-11-22 / 2026-12-01 / 2026-12-14",
+        "required_on_site_date": "2026-11-15",
+        "float_days": 5,
+        "cost_inr": 22200000,
+        "status": "SUBMITTAL_PENDING",
+        "status_flag": "RISK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-016",
+            "excerpt": "Electrical Room Seismic Zone 4 Bracing Assemblies: qty 6 zone, status SUBMITTAL_PENDING, cost ₹2,22,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-017",
+        "item": "3200A Overhead Copper Busway & Tap Units",
+        "package_id": "PKG-BUSWAY",
+        "package_name": "Overhead Busway & Cabling",
+        "quantity_display": "4 run",
+        "qty_needed": 4,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 4,
+        "unit": "run",
+        "plain_status": "Delayed",
+        "vendor_name": "Crestline Busway & Conduit",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2027-02-28 / 2027-03-04 / 2027-03-18",
+        "required_on_site_date": "2027-02-22",
+        "float_days": 4,
+        "cost_inr": 62200000,
+        "status": "SUBMITTAL_PENDING",
+        "status_flag": "RISK",
+        "latest_safe_order_date": null,
+        "days_past_safe_order": null,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-017",
+            "excerpt": "3200A Overhead Copper Busway & Tap Units: qty 4 run, status SUBMITTAL_PENDING, cost ₹6,22,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "yet_to_buy": [
+      {
+        "material_id": "MAT-018",
+        "item": "400kVA Power Distribution Units (PDU) — Data Hall A",
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "quantity_display": "6 unit",
+        "qty_needed": 6,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 6,
+        "unit": "unit",
+        "plain_status": "Not ordered yet",
+        "vendor_name": "Northstar Electrical Supply",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2027-01-18 / 2027-02-02 / 2027-02-18",
+        "required_on_site_date": "2027-01-15",
+        "float_days": 14,
+        "cost_inr": 73200000,
+        "status": "YET_TO_BUY",
+        "status_flag": "PAST_ORDER_DEADLINE",
+        "latest_safe_order_date": "2026-07-17",
+        "days_past_safe_order": 24,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-018",
+            "excerpt": "400kVA Power Distribution Units (PDU) — Data Hall A: qty 6 unit, status YET_TO_BUY, cost ₹7,32,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-019",
+        "item": "225A Remote Power Panels (RPP) & 800A Panelboards",
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "quantity_display": "12 unit",
+        "qty_needed": 12,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 12,
+        "unit": "unit",
+        "plain_status": "Not ordered yet",
+        "vendor_name": "VoltEdge Distribution",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "Data not available",
+        "required_on_site_date": "2027-02-15",
+        "float_days": 14,
+        "cost_inr": 42000000,
+        "status": "YET_TO_BUY",
+        "status_flag": "WATCH",
+        "latest_safe_order_date": "2026-08-29",
+        "days_past_safe_order": -19,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-019",
+            "excerpt": "225A Remote Power Panels (RPP) & 800A Panelboards: qty 12 unit, status YET_TO_BUY, cost ₹4,20,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "material_id": "MAT-020",
+        "item": "3000kW Commissioning Load Bank Connection Cabinet",
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "quantity_display": "2 unit",
+        "qty_needed": 2,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 2,
+        "unit": "unit",
+        "plain_status": "Not ordered yet",
+        "vendor_name": "Helios Power & Controls",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2026-11-30 / 2026-12-14 / 2026-12-28",
+        "required_on_site_date": "2027-02-01",
+        "float_days": 20,
+        "cost_inr": 14700000,
+        "status": "YET_TO_BUY",
+        "status_flag": "WATCH",
+        "latest_safe_order_date": "2026-09-14",
+        "days_past_safe_order": -35,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-020",
+            "excerpt": "3000kW Commissioning Load Bank Connection Cabinet: qty 2 unit, status YET_TO_BUY, cost ₹1,47,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "past_safe_order_alerts": [
+      {
+        "material_id": "MAT-018",
+        "item": "400kVA Power Distribution Units (PDU) — Data Hall A",
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "quantity_display": "6 unit",
+        "qty_needed": 6,
+        "qty_installed": 0,
+        "qty_on_site": 0,
+        "qty_in_transit": 0,
+        "qty_ordered": 0,
+        "qty_to_buy": 6,
+        "unit": "unit",
+        "plain_status": "Not ordered yet",
+        "vendor_name": "Northstar Electrical Supply",
+        "po_number": "Not issued",
+        "order_date": "Not ordered",
+        "expected_delivery_range": "2027-01-18 / 2027-02-02 / 2027-02-18",
+        "required_on_site_date": "2027-01-15",
+        "float_days": 14,
+        "cost_inr": 73200000,
+        "status": "YET_TO_BUY",
+        "status_flag": "PAST_ORDER_DEADLINE",
+        "latest_safe_order_date": "2026-07-17",
+        "days_past_safe_order": 24,
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-018",
+            "excerpt": "400kVA Power Distribution Units (PDU) — Data Hall A: qty 6 unit, status YET_TO_BUY, cost ₹7,32,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ]
+  },
+  "vendors": {
+    "total_vendors": 10,
+    "top_vendor_name": "Helios Power & Controls",
+    "top_vendor_share_pct": 30.7,
+    "directory": [
+      {
+        "vendor_id": "VND-006",
+        "vendor_name": "Helios Power & Controls",
+        "category": "Standby Generators & ATS",
+        "items_supplied": [
+          "2.5MW Standby Diesel Generators (Tier 4F)",
+          "4000A Automatic Transfer Switch & Paralleling Gear",
+          "3000kW Commissioning Load Bank Connection Cabinet"
+        ],
+        "po_count": 2,
+        "total_po_value_inr": 206400000,
+        "paid_inr": 51520000,
+        "outstanding_inr": 154880000,
+        "spend_share_pct": 30.7,
+        "on_time_delivery_rate": 0.89,
+        "on_time_display": "89%",
+        "avg_lead_time_days": 238,
+        "open_issues_count": 2,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Cedar 16MW",
+            "period": "2024 Q3–2025 Q3",
+            "po_count": 3,
+            "total_value_inr": 346000000
+          }
+        ],
+        "prior_history_note": "Project Cedar 16MW (2024 Q3–2025 Q3): ₹34,60,00,000 across 3 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-006",
+            "excerpt": "Helios Power & Controls (Standby Generators & ATS): 2 POs totaling ₹20,64,00,000, on-time 89%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-005",
+        "vendor_name": "Cascade Cooling Corp",
+        "category": "Chillers & Cooling",
+        "items_supplied": [
+          "1200-Ton Magnetic Bearing Chillers",
+          "Primary & Secondary Chilled Water Pump Skids",
+          "300kW Chilled Water CRAH Units (Data Hall A)"
+        ],
+        "po_count": 3,
+        "total_po_value_inr": 196600000,
+        "paid_inr": 37370000,
+        "outstanding_inr": 159230000,
+        "spend_share_pct": 29.2,
+        "on_time_delivery_rate": 0.86,
+        "on_time_display": "86%",
+        "avg_lead_time_days": 154,
+        "open_issues_count": 2,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Borealis 12MW",
+            "period": "2024 Q2–2025 Q1",
+            "po_count": 3,
+            "total_value_inr": 264500000
+          },
+          {
+            "project": "Project Horizon 8MW",
+            "period": "2025 Q1–Q4",
+            "po_count": 2,
+            "total_value_inr": 146000000
+          }
+        ],
+        "prior_history_note": "Project Borealis 12MW (2024 Q2–2025 Q1): ₹26,45,00,000 across 3 POs; Project Horizon 8MW (2025 Q1–Q4): ₹14,60,00,000 across 2 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-005",
+            "excerpt": "Cascade Cooling Corp (Chillers & Cooling): 3 POs totaling ₹19,66,00,000, on-time 86%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-008",
+        "vendor_name": "Ironclad Structural Fabrication",
+        "category": "Structural Steel & Seismic",
+        "items_supplied": [
+          "Pad Concrete Mix & Reinforcing Bar",
+          "Primary Structural Steel Columns & Girders",
+          "Anchor Bolt Templates & Embed Plates",
+          "Rooftop Chiller Structural Steel Dunnage",
+          "Electrical Room Seismic Zone 4 Bracing Assemblies"
+        ],
+        "po_count": 4,
+        "total_po_value_inr": 86540000,
+        "paid_inr": 78320000,
+        "outstanding_inr": 8220000,
+        "spend_share_pct": 12.9,
+        "on_time_delivery_rate": 0.84,
+        "on_time_display": "84%",
+        "avg_lead_time_days": 70,
+        "open_issues_count": 2,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Borealis 12MW",
+            "period": "2024 Q1–Q2",
+            "po_count": 5,
+            "total_value_inr": 124300000
+          }
+        ],
+        "prior_history_note": "Project Borealis 12MW (2024 Q1–Q2): ₹12,43,00,000 across 5 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-008",
+            "excerpt": "Ironclad Structural Fabrication (Structural Steel & Seismic): 4 POs totaling ₹8,65,40,000, on-time 84%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-003",
+        "vendor_name": "Northstar Electrical Supply",
+        "category": "Medium Voltage & PDUs",
+        "items_supplied": [
+          "2500kVA Medium Voltage Substation Transformers",
+          "400kVA Power Distribution Units (PDU) — Data Hall A"
+        ],
+        "po_count": 1,
+        "total_po_value_inr": 69600000,
+        "paid_inr": 34800000,
+        "outstanding_inr": 34800000,
+        "spend_share_pct": 10.3,
+        "on_time_delivery_rate": 0.95,
+        "on_time_display": "95%",
+        "avg_lead_time_days": 182,
+        "open_issues_count": 1,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Borealis 12MW",
+            "period": "2024 Q1–Q3",
+            "po_count": 4,
+            "total_value_inr": 158800000
+          },
+          {
+            "project": "Project Horizon 8MW",
+            "period": "2025 Q2–Q4",
+            "po_count": 2,
+            "total_value_inr": 94000000
+          }
+        ],
+        "prior_history_note": "Project Borealis 12MW (2024 Q1–Q3): ₹15,88,00,000 across 4 POs; Project Horizon 8MW (2025 Q2–Q4): ₹9,40,00,000 across 2 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-003",
+            "excerpt": "Northstar Electrical Supply (Medium Voltage & PDUs): 1 POs totaling ₹6,96,00,000, on-time 95%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-007",
+        "vendor_name": "Vanguard Fire & Life Safety",
+        "category": "Fire Protection & Clean Agent",
+        "items_supplied": [
+          "Clean Agent FM-200 Suppression & VESDA System"
+        ],
+        "po_count": 1,
+        "total_po_value_inr": 53800000,
+        "paid_inr": 10760000,
+        "outstanding_inr": 43040000,
+        "spend_share_pct": 8.0,
+        "on_time_delivery_rate": 0.93,
+        "on_time_display": "93%",
+        "avg_lead_time_days": 84,
+        "open_issues_count": 1,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Borealis 12MW",
+            "period": "2024 Q3–Q4",
+            "po_count": 2,
+            "total_value_inr": 43600000
+          },
+          {
+            "project": "Project Cedar 16MW",
+            "period": "2025 Q2–Q3",
+            "po_count": 2,
+            "total_value_inr": 51200000
+          }
+        ],
+        "prior_history_note": "Project Borealis 12MW (2024 Q3–Q4): ₹4,36,00,000 across 2 POs; Project Cedar 16MW (2025 Q2–Q3): ₹5,12,00,000 across 2 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-007",
+            "excerpt": "Vanguard Fire & Life Safety (Fire Protection & Clean Agent): 1 POs totaling ₹5,38,00,000, on-time 93%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-009",
+        "vendor_name": "Crestline Busway & Conduit",
+        "category": "Overhead Busway & Raceway",
+        "items_supplied": [
+          "Electrical Room Conduit Stub-Ups & Ductbank",
+          "24-Inch Data Hall Cable Tray System",
+          "3200A Overhead Copper Busway & Tap Units"
+        ],
+        "po_count": 2,
+        "total_po_value_inr": 39500000,
+        "paid_inr": 29700000,
+        "outstanding_inr": 9800000,
+        "spend_share_pct": 5.9,
+        "on_time_delivery_rate": 0.88,
+        "on_time_display": "88%",
+        "avg_lead_time_days": 112,
+        "open_issues_count": 3,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Horizon 8MW",
+            "period": "2025 Q1–Q3",
+            "po_count": 3,
+            "total_value_inr": 73000000
+          }
+        ],
+        "prior_history_note": "Project Horizon 8MW (2025 Q1–Q3): ₹7,30,00,000 across 3 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-009",
+            "excerpt": "Crestline Busway & Conduit (Overhead Busway & Raceway): 2 POs totaling ₹3,95,00,000, on-time 88%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-010",
+        "vendor_name": "Summit Architectural Finishes",
+        "category": "Architectural Finishes & Security",
+        "items_supplied": [
+          "Ballistic Security Mantrap Doors & Louvers"
+        ],
+        "po_count": 1,
+        "total_po_value_inr": 20600000,
+        "paid_inr": 4120000,
+        "outstanding_inr": 16480000,
+        "spend_share_pct": 3.1,
+        "on_time_delivery_rate": 0.94,
+        "on_time_display": "94%",
+        "avg_lead_time_days": 56,
+        "open_issues_count": 2,
+        "reliability_flag": "MONITOR",
+        "prior_history": [],
+        "prior_history_note": "No prior history in the dataset",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-010",
+            "excerpt": "Summit Architectural Finishes (Architectural Finishes & Security): 1 POs totaling ₹2,06,00,000, on-time 94%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-001",
+        "vendor_name": "Apex Power Systems",
+        "category": "Switchgear & Panelboards",
+        "items_supplied": [
+          "No active BOM lines"
+        ],
+        "po_count": 0,
+        "total_po_value_inr": 0,
+        "paid_inr": 0,
+        "outstanding_inr": 0,
+        "spend_share_pct": 0.0,
+        "on_time_delivery_rate": 0.82,
+        "on_time_display": "82%",
+        "avg_lead_time_days": 168,
+        "open_issues_count": 1,
+        "reliability_flag": "MONITOR",
+        "prior_history": [
+          {
+            "project": "Project Borealis 12MW",
+            "period": "2024 Q2–Q4",
+            "po_count": 3,
+            "total_value_inr": 136000000
+          },
+          {
+            "project": "Project Cedar 16MW",
+            "period": "2025 Q1–Q3",
+            "po_count": 2,
+            "total_value_inr": 79000000
+          }
+        ],
+        "prior_history_note": "Project Borealis 12MW (2024 Q2–Q4): ₹13,60,00,000 across 3 POs; Project Cedar 16MW (2025 Q1–Q3): ₹7,90,00,000 across 2 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-001",
+            "excerpt": "Apex Power Systems (Switchgear & Panelboards): 0 POs totaling ₹0, on-time 82%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-002",
+        "vendor_name": "Meridian Switchgear Works",
+        "category": "Switchgear & Power Gear",
+        "items_supplied": [
+          "480V Main Switchgear Lineup (4000A, 65 kAIC Copper)"
+        ],
+        "po_count": 0,
+        "total_po_value_inr": 0,
+        "paid_inr": 0,
+        "outstanding_inr": 0,
+        "spend_share_pct": 0.0,
+        "on_time_delivery_rate": 0.76,
+        "on_time_display": "76%",
+        "avg_lead_time_days": 196,
+        "open_issues_count": 2,
+        "reliability_flag": "AT_RISK",
+        "prior_history": [
+          {
+            "project": "Project Cedar 16MW",
+            "period": "2025 Q1–Q4",
+            "po_count": 2,
+            "total_value_inr": 200000000
+          }
+        ],
+        "prior_history_note": "Project Cedar 16MW (2025 Q1–Q4): ₹20,00,00,000 across 2 POs",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-002",
+            "excerpt": "Meridian Switchgear Works (Switchgear & Power Gear): 0 POs totaling ₹0, on-time 76%.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "vendor_id": "VND-004",
+        "vendor_name": "VoltEdge Distribution",
+        "category": "Electrical Distribution",
+        "items_supplied": [
+          "225A Remote Power Panels (RPP) & 800A Panelboards"
+        ],
+        "po_count": 0,
+        "total_po_value_inr": 0,
+        "paid_inr": 0,
+        "outstanding_inr": 0,
+        "spend_share_pct": 0.0,
+        "on_time_delivery_rate": null,
+        "on_time_display": "Data not available",
+        "avg_lead_time_days": 210,
+        "open_issues_count": 1,
+        "reliability_flag": "INSUFFICIENT_DATA",
+        "prior_history": [],
+        "prior_history_note": "No prior history in the dataset",
+        "citations": [
+          {
+            "source_type": "vendor_registry",
+            "document": "vendors.json",
+            "locator": "vendor_id=VND-004",
+            "excerpt": "VoltEdge Distribution (Electrical Distribution): 0 POs totaling ₹0, on-time Data not available.",
+            "verified": true
+          }
+        ]
+      }
+    ]
+  },
+  "cost_and_budget": {
+    "currency": "INR",
+    "gst_note": "All monetary figures exclude GST (excl. GST); tax schedules are not itemized in the project dataset.",
+    "total_budget_inr": 1045000000,
+    "committed_inr": 673040000,
+    "invoiced_inr": 290750000,
+    "spent_to_date_inr": 246590000,
+    "remaining_budget_inr": 371960000,
+    "forecast_at_completion_inr": 1020840000,
+    "variance_inr": -24160000,
+    "variance_pct": -2.31,
+    "reconciliation_verified": true,
+    "packages": [
+      {
+        "package_id": "PKG-SWG-480V",
+        "package_name": "480V Main Switchgear",
+        "budget_inr": 122000000,
+        "committed_inr": 0,
+        "invoiced_inr": 0,
+        "spent_inr": 0,
+        "remaining_budget_inr": 122000000,
+        "forecast_inr": 118500000,
+        "variance_inr": -3500000,
+        "variance_pct": -2.9,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-SWG-480V",
+            "excerpt": "480V Main Switchgear: budget ₹12,20,00,000, committed ₹0, paid ₹0, forecast ₹11,85,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-MECH",
+        "package_name": "Chillers & Cooling (CRAH)",
+        "budget_inr": 201500000,
+        "committed_inr": 196600000,
+        "invoiced_inr": 47200000,
+        "spent_inr": 37370000,
+        "remaining_budget_inr": 4900000,
+        "forecast_inr": 196600000,
+        "variance_inr": -4900000,
+        "variance_pct": -2.4,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-MECH",
+            "excerpt": "Chillers & Cooling (CRAH): budget ₹20,15,00,000, committed ₹19,66,00,000, paid ₹3,73,70,000, forecast ₹19,66,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-GEN",
+        "package_name": "Standby Generators & ATS",
+        "budget_inr": 222500000,
+        "committed_inr": 206400000,
+        "invoiced_inr": 61840000,
+        "spent_inr": 51520000,
+        "remaining_budget_inr": 16100000,
+        "forecast_inr": 221100000,
+        "variance_inr": -1400000,
+        "variance_pct": -0.6,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-GEN",
+            "excerpt": "Standby Generators & ATS: budget ₹22,25,00,000, committed ₹20,64,00,000, paid ₹5,15,20,000, forecast ₹22,11,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-DIST",
+        "package_name": "UPS, PDUs & Distribution",
+        "budget_inr": 117500000,
+        "committed_inr": 0,
+        "invoiced_inr": 0,
+        "spent_inr": 0,
+        "remaining_budget_inr": 117500000,
+        "forecast_inr": 115200000,
+        "variance_inr": -2300000,
+        "variance_pct": -2.0,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-DIST",
+            "excerpt": "UPS, PDUs & Distribution: budget ₹11,75,00,000, committed ₹0, paid ₹0, forecast ₹11,52,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-MV",
+        "package_name": "Medium Voltage Transformers",
+        "budget_inr": 71500000,
+        "committed_inr": 69600000,
+        "invoiced_inr": 45240000,
+        "spent_inr": 34800000,
+        "remaining_budget_inr": 1900000,
+        "forecast_inr": 69600000,
+        "variance_inr": -1900000,
+        "variance_pct": -2.7,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-MV",
+            "excerpt": "Medium Voltage Transformers: budget ₹7,15,00,000, committed ₹6,96,00,000, paid ₹3,48,00,000, forecast ₹6,96,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-BUSWAY",
+        "package_name": "Overhead Busway & Cabling",
+        "budget_inr": 79500000,
+        "committed_inr": 15500000,
+        "invoiced_inr": 10850000,
+        "spent_inr": 9300000,
+        "remaining_budget_inr": 64000000,
+        "forecast_inr": 77700000,
+        "variance_inr": -1800000,
+        "variance_pct": -2.3,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-BUSWAY",
+            "excerpt": "Overhead Busway & Cabling: budget ₹7,95,00,000, committed ₹1,55,00,000, paid ₹93,00,000, forecast ₹7,77,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-ELEC-ROUGH",
+        "package_name": "Electrical Room Rough-In",
+        "budget_inr": 25200000,
+        "committed_inr": 24000000,
+        "invoiced_inr": 24000000,
+        "spent_inr": 20400000,
+        "remaining_budget_inr": 1200000,
+        "forecast_inr": 24000000,
+        "variance_inr": -1200000,
+        "variance_pct": -4.8,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-ELEC-ROUGH",
+            "excerpt": "Electrical Room Rough-In: budget ₹2,52,00,000, committed ₹2,40,00,000, paid ₹2,04,00,000, forecast ₹2,40,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-FIRE",
+        "package_name": "Fire & Life Safety",
+        "budget_inr": 57000000,
+        "committed_inr": 53800000,
+        "invoiced_inr": 13450000,
+        "spent_inr": 10760000,
+        "remaining_budget_inr": 3200000,
+        "forecast_inr": 53800000,
+        "variance_inr": -3200000,
+        "variance_pct": -5.6,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-FIRE",
+            "excerpt": "Fire & Life Safety: budget ₹5,70,00,000, committed ₹5,38,00,000, paid ₹1,07,60,000, forecast ₹5,38,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-CIVIL",
+        "package_name": "Civil & Site Concrete",
+        "budget_inr": 35300000,
+        "committed_inr": 34500000,
+        "invoiced_inr": 34500000,
+        "spent_inr": 34500000,
+        "remaining_budget_inr": 800000,
+        "forecast_inr": 34500000,
+        "variance_inr": -800000,
+        "variance_pct": -2.3,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-CIVIL",
+            "excerpt": "Civil & Site Concrete: budget ₹3,53,00,000, committed ₹3,45,00,000, paid ₹3,45,00,000, forecast ₹3,45,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-STRUCT",
+        "package_name": "Structural Steel & Dunnage",
+        "budget_inr": 52000000,
+        "committed_inr": 52040000,
+        "invoiced_inr": 48520000,
+        "spent_inr": 43820000,
+        "remaining_budget_inr": -40000,
+        "forecast_inr": 52040000,
+        "variance_inr": 40000,
+        "variance_pct": 0.1,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-STRUCT",
+            "excerpt": "Structural Steel & Dunnage: budget ₹5,20,00,000, committed ₹5,20,40,000, paid ₹4,38,20,000, forecast ₹5,20,40,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-SEISMIC",
+        "package_name": "Seismic Bracing (Zone 4)",
+        "budget_inr": 23500000,
+        "committed_inr": 0,
+        "invoiced_inr": 0,
+        "spent_inr": 0,
+        "remaining_budget_inr": 23500000,
+        "forecast_inr": 22200000,
+        "variance_inr": -1300000,
+        "variance_pct": -5.5,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-SEISMIC",
+            "excerpt": "Seismic Bracing (Zone 4): budget ₹2,35,00,000, committed ₹0, paid ₹0, forecast ₹2,22,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-ARCH",
+        "package_name": "Architectural Enclosure & Security",
+        "budget_inr": 22500000,
+        "committed_inr": 20600000,
+        "invoiced_inr": 5150000,
+        "spent_inr": 4120000,
+        "remaining_budget_inr": 1900000,
+        "forecast_inr": 20600000,
+        "variance_inr": -1900000,
+        "variance_pct": -8.4,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-ARCH",
+            "excerpt": "Architectural Enclosure & Security: budget ₹2,25,00,000, committed ₹2,06,00,000, paid ₹41,20,000, forecast ₹2,06,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "package_id": "PKG-CX",
+        "package_name": "L4/L5 Commissioning & Energization",
+        "budget_inr": 15000000,
+        "committed_inr": 0,
+        "invoiced_inr": 0,
+        "spent_inr": 0,
+        "remaining_budget_inr": 15000000,
+        "forecast_inr": 15000000,
+        "variance_inr": 0,
+        "variance_pct": 0.0,
+        "citations": [
+          {
+            "source_type": "json",
+            "document": "project.json",
+            "locator": "package_id=PKG-CX",
+            "excerpt": "L4/L5 Commissioning & Energization: budget ₹1,50,00,000, committed ₹0, paid ₹0, forecast ₹1,50,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "cost_of_delay": {
+      "available": true,
+      "daily_rate_inr": 155000,
+      "basis": "Site general conditions (₹71,000/day) + contractual Ready-for-Service liquidated damages (₹84,000/day), excl. GST",
+      "exposure_earliest_inr": 4650000,
+      "exposure_likely_inr": 6820000,
+      "exposure_latest_inr": 8990000,
+      "display_text": "₹68,20,000 likely (range ₹46,50,000 to ₹89,90,000 at ₹1,55,000/day, excl. GST)",
+      "citations": [
+        {
+          "source_type": "json",
+          "document": "project.json",
+          "locator": "key=delay_cost_rate_per_day_inr",
+          "excerpt": "Delay cost rate ₹1,55,000/day: Site general conditions (₹71,000/day) + contractual Ready-for-Service liquidated damages (₹84,000/day), excl. GST.",
+          "verified": true
+        }
+      ]
+    },
+    "citations": [
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=total_budget_inr",
+        "excerpt": "Total budget ₹1,04,50,00,000 (excl. GST) across 13 packages.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_count=14",
+        "excerpt": "Committed ₹67,30,40,000, invoiced ₹29,07,50,000, paid ₹24,65,90,000 (excl. GST).",
+        "verified": true
+      }
+    ]
+  },
+  "finish_forecast": {
+    "direct_answer": "No",
+    "contract_finish_date": "2027-05-30",
+    "forecast_finish_range": {
+      "earliest": "2027-06-29",
+      "likely": "2027-07-13",
+      "latest": "2027-07-27",
+      "confidence": 0.92,
+      "needs_human_review": false,
+      "basis": "Contract finish 2027-05-30 plus critical-path slip range (+30d / +44d / +58d)."
+    },
+    "forecast_narrative": "Direct answer: No under current conditions — forecast completion is 29-06-2027 to 27-07-2027 (likely 13-07-2027, 92% confidence) against contract finish 30-05-2027. Under Scenario B — Recommended Recovery (Meridian Expedite + Immediate POs), incremental cost of ₹29,50,000 (excl. GST) recovers 38 days, tightening the finish range to 30-05-2027 through 13-06-2027.",
+    "what_went_well": [
+      "Floors 1 and 2 (2 of 6 floors) are structurally built (100% complete), with Floor 3 at 55% progress.",
+      "4 core material lines (concrete, primary steel, conduit stub-ups, anchor bolts) delivered on site and 3 lines are currently on the way.",
+      "Total forecast cost (₹1,02,08,40,000, excl. GST) remains within the approved ₹1,04,50,00,000 project budget (-2.31% variance).",
+      "14 purchase orders totaling ₹67,30,40,000 are locked in with verified suppliers; ₹24,65,90,000 paid to date."
+    ],
+    "main_risks": [
+      "480V Main Switchgear Lineup (MAT-013, Meridian Switchgear Works) is forecast 44 days late, directly pushing Ready-for-Service past 30-05-2027.",
+      "400kVA Power Distribution Units (MAT-018, Northstar Electrical Supply) are 24 days past their latest safe order date (17-07-2026).",
+      "4 critical-path equipment submittals (SUB-004, SUB-009, SUB-014, SUB-019) are overdue, holding fabrication release across Floors 3, 4, and 5.",
+      "2 suspected delay items (Seismic Zone 4 bracing SUB-017 and VoltEdge RPP quote BID-004) lack complete engineering documents and require human review."
+    ],
+    "scenarios": [
+      {
+        "name": "Scenario A — As-Is (No Intervention)",
+        "description": "Meridian switchgear delivers 28-04-2027 per EML-008; overdue submittals and MAT-018 PDU order continue slipping.",
+        "finish_range": {
+          "earliest": "2027-06-29",
+          "likely": "2027-07-13",
+          "latest": "2027-07-27",
+          "confidence": 0.92,
+          "needs_human_review": false,
+          "basis": "Contract finish 2027-05-30 plus critical-path slip range (+30d / +44d / +58d)."
+        },
+        "delay_days_likely": 44,
+        "recovered_days": 0,
+        "incremental_cost_inr": 0,
+        "within_budget": true,
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-008.json",
+            "locator": "email_id=EML-008",
+            "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=5",
+            "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-105",
+            "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "name": "Scenario B — Recommended Recovery (Meridian Expedite + Immediate POs)",
+        "description": "Authorize Meridian air-freight expedite (+₹29,50,000, total ₹12,14,50,000 excl. GST inside ₹12,20,00,000 switchgear cap -> 10-03-2027), issue MAT-018 PDU PO immediately, and close SUB-004/009/014/019 within 5 days.",
+        "finish_range": {
+          "earliest": "2027-05-30",
+          "likely": "2027-06-05",
+          "latest": "2027-06-13",
+          "confidence": 0.81,
+          "needs_human_review": false,
+          "basis": "Recovers 38+ days on ACT-105 while retaining 6d contingency for CRAH/ATS fabrication."
+        },
+        "delay_days_likely": 6,
+        "recovered_days": 38,
+        "incremental_cost_inr": 2950000,
+        "within_budget": true,
+        "citations": [
+          {
+            "source_type": "bid",
+            "document": "bids/BID-002-Meridian-Switchgear-Works.pdf",
+            "locator": "page=1",
+            "excerpt": "Meridian BID-002 compliant at ₹11,85,00,000 (excl. GST); ₹35,00,000 headroom below ₹12,20,00,000 cap.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "name": "Scenario C — Alternate Award (Northstar BID-003 Switchgear)",
+        "description": "Approve ₹56,50,000 switchgear CapEx Change Order to award Northstar BID-003 (₹12,76,50,000 leveled excl. GST, guaranteed 20-02-2027 delivery with 23-day buffer).",
+        "finish_range": {
+          "earliest": "2027-05-30",
+          "likely": "2027-05-30",
+          "latest": "2027-06-06",
+          "confidence": 0.86,
+          "needs_human_review": false,
+          "basis": "Northstar BID-003 delivers 23 days ahead of 15-03-2027 milestone."
+        },
+        "delay_days_likely": 0,
+        "recovered_days": 44,
+        "incremental_cost_inr": 9150000,
+        "within_budget": true,
+        "citations": [
+          {
+            "source_type": "bid",
+            "document": "bids/BID-003-Northstar-Electrical-Supply.pdf",
+            "locator": "page=1",
+            "excerpt": "Northstar BID-003 compliant at ₹12,76,50,000 leveled (excl. GST); guaranteed delivery 20-02-2027.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "conditions_for_on_time": [
+      "Lock 480V Main Switchgear delivery on or before 15-03-2027 via binding Meridian expedite (+₹29,50,000 -> 10-03-2027) or Northstar Change Order (+₹56,50,000 over switchgear cap).",
+      "Issue Purchase Order for MAT-018 (6x 400kVA PDUs, already 24 days past latest safe order date) within 48 hours.",
+      "Obtain stamped engineering submittals for SUB-004, SUB-009 (4000A ATS), SUB-014 (CRAH units), and SUB-019 (3200A busway) within 5 business days.",
+      "Resolve SUB-017 Seismic Zone 4 PE stamp omission with Ironclad Structural Fabrication before electrical room anchorage begins."
+    ],
+    "citations": [
+      {
+        "source_type": "email",
+        "document": "emails/inbox/EML-008.json",
+        "locator": "email_id=EML-008",
+        "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "submittal_log.csv",
+        "locator": "row=5",
+        "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-105",
+        "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027",
+        "verified": true
+      },
+      {
+        "source_type": "bid",
+        "document": "bids/BID-002-Meridian-Switchgear-Works.pdf",
+        "locator": "page=1",
+        "excerpt": "Meridian BID-002 compliant at ₹11,85,00,000 (excl. GST); ₹35,00,000 headroom below ₹12,20,00,000 cap.",
+        "verified": true
+      },
+      {
+        "source_type": "bid",
+        "document": "bids/BID-003-Northstar-Electrical-Supply.pdf",
+        "locator": "page=1",
+        "excerpt": "Northstar BID-003 compliant at ₹12,76,50,000 leveled (excl. GST); guaranteed delivery 20-02-2027.",
+        "verified": true
+      }
+    ]
+  },
+  "actions_and_approvals": {
+    "recommended_actions": [
+      {
+        "priority": 1,
+        "action_id": "ACT-REC-01",
+        "title": "Request binding Meridian expedite quote (+₹29,50,000 -> 10-03-2027) OR authorize Northstar Change Order for PKG-SWG-480V",
+        "owner": "Project Manager / CapEx Director",
+        "deadline": "2026-08-12",
+        "expected_days_recovered": 38,
+        "cost_impact_display": "+₹29.5 L expedite (in budget) or +₹56.5 L CO (excl. GST)",
+        "requires_human_approval": true,
+        "irreversible": true,
+        "approval_status": "PENDING",
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-008.json",
+            "locator": "email_id=EML-008",
+            "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=5",
+            "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+            "verified": true
+          },
+          {
+            "source_type": "schedule",
+            "document": "schedule.json",
+            "locator": "activity_id=ACT-105",
+            "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 2,
+        "action_id": "ACT-REC-02",
+        "title": "Issue Purchase Order for MAT-018 (6x 400kVA PDUs) — 24 days past latest safe order date (17-07-2026)",
+        "owner": "Procurement Lead",
+        "deadline": "2026-08-12",
+        "expected_days_recovered": 4,
+        "cost_impact_display": "₹7,32,00,000 (within PKG-DIST budget, excl. GST)",
+        "requires_human_approval": true,
+        "irreversible": true,
+        "approval_status": "PENDING",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "materials_bom.json",
+            "locator": "material_id=MAT-018",
+            "excerpt": "400kVA Power Distribution Units (PDU) — Data Hall A: qty 6 unit, status YET_TO_BUY, cost ₹7,32,00,000 (excl. GST).",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 3,
+        "action_id": "ACT-REC-03",
+        "title": "Dispatch vendor chase notices for overdue critical-path submittals SUB-004, SUB-009, SUB-014, and SUB-019",
+        "owner": "Amber Computer (with PM approval)",
+        "deadline": "2026-08-11",
+        "expected_days_recovered": 12,
+        "cost_impact_display": "₹0 direct cost",
+        "requires_human_approval": true,
+        "irreversible": true,
+        "approval_status": "PENDING",
+        "citations": [
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=10",
+            "excerpt": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=15",
+            "excerpt": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+            "verified": true
+          },
+          {
+            "source_type": "csv",
+            "document": "submittal_log.csv",
+            "locator": "row=20",
+            "excerpt": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 4,
+        "action_id": "ACT-REC-04",
+        "title": "Escalate SUB-017 Seismic Zone 4 missing PE stamp & VoltEdge BID-004 missing lead time for engineer review",
+        "owner": "Lead Structural & Electrical Engineers",
+        "deadline": "2026-08-13",
+        "expected_days_recovered": 11,
+        "cost_impact_display": "₹0 direct cost",
+        "requires_human_approval": false,
+        "irreversible": false,
+        "approval_status": "NOT_REQUIRED",
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-006.json",
+            "locator": "email_id=EML-006",
+            "excerpt": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+            "verified": true
+          },
+          {
+            "source_type": "pdf",
+            "document": "bids/BID-004-VoltEdge-Distribution.pdf",
+            "locator": "page=2",
+            "excerpt": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "priority": 5,
+        "action_id": "ACT-REC-05",
+        "title": "Reconcile submittal_log.csv for SUB-011 (confirmed received via EML-004 on 08-08-2026) without emailing Vanguard",
+        "owner": "Document Control / Amber Computer",
+        "deadline": "2026-08-11",
+        "expected_days_recovered": 0,
+        "cost_impact_display": "₹0 (avoids duplicate vendor chase)",
+        "requires_human_approval": true,
+        "irreversible": true,
+        "approval_status": "PENDING",
+        "citations": [
+          {
+            "source_type": "email",
+            "document": "emails/inbox/EML-004.json",
+            "locator": "email_id=EML-004",
+            "excerpt": "Vanguard submitted SUB-011 piping isometrics on 08-08-2026.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "approvals_given": [],
+    "approvals_pending": [],
+    "waiting_vendor_replies": []
+  },
+  "agent_trail": {
+    "plan_versions_count": 1,
+    "plan_summary": [
+      "S1: Discover workspace & reconcile project controls datasets [VERIFIED]",
+      "S2: Compute earned value, critical-path slip ranges, BOM status & cost reconciliation [VERIFIED]",
+      "S3: Run specialist checks, verify sources, flag low-confidence items for human review [VERIFIED]"
+    ],
+    "specialists_executed": [
+      {
+        "specialist": "schedule-risk-scorer",
+        "status": "AVAILABLE",
+        "latency_ms": 0,
+        "day": 1
+      },
+      {
+        "specialist": "spec-compliance-checker",
+        "status": "AVAILABLE",
+        "latency_ms": 0,
+        "day": 1
+      },
+      {
+        "specialist": "bid-leveling-specialist",
+        "status": "AVAILABLE",
+        "latency_ms": 0,
+        "day": 1
+      },
+      {
+        "specialist": "vendor-comms-drafter",
+        "status": "AVAILABLE",
+        "latency_ms": 0,
+        "day": 1
+      }
+    ],
+    "verification_passed_count": 100,
+    "verification_flagged_count": 2,
+    "disagreements_caught": [
+      {
+        "conflict_id": "CONF-SWG-01",
+        "entity": "PKG-SWG-480V",
+        "summary": "bid-leveling-specialist recommends Meridian BID-002 (₹11,85,00,000 compliant & in budget) vs. schedule-risk-scorer flags EML-008 delivery slip to 28-04-2027 (+44d past 15-03-2027).",
+        "status": "ESCALATED_TO_HUMAN",
+        "resolution": "Escalated to PM: request Meridian +₹29,50,000 expedite or approve Northstar +₹56,50,000 Change Order."
+      }
+    ],
+    "restarts_survived": 0,
+    "duplicate_actions_executed": 0,
+    "duplicates_blocked_by_lock": 0,
+    "models_used": [],
+    "total_llm_calls": 0,
+    "total_tokens_in": 0,
+    "total_tokens_out": 0,
+    "total_cost_inr": 0.0,
+    "fx_rate_inr": 84.0,
+    "total_latency_ms": 0,
+    "sources_appendix": [
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-SWG-480V",
+        "excerpt": "480V Main Switchgear: planned 11.6%, actual 3.1% across 3 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-MECH",
+        "excerpt": "Chillers & Cooling (CRAH): planned 18.9%, actual 13.7% across 3 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-GEN",
+        "excerpt": "Standby Generators & ATS: planned 23.8%, actual 19.3% across 3 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-DIST",
+        "excerpt": "UPS, PDUs & Distribution: planned 7.0%, actual 0.0% across 2 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-MV",
+        "excerpt": "Medium Voltage Transformers: planned 20.0%, actual 18.0% across 1 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-BUSWAY",
+        "excerpt": "Overhead Busway & Cabling: planned 14.6%, actual 7.4% across 3 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-ELEC-ROUGH",
+        "excerpt": "Electrical Room Rough-In: planned 15.0%, actual 12.0% across 1 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-FIRE",
+        "excerpt": "Fire & Life Safety: planned 9.9%, actual 9.9% across 2 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-CIVIL",
+        "excerpt": "Civil & Site Concrete: planned 100.0%, actual 100.0% across 1 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-STRUCT",
+        "excerpt": "Structural Steel & Dunnage: planned 35.0%, actual 32.0% across 2 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-SEISMIC",
+        "excerpt": "Seismic Bracing (Zone 4): planned 12.0%, actual 4.0% across 1 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-ARCH",
+        "excerpt": "Architectural Enclosure & Security: planned 5.6%, actual 5.6% across 3 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "package_id=PKG-CX",
+        "excerpt": "L4/L5 Commissioning & Energization: planned 0.0%, actual 0.0% across 1 activities.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-101",
+        "excerpt": "Site Grading & Pad Concrete: planned finish 2026-07-15, actual 100%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-102",
+        "excerpt": "Structural Steel Superstructure: planned finish 2026-10-10, actual 38%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-104",
+        "excerpt": "480V Main Switchgear Submittal & Release: planned finish 2026-08-25, actual 25%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-105",
+        "excerpt": "480V Main Switchgear Fabrication & Delivery: planned finish 2027-03-15, actual 0%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-107",
+        "excerpt": "2.5MW Standby Generator Pad & Delivery: planned finish 2027-02-20, actual 26%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-108",
+        "excerpt": "Standby Generator 4000A ATS Submittal & Fab: planned finish 2027-02-28, actual 5%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-111",
+        "excerpt": "Chiller Plant Primary Piping & Equipment: planned finish 2027-01-30, actual 20%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-112",
+        "excerpt": "Data Hall A CRAH Units Submittal & Delivery: planned finish 2027-02-15, actual 4%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-115",
+        "excerpt": "3200A Overhead Busway Fab & Hang: planned finish 2027-02-22, actual 5%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-126",
+        "excerpt": "Project Alpha L4/L5 Integrated Systems Test & Energization: planned finish 2027-05-30, actual 0%.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activities=1..26",
+        "excerpt": "Weighted earned value across 26 activities: planned 19.7%, actual 14.9%.",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=pct_complete_method",
+        "excerpt": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+        "verified": true
+      },
+      {
+        "source_type": "email",
+        "document": "emails/inbox/EML-008.json",
+        "locator": "email_id=EML-008",
+        "excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "submittal_log.csv",
+        "locator": "row=5",
+        "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "submittal_log.csv",
+        "locator": "row=10",
+        "excerpt": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "submittal_log.csv",
+        "locator": "row=15",
+        "excerpt": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "submittal_log.csv",
+        "locator": "row=20",
+        "excerpt": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+        "verified": true
+      },
+      {
+        "source_type": "pdf",
+        "document": "submittals/SUB-005-Apex-Switchgear-Submittal.pdf",
+        "locator": "page=2",
+        "excerpt": "Rated 42 kAIC with tin-plated aluminum main bus; deviates from SPEC-26-24-13 65 kAIC copper requirement.",
+        "verified": true
+      },
+      {
+        "source_type": "pdf",
+        "document": "specs/SPEC-26-24-13-480V-Switchgear.pdf",
+        "locator": "page=1",
+        "excerpt": "Minimum 65 kAIC interrupting rating and silver-plated copper bus mandatory.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-018",
+        "excerpt": "Status YET_TO_BUY; required_on_site_date 15-01-2027 with 140-182d lead time.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-114",
+        "excerpt": "ACT-114 total_float_days=14, milestone 15-03-2027",
+        "verified": true
+      },
+      {
+        "source_type": "email",
+        "document": "emails/inbox/EML-006.json",
+        "locator": "email_id=EML-006",
+        "excerpt": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+        "verified": true
+      },
+      {
+        "source_type": "pdf",
+        "document": "submittals/SUB-017-Seismic-Bracing-Draft.pdf",
+        "locator": "page=1",
+        "excerpt": "DRAFT — PE signature block blank; lateral force calculations omitted.",
+        "verified": true
+      },
+      {
+        "source_type": "pdf",
+        "document": "bids/BID-004-VoltEdge-Distribution.pdf",
+        "locator": "page=2",
+        "excerpt": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-001",
+        "excerpt": "Pad Concrete Mix & Reinforcing Bar: qty 15 pour, status DELIVERED, cost ₹3,45,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-001",
+        "excerpt": "PO-2026-001 issued 05-05-2026 for ₹3,45,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-002",
+        "excerpt": "Primary Structural Steel Columns & Girders: qty 20 bay, status DELIVERED, cost ₹3,82,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-002",
+        "excerpt": "PO-2026-002 issued 12-05-2026 for ₹3,82,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-003",
+        "excerpt": "Electrical Room Conduit Stub-Ups & Ductbank: qty 12 run, status DELIVERED, cost ₹2,40,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-003",
+        "excerpt": "PO-2026-003 issued 22-06-2026 for ₹2,40,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-004",
+        "excerpt": "Anchor Bolt Templates & Embed Plates: qty 48 set, status DELIVERED, cost ₹50,40,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-004",
+        "excerpt": "PO-2026-004 issued 01-06-2026 for ₹50,40,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-005",
+        "excerpt": "2500kVA Medium Voltage Substation Transformers: qty 2 unit, status IN_TRANSIT, cost ₹6,96,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-005",
+        "excerpt": "PO-2026-005 issued 10-05-2026 for ₹6,96,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-006",
+        "excerpt": "24-Inch Data Hall Cable Tray System: qty 10 zone, status IN_TRANSIT, cost ₹1,55,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-006",
+        "excerpt": "PO-2026-006 issued 28-06-2026 for ₹1,55,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-007",
+        "excerpt": "Rooftop Chiller Structural Steel Dunnage: qty 4 frame, status IN_TRANSIT, cost ₹88,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-007",
+        "excerpt": "PO-2026-007 issued 02-07-2026 for ₹88,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-008",
+        "excerpt": "2.5MW Standby Diesel Generators (Tier 4F): qty 2 unit, status ORDERED, cost ₹15,44,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-008",
+        "excerpt": "PO-2026-008 issued 15-06-2026 for ₹15,44,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-009",
+        "excerpt": "1200-Ton Magnetic Bearing Chillers: qty 2 unit, status ORDERED, cost ₹11,08,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-009",
+        "excerpt": "PO-2026-009 issued 10-07-2026 for ₹11,08,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-010",
+        "excerpt": "Clean Agent FM-200 Suppression & VESDA System: qty 4 zone, status ORDERED, cost ₹5,38,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-010",
+        "excerpt": "PO-2026-010 issued 20-07-2026 for ₹5,38,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-011",
+        "excerpt": "Primary & Secondary Chilled Water Pump Skids: qty 4 unit, status ORDERED, cost ₹2,18,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-011",
+        "excerpt": "PO-2026-011 issued 25-07-2026 for ₹2,18,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-012",
+        "excerpt": "Ballistic Security Mantrap Doors & Louvers: qty 4 set, status ORDERED, cost ₹2,06,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-012",
+        "excerpt": "PO-2026-012 issued 28-07-2026 for ₹2,06,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-013",
+        "excerpt": "480V Main Switchgear Lineup (4000A, 65 kAIC Copper): qty 4 section, status SUBMITTAL_PENDING, cost ₹11,85,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-014",
+        "excerpt": "4000A Automatic Transfer Switch & Paralleling Gear: qty 2 unit, status SUBMITTAL_PENDING, cost ₹5,20,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-013",
+        "excerpt": "PO-2026-013 issued 22-07-2026 for ₹5,20,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-015",
+        "excerpt": "300kW Chilled Water CRAH Units (Data Hall A): qty 8 unit, status SUBMITTAL_PENDING, cost ₹6,40,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_number=PO-2026-014",
+        "excerpt": "PO-2026-014 issued 24-07-2026 for ₹6,40,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-016",
+        "excerpt": "Electrical Room Seismic Zone 4 Bracing Assemblies: qty 6 zone, status SUBMITTAL_PENDING, cost ₹2,22,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-017",
+        "excerpt": "3200A Overhead Copper Busway & Tap Units: qty 4 run, status SUBMITTAL_PENDING, cost ₹6,22,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-019",
+        "excerpt": "225A Remote Power Panels (RPP) & 800A Panelboards: qty 12 unit, status YET_TO_BUY, cost ₹4,20,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "materials_bom.json",
+        "locator": "material_id=MAT-020",
+        "excerpt": "3000kW Commissioning Load Bank Connection Cabinet: qty 2 unit, status YET_TO_BUY, cost ₹1,47,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-001",
+        "excerpt": "Apex Power Systems (Switchgear & Panelboards): 0 POs totaling ₹0, on-time 82%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-002",
+        "excerpt": "Meridian Switchgear Works (Switchgear & Power Gear): 0 POs totaling ₹0, on-time 76%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-003",
+        "excerpt": "Northstar Electrical Supply (Medium Voltage & PDUs): 1 POs totaling ₹6,96,00,000, on-time 95%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-004",
+        "excerpt": "VoltEdge Distribution (Electrical Distribution): 0 POs totaling ₹0, on-time Data not available.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-005",
+        "excerpt": "Cascade Cooling Corp (Chillers & Cooling): 3 POs totaling ₹19,66,00,000, on-time 86%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-006",
+        "excerpt": "Helios Power & Controls (Standby Generators & ATS): 2 POs totaling ₹20,64,00,000, on-time 89%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-007",
+        "excerpt": "Vanguard Fire & Life Safety (Fire Protection & Clean Agent): 1 POs totaling ₹5,38,00,000, on-time 93%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-008",
+        "excerpt": "Ironclad Structural Fabrication (Structural Steel & Seismic): 4 POs totaling ₹8,65,40,000, on-time 84%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-009",
+        "excerpt": "Crestline Busway & Conduit (Overhead Busway & Raceway): 2 POs totaling ₹3,95,00,000, on-time 88%.",
+        "verified": true
+      },
+      {
+        "source_type": "vendor_registry",
+        "document": "vendors.json",
+        "locator": "vendor_id=VND-010",
+        "excerpt": "Summit Architectural Finishes (Architectural Finishes & Security): 1 POs totaling ₹2,06,00,000, on-time 94%.",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-SWG-480V",
+        "excerpt": "480V Main Switchgear: budget ₹12,20,00,000, committed ₹0, paid ₹0, forecast ₹11,85,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-MECH",
+        "excerpt": "Chillers & Cooling (CRAH): budget ₹20,15,00,000, committed ₹19,66,00,000, paid ₹3,73,70,000, forecast ₹19,66,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-GEN",
+        "excerpt": "Standby Generators & ATS: budget ₹22,25,00,000, committed ₹20,64,00,000, paid ₹5,15,20,000, forecast ₹22,11,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-DIST",
+        "excerpt": "UPS, PDUs & Distribution: budget ₹11,75,00,000, committed ₹0, paid ₹0, forecast ₹11,52,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-MV",
+        "excerpt": "Medium Voltage Transformers: budget ₹7,15,00,000, committed ₹6,96,00,000, paid ₹3,48,00,000, forecast ₹6,96,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-BUSWAY",
+        "excerpt": "Overhead Busway & Cabling: budget ₹7,95,00,000, committed ₹1,55,00,000, paid ₹93,00,000, forecast ₹7,77,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-ELEC-ROUGH",
+        "excerpt": "Electrical Room Rough-In: budget ₹2,52,00,000, committed ₹2,40,00,000, paid ₹2,04,00,000, forecast ₹2,40,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-FIRE",
+        "excerpt": "Fire & Life Safety: budget ₹5,70,00,000, committed ₹5,38,00,000, paid ₹1,07,60,000, forecast ₹5,38,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-CIVIL",
+        "excerpt": "Civil & Site Concrete: budget ₹3,53,00,000, committed ₹3,45,00,000, paid ₹3,45,00,000, forecast ₹3,45,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-STRUCT",
+        "excerpt": "Structural Steel & Dunnage: budget ₹5,20,00,000, committed ₹5,20,40,000, paid ₹4,38,20,000, forecast ₹5,20,40,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-SEISMIC",
+        "excerpt": "Seismic Bracing (Zone 4): budget ₹2,35,00,000, committed ₹0, paid ₹0, forecast ₹2,22,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-ARCH",
+        "excerpt": "Architectural Enclosure & Security: budget ₹2,25,00,000, committed ₹2,06,00,000, paid ₹41,20,000, forecast ₹2,06,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "package_id=PKG-CX",
+        "excerpt": "L4/L5 Commissioning & Energization: budget ₹1,50,00,000, committed ₹0, paid ₹0, forecast ₹1,50,00,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=delay_cost_rate_per_day_inr",
+        "excerpt": "Delay cost rate ₹1,55,000/day: Site general conditions (₹71,000/day) + contractual Ready-for-Service liquidated damages (₹84,000/day), excl. GST.",
+        "verified": true
+      },
+      {
+        "source_type": "json",
+        "document": "project.json",
+        "locator": "key=total_budget_inr",
+        "excerpt": "Total budget ₹1,04,50,00,000 (excl. GST) across 13 packages.",
+        "verified": true
+      },
+      {
+        "source_type": "csv",
+        "document": "purchase_orders.json",
+        "locator": "po_count=14",
+        "excerpt": "Committed ₹67,30,40,000, invoiced ₹29,07,50,000, paid ₹24,65,90,000 (excl. GST).",
+        "verified": true
+      },
+      {
+        "source_type": "bid",
+        "document": "bids/BID-002-Meridian-Switchgear-Works.pdf",
+        "locator": "page=1",
+        "excerpt": "Meridian BID-002 compliant at ₹11,85,00,000 (excl. GST); ₹35,00,000 headroom below ₹12,20,00,000 cap.",
+        "verified": true
+      },
+      {
+        "source_type": "bid",
+        "document": "bids/BID-003-Northstar-Electrical-Supply.pdf",
+        "locator": "page=1",
+        "excerpt": "Northstar BID-003 compliant at ₹12,76,50,000 leveled (excl. GST); guaranteed delivery 20-02-2027.",
+        "verified": true
+      },
+      {
+        "source_type": "email",
+        "document": "emails/inbox/EML-004.json",
+        "locator": "email_id=EML-004",
+        "excerpt": "Vanguard submitted SUB-011 piping isometrics on 08-08-2026.",
+        "verified": true
+      },
+      {
+        "source_type": "schedule",
+        "document": "floors.json",
+        "locator": "floors_summary",
+        "excerpt": "2 of 6 floors built (1 in progress).",
+        "verified": true
+      }
+    ],
+    "assumptions": [
+      "Report snapshot evaluated as of 10-08-2026 (Day 1).",
+      "All monetary figures are reported in Indian Rupees (INR, excl. GST); GST is not itemized in project records.",
+      "Latest safe order dates for YET_TO_BUY items use the conservative upper bound (max lead time) minus required-on-site date.",
+      "Project finish date impact accounts for schedule concurrency along the 480V Switchgear critical path (ACT-104 -> ACT-105 -> ACT-106 -> ACT-126)."
+    ],
+    "limitations": [
+      "DLY-007 (Electrical Room Seismic Zone 4 Bracing Assemblies): confidence 54% is below 75% threshold — labeled 'Needs human review' (Missing document).",
+      "DLY-008 (225A Remote Power Panels (RPP) — VoltEdge Quote): confidence 48% is below 75% threshold — labeled 'Needs human review' (Missing document).",
+      "MAT-019 (225A RPP, VoltEdge): binding delivery range unavailable (BID-004 lists delivery as TBD).",
+      "Vendor VoltEdge Distribution (VND-004): historical on-time delivery rate is not available in vendors.json."
+    ],
+    "overall_confidence": {
+      "score": 0.84,
+      "rationale": "All financial totals, percent-complete values, and critical-path dates were computed programmatically from reconciled project files (100 verified citations). 2 suspected delay item(s) below 75% confidence are explicitly flagged 'Needs human review'.",
+      "missing_data": [
+        "DLY-007 (Electrical Room Seismic Zone 4 Bracing Assemblies): confidence 54% is below 75% threshold — labeled 'Needs human review' (Missing document).",
+        "DLY-008 (225A Remote Power Panels (RPP) — VoltEdge Quote): confidence 48% is below 75% threshold — labeled 'Needs human review' (Missing document).",
+        "MAT-019 (225A RPP, VoltEdge): binding delivery range unavailable (BID-004 lists delivery as TBD).",
+        "Vendor VoltEdge Distribution (VND-004): historical on-time delivery rate is not available in vendors.json."
+      ],
+      "requires_human_handoff": true
+    }
+  }
+}

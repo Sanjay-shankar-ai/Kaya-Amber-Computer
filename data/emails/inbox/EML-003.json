@@ -1,0 +1,14 @@
+{
+  "email_id": "EML-003",
+  "date": "2026-08-06",
+  "sim_day": 1,
+  "from": "orders@crestlinebus.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-009",
+  "related_entities": [
+    "SUB-019"
+  ],
+  "subject": "3200A Busway Layout Confirmation",
+  "body": "Checking if ceiling grid elevations in Data Hall A are frozen before we stamp SUB-019 (CBC-BUS-3200). Still pending final drafting sign-off.",
+  "attachments": []
+}

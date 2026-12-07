@@ -1,0 +1,16 @@
+{
+  "email_id": "EML-006",
+  "date": "2026-08-07",
+  "sim_day": 1,
+  "from": "shopdrawings@ironcladfab.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-008",
+  "related_entities": [
+    "SUB-017"
+  ],
+  "subject": "FW: SUB-017 Seismic Bracing Calc",
+  "body": "Sending over the file for SUB-017 (ISF-SEIS-Z4). Note our structural PE is out on leave so the uploaded PDF is only the unstamped catalog draft and the actual Zone 4 lateral calculation sheet failed to attach.",
+  "attachments": [
+    "submittals/SUB-017-Seismic-Bracing-Draft.pdf"
+  ]
+}

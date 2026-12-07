@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amber Computer — Construction Procurement Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>AMBER COMPUTER</h1>
+        <p class="subtitle">Track 01 Unified Construction Procurement Agent (1.1 · 1.2 · 1.3)</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span id="meta-models" class="pill pill-dark">Loading models...</span>
+      <span id="meta-specialists" class="pill pill-amber">0 MCP Specialists</span>
+      <button id="btn-reset-workspace" class="btn btn-outline btn-sm" title="Regenerate clean Project Alpha dataset">
+        Reset Dataset
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Rail: Launcher & Jobs -->
+    <aside class="sidebar">
+      <section class="card">
+        <h2>New Plain-English Job</h2>
+        <div id="preset-buttons" class="preset-grid"></div>
+        <textarea id="objective-input" rows="4" placeholder="Enter any construction procurement job in plain English..."></textarea>
+        <div class="form-row">
+          <label for="threshold-input">Confidence Handoff Threshold</label>
+          <input id="threshold-input" type="number" min="0.1" max="0.99" step="0.05" value="0.75" />
+        </div>
+        <button id="btn-start-job" class="btn btn-primary btn-full">Launch Amber Computer</button>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Jobs (SQLite State)</h2>
+          <button id="btn-refresh-jobs" class="btn btn-ghost btn-xs">Refresh</button>
+        </div>
+        <div id="jobs-list" class="jobs-list">
+          <p class="muted">No jobs yet. Launch a scenario above.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Discovered MCP Specialists</h2>
+        <div id="manifests-list" class="manifests-list"></div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="workspace">
+      <div id="empty-state" class="card empty-state">
+        <h2>Select or launch a procurement job</h2>
+        <p>
+          Amber Computer dynamically plans a LangGraph task DAG, calls independent MCP specialist servers,
+          verifies every citation &amp; entity against ground truth, catches specialist disagreements, pauses for
+          human approval on irreversible actions, and survives simulated multi-day restarts with zero duplicates.
+        </p>
+      </div>
+
+      <div id="job-view" class="hidden">
+        <!-- Status & Multi-Day Controls -->
+        <section class="card job-header-card">
+          <div class="job-header-top">
+            <div>
+              <div class="job-id-row">
+                <span id="job-id-badge" class="mono-tag"></span>
+                <span id="job-status-badge" class="status-badge"></span>
+                <span id="job-day-badge" class="pill pill-info"></span>
+                <span id="job-plan-badge" class="pill pill-muted"></span>
+              </div>
+              <p id="job-objective-text" class="objective-display"></p>
+            </div>
+            <div class="sim-controls">
+              <button id="btn-advance-day" class="btn btn-amber">Advance Sim Day (+1)</button>
+              <button id="btn-simulate-restart" class="btn btn-outline">Simulate Cold Restart</button>
+              <button id="btn-resume-job" class="btn btn-ghost">Resume</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi"><span class="kpi-label">Models Used</span><span id="kpi-models" class="kpi-val">—</span></div>
+            <div class="kpi"><span class="kpi-label">LLM Calls</span><span id="kpi-calls" class="kpi-val">0</span></div>
+            <div class="kpi"><span class="kpi-label">Total Cost</span><span id="kpi-cost" class="kpi-val">$0.0000</span></div>
+            <div class="kpi"><span class="kpi-label">LLM Latency</span><span id="kpi-latency" class="kpi-val">0 ms</span></div>
+            <div class="kpi"><span class="kpi-label">Verified Citations</span><span id="kpi-cits" class="kpi-val">0</span></div>
+            <div class="kpi"><span class="kpi-label">Disagreements</span><span id="kpi-conflicts" class="kpi-val">0</span></div>
+          </div>
+        </section>
+
+        <!-- Pending Approvals Banner -->
+        <section id="approvals-section" class="card card-alert hidden">
+          <div class="section-head">
+            <h2>Human Approval / Handoff Queue (LangGraph interrupt)</h2>
+            <span id="pending-count-badge" class="pill pill-danger"></span>
+          </div>
+          <div id="approvals-list"></div>
+        </section>
+
+        <!-- Disagreements Panel -->
+        <section id="disagreements-section" class="card card-conflict hidden">
+          <div class="section-head">
+            <h2>Specialist Disagreements Caught (The Conductor)</h2>
+            <span class="pill pill-warn">Never Silently Merged</span>
+          </div>
+          <div id="disagreements-list"></div>
+        </section>
+
+        <!-- Task Graph / Plan Steps -->
+        <section class="card">
+          <div class="section-head">
+            <h2>Task Graph &amp; Execution Trail</h2>
+            <span id="plan-version-note" class="muted"></span>
+          </div>
+          <div id="steps-table-wrap"></div>
+        </section>
+
+        <!-- Tabbed Details -->
+        <section class="card">
+          <div class="tabs">
+            <button class="tab active" data-tab="report">PM Report &amp; Brief</button>
+            <button class="tab" data-tab="logs">Live Action &amp; Specialist Log</button>
+            <button class="tab" data-tab="citations">Verified Sources</button>
+            <button class="tab" data-tab="events">Simulated-Day Events</button>
+            <button class="tab" data-tab="json">Structured JSON</button>
+          </div>
+          <div id="tab-report" class="tab-panel active"></div>
+          <div id="tab-logs" class="tab-panel"></div>
+          <div id="tab-citations" class="tab-panel"></div>
+          <div id="tab-events" class="tab-panel"></div>
+          <div id="tab-json" class="tab-panel"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

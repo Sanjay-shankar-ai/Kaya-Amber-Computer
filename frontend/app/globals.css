@@ -1,0 +1,454 @@
+@import "./design-tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-beige);
+    color: var(--color-text);
+    font-size: 16px;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-beige);
+    color: var(--color-text);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
+    color: var(--color-navy);
+    letter-spacing: -0.02em;
+  }
+
+  /* Accessible visible focus rings: navy ring with gold offset */
+  *:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(201, 162, 75, 0.45);
+  }
+}
+
+@layer components {
+  /* Single primary button: navy fill, white text */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-navy px-5 py-2.5 text-sm font-medium text-white shadow-soft transition-all duration-150 hover:bg-navy-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Secondary button: navy outline */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control border border-navy bg-transparent px-5 py-2.5 text-sm font-medium text-navy transition-all duration-150 hover:bg-navy/5 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Quiet neutral button for subtle secondary utility controls */
+  .btn-subtle {
+    @apply inline-flex items-center justify-center gap-2 rounded-control border border-sand bg-paper px-3.5 py-2 text-sm font-medium text-ink transition-all duration-150 hover:border-navy/35 hover:bg-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Tertiary text link */
+  .btn-tertiary {
+    @apply inline-flex items-center gap-1.5 text-sm font-medium text-navy underline-offset-4 transition-colors duration-150 hover:text-navy-hover hover:underline;
+  }
+
+  /* Standard paper card */
+  .surface-card {
+    @apply rounded-card border border-sand bg-paper shadow-soft;
+  }
+}
+
+/* Subtle progress shimmer for active agent steps */
+@keyframes calm-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.calm-progress {
+  animation: calm-progress 1.8s ease-in-out infinite;
+}
+
+/* Smooth continuous 3D orbital float for the finished building preview */
+@keyframes building-orbit-3d {
+  0% {
+    transform: perspective(1100px) rotateY(-7deg) rotateX(2.5deg) translateY(0px) scale(1.01);
+  }
+  25% {
+    transform: perspective(1100px) rotateY(0deg) rotateX(4deg) translateY(-6px) scale(1.025);
+  }
+  50% {
+    transform: perspective(1100px) rotateY(7deg) rotateX(1.5deg) translateY(-2px) scale(1.01);
+  }
+  75% {
+    transform: perspective(1100px) rotateY(0deg) rotateX(-1.5deg) translateY(-7px) scale(1.02);
+  }
+  100% {
+    transform: perspective(1100px) rotateY(-7deg) rotateX(2.5deg) translateY(0px) scale(1.01);
+  }
+}
+.building-orbit-3d {
+  animation: building-orbit-3d 11s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@keyframes building-shadow-pulse {
+  0%, 100% {
+    transform: translateX(-4px) scaleX(0.96);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translateX(5px) scaleX(1.02);
+    opacity: 0.3;
+  }
+}
+.building-shadow-pulse {
+  animation: building-shadow-pulse 11s ease-in-out infinite;
+}
+
+@keyframes architectural-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  55% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+.architectural-sheen {
+  animation: architectural-sheen 7.5s ease-in-out infinite;
+}
+
+@keyframes crane-hoist-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+.crane-hoist-bob {
+  animation: crane-hoist-bob 4.2s ease-in-out infinite;
+}
+
+/* Clean warm scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .calm-progress,
+  .building-orbit-3d,
+  .building-shadow-pulse,
+  .architectural-sheen,
+  .crane-hoist-bob {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print / PDF Export for Paper Report */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.7in 0.6in 0.75in 0.6in;
+    @top-left {
+      content: "Project Alpha · 24MW Data Center";
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 9pt;
+      color: #5B6675;
+    }
+    @top-right {
+      content: "Amber Computer Procurement Brief";
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 9pt;
+      color: #5B6675;
+    }
+    @bottom-left {
+      content: "Verified Citations Only · INR (excl. GST)";
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 8.5pt;
+      color: #5B6675;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 8.5pt;
+      color: #12263F;
+    }
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #1F2A37 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-paper {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   CHAT-ONLY DARK THEME (/chat & /chatbot — landing page stays light)
+   ========================================================================== */
+[data-chat-theme="dark"] {
+  background-color: #171717;
+  color: #E5E7EB;
+  color-scheme: dark;
+}
+
+[data-chat-theme="dark"] h1,
+[data-chat-theme="dark"] h2,
+[data-chat-theme="dark"] h3,
+[data-chat-theme="dark"] h4,
+[data-chat-theme="dark"] strong.text-navy,
+[data-chat-theme="dark"] .text-navy,
+[data-chat-theme="dark"] .text-navy\/85,
+[data-chat-theme="dark"] .text-navy\/80 {
+  color: #F3F4F6;
+}
+
+[data-chat-theme="dark"] .text-ink {
+  color: #E5E7EB;
+}
+
+[data-chat-theme="dark"] .text-ink-muted {
+  color: #A1A1AA;
+}
+
+[data-chat-theme="dark"] .text-gold,
+[data-chat-theme="dark"] .text-gold-ink {
+  color: #E2BD6B;
+}
+
+[data-chat-theme="dark"] .text-white,
+[data-chat-theme="dark"] .bg-navy.text-white,
+[data-chat-theme="dark"] .bg-navy .text-white,
+[data-chat-theme="dark"] .bg-navy .text-beige,
+[data-chat-theme="dark"] .bg-navy-deep .text-beige {
+  color: #FFFFFF;
+}
+
+[data-chat-theme="dark"] .bg-navy .text-beige\/70,
+[data-chat-theme="dark"] .bg-navy .text-beige\/75,
+[data-chat-theme="dark"] .bg-navy .text-beige\/80,
+[data-chat-theme="dark"] .bg-navy-deep .text-beige\/75 {
+  color: rgba(243, 244, 246, 0.8);
+}
+
+/* Dark Backgrounds (Sidebar / Shell = #171717, Main Canvas = #212121, Cards/Pill = #2B2B2B) */
+[data-chat-theme="dark"] .bg-beige,
+[data-chat-theme="dark"] .bg-beige-subtle,
+[data-chat-theme="dark"] .bg-beige\/30,
+[data-chat-theme="dark"] .bg-beige\/40,
+[data-chat-theme="dark"] .bg-beige\/45,
+[data-chat-theme="dark"] .bg-beige\/50,
+[data-chat-theme="dark"] .bg-beige\/60,
+[data-chat-theme="dark"] .bg-beige\/65,
+[data-chat-theme="dark"] .bg-beige\/70,
+[data-chat-theme="dark"] .bg-beige\/75,
+[data-chat-theme="dark"] .bg-beige\/80 {
+  background-color: #171717;
+}
+
+[data-chat-theme="dark"] .bg-paper,
+[data-chat-theme="dark"] .bg-paper\/55,
+[data-chat-theme="dark"] .bg-paper\/70,
+[data-chat-theme="dark"] .bg-paper\/75,
+[data-chat-theme="dark"] .bg-paper\/80,
+[data-chat-theme="dark"] .bg-paper\/95 {
+  background-color: #212121;
+}
+
+[data-chat-theme="dark"] .bg-white,
+[data-chat-theme="dark"] .bg-white\/80,
+[data-chat-theme="dark"] .bg-white\/90 {
+  background-color: #2B2B2B;
+}
+
+[data-chat-theme="dark"] .bg-navy {
+  background-color: #324865;
+}
+
+[data-chat-theme="dark"] .bg-navy-deep {
+  background-color: #111827;
+}
+
+[data-chat-theme="dark"] .hover\:bg-beige:hover,
+[data-chat-theme="dark"] .hover\:bg-beige\/80:hover {
+  background-color: #262626;
+}
+
+[data-chat-theme="dark"] .hover\:bg-paper:hover {
+  background-color: #2F2F2F;
+}
+
+[data-chat-theme="dark"] .hover\:bg-white:hover,
+[data-chat-theme="dark"] .hover\:bg-white\/80:hover {
+  background-color: #333333;
+}
+
+[data-chat-theme="dark"] .hover\:bg-navy-hover:hover,
+[data-chat-theme="dark"] .hover\:bg-navy-deep:hover {
+  background-color: #3F597C;
+}
+
+[data-chat-theme="dark"] .bg-navy\/10 {
+  background-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-chat-theme="dark"] .bg-navy\/70,
+[data-chat-theme="dark"] .bg-navy\/85 {
+  background-color: rgba(243, 244, 246, 0.72);
+}
+
+/* Borders */
+[data-chat-theme="dark"] .border-sand,
+[data-chat-theme="dark"] .border-sand\/50,
+[data-chat-theme="dark"] .border-sand\/70,
+[data-chat-theme="dark"] .border-sand\/75,
+[data-chat-theme="dark"] .border-sand\/80,
+[data-chat-theme="dark"] .border-sand\/90 {
+  border-color: #32343A;
+}
+
+[data-chat-theme="dark"] .border-sand-strong {
+  border-color: #42454E;
+}
+
+[data-chat-theme="dark"] .border-navy,
+[data-chat-theme="dark"] .border-navy\/30,
+[data-chat-theme="dark"] .border-navy\/35,
+[data-chat-theme="dark"] .border-navy\/40,
+[data-chat-theme="dark"] .border-navy\/50 {
+  border-color: #4B5563;
+}
+
+/* Semantic Status Pills in Dark Mode */
+[data-chat-theme="dark"] .bg-status-success-bg,
+[data-chat-theme="dark"] .bg-status-success-bg\/35,
+[data-chat-theme="dark"] .bg-status-success-bg\/55 {
+  background-color: rgba(47, 125, 91, 0.22);
+}
+[data-chat-theme="dark"] .text-status-success {
+  color: #6EE7B7;
+}
+[data-chat-theme="dark"] .bg-status-warning-bg,
+[data-chat-theme="dark"] .bg-status-warning-bg\/35,
+[data-chat-theme="dark"] .bg-status-warning-bg\/40,
+[data-chat-theme="dark"] .bg-status-warning-bg\/50,
+[data-chat-theme="dark"] .bg-status-warning-bg\/70,
+[data-chat-theme="dark"] .bg-status-warning-bg\/75,
+[data-chat-theme="dark"] .bg-status-warning-bg\/90 {
+  background-color: rgba(201, 138, 27, 0.2);
+}
+[data-chat-theme="dark"] .text-status-warning-ink {
+  color: #FCD34D;
+}
+[data-chat-theme="dark"] .bg-status-risk-bg,
+[data-chat-theme="dark"] .bg-status-risk-bg\/25,
+[data-chat-theme="dark"] .bg-status-risk-bg\/45,
+[data-chat-theme="dark"] .bg-status-risk-bg\/50,
+[data-chat-theme="dark"] .bg-status-risk-bg\/55 {
+  background-color: rgba(180, 64, 47, 0.24);
+}
+[data-chat-theme="dark"] .text-status-risk {
+  color: #FCA5A5;
+}
+
+/* Inputs, Placeholders & Buttons */
+[data-chat-theme="dark"] input,
+[data-chat-theme="dark"] textarea {
+  color: #F3F4F6;
+}
+[data-chat-theme="dark"] input::placeholder,
+[data-chat-theme="dark"] textarea::placeholder {
+  color: #8E929B;
+}
+
+[data-chat-theme="dark"] .btn-primary {
+  background-color: #324865;
+  color: #FFFFFF;
+}
+[data-chat-theme="dark"] .btn-primary:hover {
+  background-color: #3E597D;
+}
+[data-chat-theme="dark"] .btn-secondary {
+  border-color: #4B5563;
+  color: #F3F4F6;
+}
+[data-chat-theme="dark"] .btn-subtle {
+  border-color: #363940;
+  background-color: #2B2B2B;
+  color: #E5E7EB;
+}
+[data-chat-theme="dark"] .btn-subtle:hover {
+  background-color: #363636;
+}
+
+/* Subtle header architectural motif contrast in dark mode */
+[data-chat-theme="dark"] header svg [stroke="#12263F"] {
+  stroke: #D6CEC0;
+}
+[data-chat-theme="dark"] header svg [fill="#12263F"] {
+  fill: #D6CEC0;
+}
+
+/* Scrollbar in dark chat routes */
+[data-chat-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3A3D45;
+}
+[data-chat-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #525661;
+}

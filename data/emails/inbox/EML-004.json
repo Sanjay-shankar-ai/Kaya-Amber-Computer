@@ -1,0 +1,16 @@
+{
+  "email_id": "EML-004",
+  "date": "2026-08-08",
+  "sim_day": 1,
+  "from": "projects@vanguardfls.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-007",
+  "related_entities": [
+    "SUB-011"
+  ],
+  "subject": "SUBMITTED: SUB-011 Clean Agent Piping Isometrics (Rev 1)",
+  "body": "Attached please find the completed SUB-011 Clean Agent Fire Suppression Piping Isometrics (VFL-FM200-DC) with PE-stamped Seismic Zone 4 hanger calculations. Please update the submittal log to SUBMITTED \u2014 no chase needed.",
+  "attachments": [
+    "submittals/SUB-011-Fire-Suppression.pdf"
+  ]
+}

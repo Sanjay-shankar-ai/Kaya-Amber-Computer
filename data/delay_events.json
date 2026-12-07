@@ -1,0 +1,241 @@
+[
+  {
+    "delay_id": "DLY-001",
+    "material_id": "MAT-013",
+    "material_name": "480V Main Switchgear Lineup (4000A, 65 kAIC Copper)",
+    "package_id": "PKG-SWG-480V",
+    "activity_id": "ACT-105",
+    "vendor_id": "VND-002",
+    "vendor_name": "Meridian Switchgear Works",
+    "planned_date": "2027-03-15",
+    "forecast_earliest": "2027-04-14",
+    "forecast_likely": "2027-04-28",
+    "forecast_latest": "2027-05-12",
+    "days_late": 44,
+    "is_critical_path": true,
+    "impact_on_finish_days": 44,
+    "root_cause_category": "Factory lead time / vendor delivery slip",
+    "root_cause_detail": "Meridian factory breaker sub-assembly backlog slips BID-002 delivery from 15-03-2027 to 28-04-2027; SUB-004 shop drawings also 17 days overdue.",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.94,
+    "source_document": "emails/inbox/EML-008.json",
+    "source_locator": "email_id=EML-008",
+    "source_excerpt": "Meridian Switchgear factory backlog pushes BID-002 delivery to 28-04-2027 (+44 days past 15-03-2027).",
+    "secondary_sources": [
+      {
+        "document": "submittal_log.csv",
+        "locator": "row=5",
+        "excerpt": "SUB-004 due 24-07-2026, status OVERDUE (17d late)"
+      },
+      {
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-105",
+        "excerpt": "ACT-105 total_float_days=0, milestone 15-03-2027"
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-002",
+    "material_id": "MAT-014",
+    "material_name": "4000A Automatic Transfer Switch & Paralleling Gear",
+    "package_id": "PKG-GEN",
+    "activity_id": "ACT-108",
+    "vendor_id": "VND-006",
+    "vendor_name": "Helios Power & Controls",
+    "planned_date": "2027-02-28",
+    "forecast_earliest": "2027-03-07",
+    "forecast_likely": "2027-03-14",
+    "forecast_latest": "2027-03-28",
+    "days_late": 14,
+    "is_critical_path": true,
+    "impact_on_finish_days": 12,
+    "root_cause_category": "Submittal overdue",
+    "root_cause_detail": "SUB-009 (4000A ATS & paralleling gear) is 14 days overdue as of 10-08-2026, consuming all 2 days of critical-path float on ACT-108.",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.92,
+    "source_document": "submittal_log.csv",
+    "source_locator": "row=10",
+    "source_excerpt": "SUB-009 due 27-07-2026, status OVERDUE; vendor promised last week, still unreceived.",
+    "secondary_sources": [
+      {
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-108",
+        "excerpt": "ACT-108 is_critical_path=True, total_float_days=2"
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-003",
+    "material_id": "MAT-015",
+    "material_name": "300kW Chilled Water CRAH Units (Data Hall A)",
+    "package_id": "PKG-MECH",
+    "activity_id": "ACT-112",
+    "vendor_id": "VND-005",
+    "vendor_name": "Cascade Cooling Corp",
+    "planned_date": "2027-02-15",
+    "forecast_earliest": "2027-02-22",
+    "forecast_likely": "2027-02-27",
+    "forecast_latest": "2027-03-15",
+    "days_late": 12,
+    "is_critical_path": true,
+    "impact_on_finish_days": 9,
+    "root_cause_category": "Submittal overdue",
+    "root_cause_detail": "SUB-014 CRAH submittal is 12 days overdue, holding Cascade Cooling manufacturing slot release on ACT-112 (3d float).",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.91,
+    "source_document": "submittal_log.csv",
+    "source_locator": "row=15",
+    "source_excerpt": "SUB-014 (300kW CRAH Units) due 29-07-2026, status OVERDUE.",
+    "secondary_sources": [
+      {
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-112",
+        "excerpt": "ACT-112 is_critical_path=True, total_float_days=3"
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-004",
+    "material_id": "MAT-017",
+    "material_name": "3200A Overhead Copper Busway & Tap Units",
+    "package_id": "PKG-BUSWAY",
+    "activity_id": "ACT-115",
+    "vendor_id": "VND-009",
+    "vendor_name": "Crestline Busway & Conduit",
+    "planned_date": "2027-02-22",
+    "forecast_earliest": "2027-02-28",
+    "forecast_likely": "2027-03-04",
+    "forecast_latest": "2027-03-18",
+    "days_late": 10,
+    "is_critical_path": true,
+    "impact_on_finish_days": 6,
+    "root_cause_category": "Submittal overdue",
+    "root_cause_detail": "SUB-019 busway shop drawings are 10 days overdue on critical-path ACT-115 (4d float).",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.89,
+    "source_document": "submittal_log.csv",
+    "source_locator": "row=20",
+    "source_excerpt": "SUB-019 (3200A Overhead Busway) due 31-07-2026, status OVERDUE.",
+    "secondary_sources": [
+      {
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-115",
+        "excerpt": "ACT-115 is_critical_path=True, total_float_days=4"
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-005",
+    "material_id": "MAT-013",
+    "material_name": "480V Switchgear Alternate Tie-Breaker Submittal (Apex)",
+    "package_id": "PKG-SWG-480V",
+    "activity_id": "ACT-104",
+    "vendor_id": "VND-001",
+    "vendor_name": "Apex Power Systems",
+    "planned_date": "2026-08-25",
+    "forecast_earliest": "2026-09-01",
+    "forecast_likely": "2026-09-05",
+    "forecast_latest": "2026-09-12",
+    "days_late": 11,
+    "is_critical_path": true,
+    "impact_on_finish_days": 0,
+    "root_cause_category": "Spec deviation / submittal rejected",
+    "root_cause_detail": "Apex SUB-005 deviates from SPEC-26-24-13 (offers 42 kAIC & aluminum bus instead of required 65 kAIC & silver-plated copper bus), forcing resubmittal rejection.",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.96,
+    "source_document": "submittals/SUB-005-Apex-Switchgear-Submittal.pdf",
+    "source_locator": "page=2",
+    "source_excerpt": "Rated 42 kAIC with tin-plated aluminum main bus; deviates from SPEC-26-24-13 65 kAIC copper requirement.",
+    "secondary_sources": [
+      {
+        "document": "specs/SPEC-26-24-13-480V-Switchgear.pdf",
+        "locator": "page=1",
+        "excerpt": "Minimum 65 kAIC interrupting rating and silver-plated copper bus mandatory."
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-006",
+    "material_id": "MAT-018",
+    "material_name": "400kVA Power Distribution Units (PDU) \u2014 Data Hall A",
+    "package_id": "PKG-DIST",
+    "activity_id": "ACT-114",
+    "vendor_id": "VND-003",
+    "vendor_name": "Northstar Electrical Supply",
+    "planned_date": "2027-01-15",
+    "forecast_earliest": "2027-01-18",
+    "forecast_likely": "2027-02-02",
+    "forecast_latest": "2027-02-18",
+    "days_late": 18,
+    "is_critical_path": false,
+    "impact_on_finish_days": 4,
+    "root_cause_category": "Late PO (yet to buy)",
+    "root_cause_detail": "MAT-018 remains unbought 24 days past its latest safe order date (17-07-2026 at 182d max lead time), eroding ACT-114's 14-day float.",
+    "cause_certainty": "KNOWN",
+    "confidence": 0.88,
+    "source_document": "materials_bom.json",
+    "source_locator": "material_id=MAT-018",
+    "source_excerpt": "Status YET_TO_BUY; required_on_site_date 15-01-2027 with 140-182d lead time.",
+    "secondary_sources": [
+      {
+        "document": "schedule.json",
+        "locator": "activity_id=ACT-114",
+        "excerpt": "ACT-114 total_float_days=14, milestone 15-03-2027"
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-007",
+    "material_id": "MAT-016",
+    "material_name": "Electrical Room Seismic Zone 4 Bracing Assemblies",
+    "package_id": "PKG-SEISMIC",
+    "activity_id": "ACT-109",
+    "vendor_id": "VND-008",
+    "vendor_name": "Ironclad Structural Fabrication",
+    "planned_date": "2026-11-15",
+    "forecast_earliest": "2026-11-22",
+    "forecast_likely": "2026-12-01",
+    "forecast_latest": "2026-12-14",
+    "days_late": 16,
+    "is_critical_path": false,
+    "impact_on_finish_days": 11,
+    "root_cause_category": "Missing document",
+    "root_cause_detail": "EML-006 claims stamped seismic calculations were attached, but SUB-017 draft PDF omits PE stamp and Zone 4 lateral force tables; true engineering readiness unconfirmed.",
+    "cause_certainty": "SUSPECTED",
+    "confidence": 0.54,
+    "source_document": "emails/inbox/EML-006.json",
+    "source_locator": "email_id=EML-006",
+    "source_excerpt": "Ironclad claims SUB-017 seismic calcs attached, but PDF lacks PE stamp and Zone 4 tables.",
+    "secondary_sources": [
+      {
+        "document": "submittals/SUB-017-Seismic-Bracing-Draft.pdf",
+        "locator": "page=1",
+        "excerpt": "DRAFT \u2014 PE signature block blank; lateral force calculations omitted."
+      }
+    ]
+  },
+  {
+    "delay_id": "DLY-008",
+    "material_id": "MAT-019",
+    "material_name": "225A Remote Power Panels (RPP) \u2014 VoltEdge Quote",
+    "package_id": "PKG-DIST",
+    "activity_id": "ACT-114",
+    "vendor_id": "VND-004",
+    "vendor_name": "VoltEdge Distribution",
+    "planned_date": "2027-02-15",
+    "forecast_earliest": "2027-02-20",
+    "forecast_likely": "2027-03-05",
+    "forecast_latest": "2027-03-22",
+    "days_late": 18,
+    "is_critical_path": false,
+    "impact_on_finish_days": 0,
+    "root_cause_category": "Missing document",
+    "root_cause_detail": "VoltEdge quote omits binding factory lead time and test certification; potential additional slip cannot be quantified without vendor clarification.",
+    "cause_certainty": "SUSPECTED",
+    "confidence": 0.48,
+    "source_document": "bids/BID-004-VoltEdge-Distribution.pdf",
+    "source_locator": "page=2",
+    "source_excerpt": "Delivery schedule listed as TBD pending factory allocation; kAIC test data omitted.",
+    "secondary_sources": []
+  }
+]

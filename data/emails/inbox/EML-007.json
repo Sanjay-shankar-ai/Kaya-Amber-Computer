@@ -1,0 +1,16 @@
+{
+  "email_id": "EML-007",
+  "date": "2026-08-08",
+  "sim_day": 1,
+  "from": "bids@meridianswg.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-002",
+  "related_entities": [
+    "SUB-004"
+  ],
+  "subject": "RE: SUB-004 Switchgear Shop Drawings",
+  "body": "Preliminary ratings uploaded in SUB-004-Meridian-Switchgear-ShopDrawings.pdf, still awaiting your PO release before finalizing Rev 1 stamped drawings.",
+  "attachments": [
+    "submittals/SUB-004-Meridian-Switchgear-ShopDrawings.pdf"
+  ]
+}

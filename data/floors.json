@@ -1,0 +1,177 @@
+[
+  {
+    "floor_id": "FLR-01",
+    "floor_number": 1,
+    "is_roof": false,
+    "short_label": "Floor 1",
+    "name": "Floor 1 \u2014 Foundation Pad & Ground Utility Yard",
+    "status": "BUILT",
+    "plain_status": "Built",
+    "pct_complete": 100.0,
+    "work_done": [
+      "Concrete equipment pads poured and cured (15 of 15 pours completed)",
+      "Anchor bolt templates and embed plates installed (48 of 48 sets)",
+      "Primary electrical room conduit stub-ups and ductbank received on site (4 of 12 runs installed, 8 staged)"
+    ],
+    "work_remaining": [],
+    "product_codes": [
+      "MAT-001",
+      "MAT-003",
+      "MAT-004"
+    ],
+    "linked_delay_ids": []
+  },
+  {
+    "floor_id": "FLR-02",
+    "floor_number": 2,
+    "is_roof": false,
+    "short_label": "Floor 2",
+    "name": "Floor 2 \u2014 Structural Frame & Lower Cable Gallery",
+    "status": "BUILT",
+    "plain_status": "Built",
+    "pct_complete": 100.0,
+    "work_done": [
+      "Main structural steel columns and girders erected across core bays (16 installed, 4 staged for upper tie-in)",
+      "Lower cable gallery decking and tray supports completed (2 tray zones staged on site)",
+      "Security lobby rough-in ready for ballistic mantrap doors"
+    ],
+    "work_remaining": [],
+    "product_codes": [
+      "MAT-002",
+      "MAT-006",
+      "MAT-012"
+    ],
+    "linked_delay_ids": []
+  },
+  {
+    "floor_id": "FLR-03",
+    "floor_number": 3,
+    "is_roof": false,
+    "short_label": "Floor 3",
+    "name": "Floor 3 \u2014 Main Switchgear & Power Distribution Hall",
+    "status": "IN_PROGRESS",
+    "plain_status": "In progress",
+    "pct_complete": 55.0,
+    "work_done": [
+      "Electrical room slab, raised-floor pedestals, and busway hangers installed",
+      "Medium-voltage transformer vault pad ready for heavy-haul rigging"
+    ],
+    "work_remaining": [
+      "Receive and install 480V Main Switchgear lineup (delayed by vendor factory backlog)",
+      "Complete stamped Seismic Zone 4 bracing drawings and install bracing assemblies",
+      "Receive 2500kVA Medium Voltage Substation Transformers (currently on the way)",
+      "Approve shop drawings and install 3200A Overhead Copper Busway"
+    ],
+    "product_codes": [
+      "MAT-005",
+      "MAT-013",
+      "MAT-016",
+      "MAT-017"
+    ],
+    "linked_delay_ids": [
+      "DLY-001",
+      "DLY-004",
+      "DLY-005",
+      "DLY-007"
+    ]
+  },
+  {
+    "floor_id": "FLR-04",
+    "floor_number": 4,
+    "is_roof": false,
+    "short_label": "Floor 4",
+    "name": "Floor 4 \u2014 Data Hall A (Server White Space)",
+    "status": "REMAINING",
+    "plain_status": "Remaining",
+    "pct_complete": 10.0,
+    "work_done": [
+      "Core floor slab poured; fire suppression piping layout submitted"
+    ],
+    "work_remaining": [
+      "Place urgent purchase order for 400kVA Power Distribution Units (past safe order date)",
+      "Finalize vendor quote and order 225A Remote Power Panels",
+      "Release 300kW Chilled Water CRAH cooling units after submittal approval",
+      "Install Clean Agent FM-200 & VESDA fire suppression system"
+    ],
+    "product_codes": [
+      "MAT-010",
+      "MAT-015",
+      "MAT-018",
+      "MAT-019"
+    ],
+    "linked_delay_ids": [
+      "DLY-003",
+      "DLY-006",
+      "DLY-008"
+    ]
+  },
+  {
+    "floor_id": "FLR-05",
+    "floor_number": 5,
+    "is_roof": false,
+    "short_label": "Floor 5",
+    "name": "Floor 5 \u2014 Standby Generation & Transfer Hall",
+    "status": "REMAINING",
+    "plain_status": "Remaining",
+    "pct_complete": 5.0,
+    "work_done": [
+      "Generator acoustic enclosure and vibration slab design reviewed"
+    ],
+    "work_remaining": [
+      "Receive and rig 2.5MW Standby Diesel Generators (currently in factory production)",
+      "Approve overdue submittal for 4000A Automatic Transfer Switches",
+      "Order 3000kW Commissioning Load Bank Connection Cabinets before safe order date"
+    ],
+    "product_codes": [
+      "MAT-008",
+      "MAT-014",
+      "MAT-020"
+    ],
+    "linked_delay_ids": [
+      "DLY-002"
+    ]
+  },
+  {
+    "floor_id": "FLR-06",
+    "floor_number": 6,
+    "is_roof": false,
+    "short_label": "Floor 6",
+    "name": "Floor 6 \u2014 Chilled Water Plant & Mechanical Level",
+    "status": "REMAINING",
+    "plain_status": "Remaining",
+    "pct_complete": 0.0,
+    "work_done": [
+      "Mechanical piping routing coordinated with structural frame"
+    ],
+    "work_remaining": [
+      "Receive and set 1200-Ton Magnetic Bearing Chillers (ordered, production slot locked)",
+      "Receive and connect Primary & Secondary Chilled Water Pump Skids (ordered)"
+    ],
+    "product_codes": [
+      "MAT-009",
+      "MAT-011"
+    ],
+    "linked_delay_ids": []
+  },
+  {
+    "floor_id": "FLR-ROOF",
+    "floor_number": 7,
+    "is_roof": true,
+    "short_label": "Roof",
+    "name": "Roof \u2014 Chiller Structural Dunnage & Exhaust Deck",
+    "status": "REMAINING",
+    "plain_status": "Remaining",
+    "pct_complete": 15.0,
+    "work_done": [
+      "Roof curb anchor templates verified; galvanized steel dunnage dispatched from plant"
+    ],
+    "work_remaining": [
+      "Crane-lift and bolt Rooftop Chiller Structural Steel Dunnage upon flatbed arrival",
+      "Complete roof weatherproofing and lightning protection grid"
+    ],
+    "product_codes": [
+      "MAT-007"
+    ],
+    "linked_delay_ids": []
+  }
+]

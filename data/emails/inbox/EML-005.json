@@ -1,0 +1,15 @@
+{
+  "email_id": "EML-005",
+  "date": "2026-08-07",
+  "sim_day": 1,
+  "from": "pm@summitfinishes.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-010",
+  "related_entities": [
+    "SUB-024",
+    "SUB-028"
+  ],
+  "subject": "Color chips for louvers & signage",
+  "body": "Apologies on the delay for SUB-024 louvers and SUB-028 lobby signage \u2014 paint shop had a sample delay, shipping chips later this month.",
+  "attachments": []
+}

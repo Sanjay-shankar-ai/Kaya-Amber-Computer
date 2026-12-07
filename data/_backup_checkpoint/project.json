@@ -1,0 +1,159 @@
+{
+  "project_id": "PA-24MW-2026",
+  "project_name": "Project Alpha \u2014 24MW Tier III Data Center",
+  "client_name": "Atlas Cloud Infrastructure (Synthetic)",
+  "location": "Hyderabad Hi-Tech Industrial Corridor (Synthetic)",
+  "contract_start_date": "2026-05-01",
+  "contract_finish_date": "2027-05-30",
+  "baseline_as_of_date": "2026-08-10",
+  "total_budget_inr": 1045000000,
+  "currency": "INR",
+  "gst_note": "All monetary figures exclude GST (excl. GST); tax schedules are not itemized in the project dataset.",
+  "delay_cost_rate_per_day_inr": 155000,
+  "delay_cost_basis": "Site general conditions (\u20b971,000/day) + contractual Ready-for-Service liquidated damages (\u20b984,000/day), excl. GST",
+  "delay_cost_source": "project.json (key=delay_cost_rate_per_day_inr)",
+  "pct_complete_method": "Budget-weighted earned value across 26 CPM activities in data/schedule.json (sum(actual_pct * budget_weight_inr) / total_budget_inr)",
+  "floors_total": 6,
+  "floors_built": 2,
+  "floors_in_progress": 1,
+  "today_activity_log": [
+    "Verified Floor 3 raised-floor pedestal alignment and busway hanger spacing (ACT-103).",
+    "Logged vendor delivery slip email (EML-008) from Meridian Switchgear Works on 480V Main Switchgear (MAT-013).",
+    "Flagged 4 overdue equipment submittals (SUB-004, SUB-009, SUB-014, SUB-019) and 1 past-due order window (MAT-018).",
+    "Confirmed 2500kVA Substation Transformers (MAT-005) passed factory witness testing and entered heavy-haul transit."
+  ],
+  "packages": [
+    {
+      "package_id": "PKG-SWG-480V",
+      "name": "480V Main Switchgear",
+      "budget_inr": 122000000
+    },
+    {
+      "package_id": "PKG-MECH",
+      "name": "Chillers & Cooling (CRAH)",
+      "budget_inr": 201500000
+    },
+    {
+      "package_id": "PKG-GEN",
+      "name": "Standby Generators & ATS",
+      "budget_inr": 222500000
+    },
+    {
+      "package_id": "PKG-DIST",
+      "name": "UPS, PDUs & Distribution",
+      "budget_inr": 117500000
+    },
+    {
+      "package_id": "PKG-MV",
+      "name": "Medium Voltage Transformers",
+      "budget_inr": 71500000
+    },
+    {
+      "package_id": "PKG-BUSWAY",
+      "name": "Overhead Busway & Cabling",
+      "budget_inr": 79500000
+    },
+    {
+      "package_id": "PKG-ELEC-ROUGH",
+      "name": "Electrical Room Rough-In",
+      "budget_inr": 25200000
+    },
+    {
+      "package_id": "PKG-FIRE",
+      "name": "Fire & Life Safety",
+      "budget_inr": 57000000
+    },
+    {
+      "package_id": "PKG-CIVIL",
+      "name": "Civil & Site Concrete",
+      "budget_inr": 35300000
+    },
+    {
+      "package_id": "PKG-STRUCT",
+      "name": "Structural Steel & Dunnage",
+      "budget_inr": 52000000
+    },
+    {
+      "package_id": "PKG-SEISMIC",
+      "name": "Seismic Bracing (Zone 4)",
+      "budget_inr": 23500000
+    },
+    {
+      "package_id": "PKG-ARCH",
+      "name": "Architectural Enclosure & Security",
+      "budget_inr": 22500000
+    },
+    {
+      "package_id": "PKG-CX",
+      "name": "L4/L5 Commissioning & Energization",
+      "budget_inr": 15000000
+    }
+  ],
+  "s_curve_baseline": [
+    {
+      "month": "2026-05",
+      "planned_pct": 3.5,
+      "actual_pct": 3.5
+    },
+    {
+      "month": "2026-06",
+      "planned_pct": 9.0,
+      "actual_pct": 8.8
+    },
+    {
+      "month": "2026-07",
+      "planned_pct": 15.2,
+      "actual_pct": 13.4
+    },
+    {
+      "month": "2026-08",
+      "planned_pct": 19.3,
+      "actual_pct": 15.1
+    },
+    {
+      "month": "2026-09",
+      "planned_pct": 26.5,
+      "actual_pct": null
+    },
+    {
+      "month": "2026-10",
+      "planned_pct": 35.0,
+      "actual_pct": null
+    },
+    {
+      "month": "2026-11",
+      "planned_pct": 44.5,
+      "actual_pct": null
+    },
+    {
+      "month": "2026-12",
+      "planned_pct": 54.0,
+      "actual_pct": null
+    },
+    {
+      "month": "2027-01",
+      "planned_pct": 65.0,
+      "actual_pct": null
+    },
+    {
+      "month": "2027-02",
+      "planned_pct": 76.5,
+      "actual_pct": null
+    },
+    {
+      "month": "2027-03",
+      "planned_pct": 86.0,
+      "actual_pct": null
+    },
+    {
+      "month": "2027-04",
+      "planned_pct": 94.5,
+      "actual_pct": null
+    },
+    {
+      "month": "2027-05",
+      "planned_pct": 100.0,
+      "actual_pct": null
+    }
+  ]
+}

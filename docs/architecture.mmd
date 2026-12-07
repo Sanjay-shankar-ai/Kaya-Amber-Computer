@@ -1,0 +1,55 @@
+flowchart TD
+    USER["Site PM / Procurement Lead / Kaya Amber Host"] --> UI["Operator Dashboard (HTML/JS)"]
+    USER --> MCP_GW["Amber MCP Gateway (src/mcp_gateway.py)"]
+    UI --> API["FastAPI Orchestration API (src/api/app.py)"]
+    MCP_GW --> API
+    SIM["Multi-Day Event Simulator (Days 1..N)"] -->|"Replies, Slips, Outages, Cold Restarts"| API
+    API --> ORCH
+
+    subgraph ORCH["LangGraph Custom StateGraph (SqliteSaver Checkpointer)"]
+        direction TB
+        INTAKE["intake_and_sync\n(Load SQLite Digest + Trim Chat)"]
+        EVENT["event_handler\n(Idempotent Event Sync + Vendor Notes)"]
+        PLAN["planner\n(Strong LLM -> Dynamic TaskGraph DAG)"]
+        ROUTE["router / conductor\n(Manifest Matcher + Idempotency Pre-Check)"]
+        TOOL["tool_executor\n(Workspace Tools + Bounded Retry)"]
+        SPEC["specialist_caller\n(MCP Client via langchain-mcp-adapters)"]
+        VERIFY["verifier\n(Pydantic + Ground-Truth Audit +\nConfidence Gate + Conflict Detector)"]
+        GATE["approval_gate\n(LangGraph interrupt() -> Human Decision)"]
+        EXEC["side_effect_executor\n(BEGIN IMMEDIATE Idempotency Lock)"]
+        REPORT["reporter\n(Verified JobReport JSON + PM Brief)"]
+
+        INTAKE -->|"pending events"| EVENT
+        INTAKE -->|"new/replan"| PLAN
+        INTAKE -->|"resume"| ROUTE
+        EVENT --> PLAN
+        PLAN --> ROUTE
+        ROUTE -->|"read_tool / synthesis"| TOOL
+        ROUTE -->|"specialist MCP"| SPEC
+        ROUTE -->|"irreversible action"| GATE
+        ROUTE -->|"dup skipped"| ROUTE
+        ROUTE -->|"all done"| REPORT
+        TOOL --> VERIFY
+        SPEC --> VERIFY
+        VERIFY -->|"verified OK"| ROUTE
+        VERIFY -->|"low confidence / fabrication / conflict"| GATE
+        VERIFY -->|"tool failure"| PLAN
+        GATE -->|"approved side effect"| EXEC
+        GATE -->|"human override / replan"| PLAN
+        GATE -->|"resolved / rejected"| ROUTE
+        EXEC --> ROUTE
+    end
+
+    MANIFESTS["manifests/*.json\n(Plug-and-Play Discovery)"] -.-> PLAN
+    MANIFESTS -.-> ROUTE
+
+    SPEC -->|"MCP (stdio / Streamable HTTP)"| S1["MCP Server (a)\nspec-compliance-checker"]
+    SPEC -->|"MCP (stdio / Streamable HTTP)"| S2["MCP Server (b)\nschedule-risk-scorer"]
+    SPEC -->|"MCP (stdio / Streamable HTTP)"| S3["MCP Server (c)\nbid-leveling-specialist"]
+    SPEC -->|"MCP (stdio / Streamable HTTP)"| S4["MCP Server (d)\nvendor-comms-drafter"]
+
+    TOOL --> DATA["Project Alpha Workspace\n(Inbox, Submittal CSV, Schedule JSON, Spec & Bid PDFs)"]
+    EXEC --> DATA
+    VERIFY -->|"Programmatic File/Page/Row/Vendor Audit"| DATA
+    ORCH <--> DB["SQLite Source of Truth (amber_state.db)\njobs | task_steps | action_log (UNIQUE EXECUTED)\napprovals | citations | disagreements | events | llm_runs"]
+    EXEC --> JSONL["Append-Only Audit Trail\nlogs/actions.jsonl"]

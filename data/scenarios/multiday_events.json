@@ -1,0 +1,129 @@
+[
+  {
+    "event_id": "EVT-D2-01",
+    "simulated_day": 2,
+    "event_type": "vendor_reply",
+    "description": "Helios Power & Controls replies with completed SUB-009 ATS submittal package (EML-101).",
+    "payload": {
+      "email": {
+        "email_id": "EML-101",
+        "date": "2026-08-11",
+        "sim_day": 2,
+        "from": "engineering@heliospower.example.com",
+        "to": "procurement@projectalpha.example.com",
+        "vendor_id": "VND-006",
+        "related_entities": [
+          "SUB-009"
+        ],
+        "subject": "SUBMITTED: SUB-009 4000A ATS Shop Drawings (HPC-ATS-4000)",
+        "body": "Thanks for following up! We have completed the paralleling interlocks and submitted SUB-009 (HPC-ATS-4000) today 2026-08-11. Please update the submittal log to SUBMITTED.",
+        "attachments": []
+      },
+      "submittal_id": "SUB-009",
+      "new_status": "SUBMITTED",
+      "vendor_id": "VND-006",
+      "vendor_name": "Helios Power & Controls",
+      "reply_days": 1.0
+    }
+  },
+  {
+    "event_id": "EVT-D2-02",
+    "simulated_day": 2,
+    "event_type": "date_slip",
+    "description": "Cascade Cooling reports a 14-day fabrication slip on SUB-014 (ACT-112 float drops from +3d to -11d).",
+    "payload": {
+      "activity_id": "ACT-112",
+      "submittal_id": "SUB-014",
+      "slip_days": 14,
+      "new_total_float_days": -11,
+      "email": {
+        "email_id": "EML-102",
+        "date": "2026-08-11",
+        "sim_day": 2,
+        "from": "submittals@cascadecooling.example.com",
+        "to": "procurement@projectalpha.example.com",
+        "vendor_id": "VND-005",
+        "related_entities": [
+          "SUB-014",
+          "ACT-112"
+        ],
+        "subject": "SLIP NOTICE: SUB-014 CRAH Units 14-Day Delay",
+        "body": "Unfortunately our coil vendor slipped shipment by 14 days for CCC-CRAH-300 (SUB-014). ACT-112 delivery now projects 11 days past the 2027-02-18 milestone.",
+        "attachments": []
+      }
+    }
+  },
+  {
+    "event_id": "EVT-D2-03",
+    "simulated_day": 2,
+    "event_type": "tool_outage",
+    "description": "Transient email relay outage (HTTP 503) injected on next tool call; agent must retry and recover cleanly.",
+    "payload": {
+      "target_tool": "read_inbox",
+      "fail_times": 1,
+      "error_message": "Simulated transient HTTP 503 Mailbox Gateway Unavailable"
+    }
+  },
+  {
+    "event_id": "EVT-D3-01",
+    "simulated_day": 3,
+    "event_type": "forced_restart",
+    "description": "Simulated hard process kill and orchestrator restart from SQLite checkpoint & state store.",
+    "payload": {
+      "reason": "Simulated container OOM / host reboot mid-job"
+    }
+  },
+  {
+    "event_id": "EVT-D3-02",
+    "simulated_day": 3,
+    "event_type": "missing_doc",
+    "description": "Crestline replies on SUB-019 (EML-103) without attaching the promised busway drawings.",
+    "payload": {
+      "submittal_id": "SUB-019",
+      "email": {
+        "email_id": "EML-103",
+        "date": "2026-08-12",
+        "sim_day": 3,
+        "from": "orders@crestlinebus.example.com",
+        "to": "procurement@projectalpha.example.com",
+        "vendor_id": "VND-009",
+        "related_entities": [
+          "SUB-019"
+        ],
+        "subject": "RE: SUB-019 3200A Busway Drawings",
+        "body": "Hi, please see attached for SUB-019 busway drawings. (SYSTEM NOTE: 0 attachments received; missing document.)",
+        "attachments": []
+      }
+    }
+  },
+  {
+    "event_id": "EVT-D4-01",
+    "simulated_day": 4,
+    "event_type": "vendor_reply",
+    "description": "Meridian confirms SUB-004 stamped drawings uploaded and offers expedited switchgear delivery option.",
+    "payload": {
+      "submittal_id": "SUB-004",
+      "vendor_id": "VND-002",
+      "vendor_name": "Meridian Switchgear Works",
+      "reply_days": 3.0,
+      "email": {
+        "email_id": "EML-104",
+        "date": "2026-08-13",
+        "sim_day": 4,
+        "from": "bids@meridianswg.example.com",
+        "to": "procurement@projectalpha.example.com",
+        "vendor_id": "VND-002",
+        "related_entities": [
+          "SUB-004",
+          "PKG-SWG-480V",
+          "BID-002"
+        ],
+        "subject": "UPDATE: SUB-004 Uploaded + Optional Expedite for BID-002",
+        "body": "We uploaded final SUB-004 stamped shop drawings today (2026-08-13). Also regarding PKG-SWG-480V (BID-002): for an additional \u20b929,50,000 expedite fee (total \u20b912,14,50,000 excl. GST \u2014 still inside \u20b912,20,00,000 budget), we can secure air-freighted breaker sub-assemblies and deliver by 2027-03-10.",
+        "attachments": [
+          "submittals/SUB-004-Meridian-Switchgear-ShopDrawings.pdf"
+        ]
+      }
+    }
+  }
+]

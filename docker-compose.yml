@@ -1,0 +1,29 @@
+services:
+  # Single Unified FastMCP + Starlette Server (port 8100):
+  # Hosts Streamable HTTP MCP (/mcp) + Web UI endpoints (/api/*) + 1.3 APScheduler + Supabase PostgreSQL
+  amber-mcp-server:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "src.mcp_gateway", "--transport", "http", "--host", "0.0.0.0", "--port", "8100"]
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - ACTION_LOG_JSONL_PATH=/app/logs/actions.jsonl
+      - LLM_CACHE_DIR=/app/data/llm_cache
+      - MCP_TRANSPORT=stdio
+      - MCP_STATELESS_HTTP=true
+    volumes:
+      - amber_data:/app/data
+      - ./logs:/app/logs
+    ports:
+      - "8100:8100"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8100/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  amber_data:

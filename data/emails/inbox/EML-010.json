@@ -1,0 +1,15 @@
+{
+  "email_id": "EML-010",
+  "date": "2026-08-09",
+  "sim_day": 1,
+  "from": "director@projectalpha.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": null,
+  "related_entities": [
+    "PKG-SWG-480V",
+    "ACT-105"
+  ],
+  "subject": "Project Alpha Switchgear Guardrails",
+  "body": "Reminder: CapEx authorization for PKG-SWG-480V is strictly \u20b912,20,00,000 (excl. GST) without Executive Change Order, and our tenant lease penalizes any energization slip past 2027-03-15 switchgear delivery. Flag any trade-off directly to me before releasing a PO.",
+  "attachments": []
+}

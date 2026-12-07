@@ -1,0 +1,14 @@
+{
+  "email_id": "EML-001",
+  "date": "2026-08-04",
+  "sim_day": 1,
+  "from": "engineering@heliospower.example.com",
+  "to": "procurement@projectalpha.example.com",
+  "vendor_id": "VND-006",
+  "related_entities": [
+    "SUB-009"
+  ],
+  "subject": "RE: SUB-009 4000A ATS Shop Drawings Status",
+  "body": "Hi team, our controls engineer is still finalizing the paralleling breaker interlocks for SUB-009 (HPC-ATS-4000). Targeting end of this week, will confirm once uploaded.",
+  "attachments": []
+}

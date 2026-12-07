@@ -1,0 +1,27 @@
+activity_id,name,wbs,start_date,finish_date,total_float_days,is_critical_path,predecessors,linked_submittal_ids,package_id,milestone_target,notes,planned_pct_complete,actual_pct_complete,actual_start,actual_finish,budget_weight_inr,is_milestone
+ACT-101,Site Grading & Pad Concrete,1.1,2026-05-01,2026-07-15,0,True,,SUB-001,PKG-CIVIL,2026-07-15,Completed,100.0,100.0,2026-05-01,2026-07-14,35300000,True
+ACT-102,Structural Steel Superstructure,1.2,2026-07-16,2026-10-10,0,True,ACT-101,SUB-002;SUB-003,PKG-STRUCT,2026-10-10,Active,42.0,38.0,2026-07-16,,38500000,True
+ACT-103,Main Electrical Room Slab & Conduits,2.1,2026-08-15,2026-09-30,4,False,ACT-101,SUB-006,PKG-ELEC-ROUGH,2026-10-05,,15.0,12.0,2026-08-06,,25200000,False
+ACT-104,480V Main Switchgear Submittal & Release,2.2,2026-07-20,2026-08-25,0,True,,SUB-004;SUB-005,PKG-SWG-480V,2026-08-25,Critical procurement release gate for 480V switchgear,65.0,25.0,2026-07-20,,15000000,True
+ACT-105,480V Main Switchgear Fabrication & Delivery,2.2,2026-08-26,2027-03-15,0,True,ACT-104,SUB-004,PKG-SWG-480V,2027-03-15,Hard delivery deadline 2027-03-15 for Project Alpha L2/L3 energization,5.0,0.0,,,88500000,True
+ACT-106,480V Switchgear Set & Terminate,2.2,2027-03-16,2027-04-20,0,True,ACT-105;ACT-103,,PKG-SWG-480V,2027-04-20,Direct predecessor to energization,0.0,0.0,,,18500000,False
+ACT-107,2.5MW Standby Generator Pad & Delivery,2.3,2026-07-01,2027-02-20,5,False,ACT-101,SUB-008,PKG-GEN,2027-02-25,,28.0,26.0,2026-07-02,,155500000,True
+ACT-108,Standby Generator 4000A ATS Submittal & Fab,2.3,2026-07-25,2027-02-28,2,True,,SUB-009,PKG-GEN,2027-03-02,Near-zero float; blocks generator paralleling test,18.0,5.0,2026-07-25,,52000000,True
+ACT-109,Electrical Room Seismic Bracing Fabrication,1.3,2026-08-05,2026-11-15,5,False,ACT-102,SUB-017,PKG-SEISMIC,2026-11-20,Required prior to heavy equipment anchorage,12.0,4.0,2026-08-05,,23500000,False
+ACT-110,Clean Agent Fire Suppression Rough-In,3.1,2026-09-10,2026-12-15,12,False,ACT-102,SUB-011;SUB-012,PKG-FIRE,2026-12-28,,14.0,14.0,2026-08-01,,40200000,False
+ACT-111,Chiller Plant Primary Piping & Equipment,4.1,2026-08-20,2027-01-30,8,False,ACT-102,SUB-013;SUB-015,PKG-MECH,2027-02-07,,22.0,20.0,2026-07-22,,113500000,True
+ACT-112,Data Hall A CRAH Units Submittal & Delivery,4.2,2026-07-28,2027-02-15,3,True,,SUB-014,PKG-MECH,2027-02-18,Blocks Data Hall A thermal load bank testing,16.0,4.0,2026-07-28,,65500000,True
+ACT-113,Medium Voltage Transformer Installation,2.4,2026-10-01,2027-02-10,10,False,ACT-103,SUB-007,PKG-MV,2027-02-20,,20.0,18.0,2026-07-25,,71500000,False
+ACT-114,PDU & RPP Data Hall Floor Placement,2.5,2026-11-15,2027-03-01,14,False,ACT-102,SUB-016;SUB-018,PKG-DIST,2027-03-15,,8.0,0.0,,,102500000,False
+ACT-115,3200A Overhead Busway Fab & Hang,2.6,2026-08-01,2027-02-22,4,True,ACT-102,SUB-019,PKG-BUSWAY,2027-02-26,Critical path to white space power distribution,15.0,5.0,2026-08-01,,53800000,True
+ACT-116,Cable Tray & Conduit Supports,2.6,2026-09-01,2027-01-15,14,False,ACT-102,SUB-020;SUB-021,PKG-BUSWAY,2027-01-30,,22.0,20.0,2026-08-01,,16000000,False
+ACT-117,Rooftop Steel Dunnage Fabrication,1.4,2026-09-15,2026-12-01,18,False,ACT-102,SUB-022,PKG-STRUCT,2026-12-20,,15.0,15.0,2026-08-02,,13500000,False
+ACT-118,Fire Alarm Control Panel Integration,3.2,2026-11-01,2027-03-10,16,False,ACT-110,SUB-023,PKG-FIRE,2027-03-26,,0.0,0.0,,,16800000,False
+ACT-119,Load Bank Connection Boxes,2.3,2026-10-15,2027-02-01,20,False,ACT-107,SUB-010,PKG-GEN,2027-02-21,,0.0,0.0,,,15000000,False
+ACT-120,Secondary Chilled Water Pumps,4.3,2026-10-01,2027-01-25,22,False,ACT-111,SUB-025,PKG-MECH,2027-02-16,,12.0,10.0,2026-08-04,,22500000,False
+ACT-121,Security Doors & Access Hardware,5.1,2026-11-01,2027-03-01,30,False,ACT-102,SUB-026;SUB-027,PKG-ARCH,2027-03-31,,10.0,10.0,2026-08-05,,12500000,False
+ACT-122,Exterior Acoustic Louvers,5.2,2026-11-15,2027-02-15,48,False,ACT-102,SUB-024,PKG-ARCH,2027-04-04,Non-critical architectural enclosure finish,0.0,0.0,,,6600000,False
+ACT-123,Branch Panelboards (800A),2.5,2026-11-01,2027-02-20,19,False,ACT-103,SUB-029,PKG-DIST,2027-03-11,,0.0,0.0,,,15000000,False
+ACT-124,Busway Plug-In Tap Units (400A),2.6,2026-11-20,2027-03-05,15,False,ACT-115,SUB-030,PKG-BUSWAY,2027-03-20,,0.0,0.0,,,9700000,False
+ACT-125,Lobby & Corridor Wayfinding Signage,5.3,2027-01-15,2027-04-01,62,False,ACT-121,SUB-028,PKG-ARCH,2027-06-02,Substantial float; cosmetic,0.0,0.0,,,3400000,False
+ACT-126,Project Alpha L4/L5 Integrated Systems Test & Energization,6.1,2027-04-21,2027-05-30,0,True,ACT-106;ACT-108;ACT-112;ACT-115,,PKG-CX,2027-05-30,Contractual Ready-for-Service date,0.0,0.0,,,15000000,True
