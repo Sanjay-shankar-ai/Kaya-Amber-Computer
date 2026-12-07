@@ -262,16 +262,19 @@ def execute_unified_chat_job(
         and (
             getattr(resolved_ctx, "resolved_offers_ordered", None)
             or getattr(getattr(resolved_ctx, "memory", None), "recommended_offers", None)
+            or getattr(getattr(resolved_ctx, "memory", None), "last_sourcing_evaluation", None)
         )
         and re.search(
             r"\b(did\s+(?:these|those|the)\s+(?:two|2|three|3)?\s*(?:vendors?|suppliers?|options?|recommendations?)\s+(?:meet|pass|satisfy)|"
             r"(?:these|those|the)\s+(?:two|2)\s+(?:vendors?|suppliers?|options?).{0,20}\b(?:criteria|requirements?|eligible|qualify)|"
-            r"meet\s+(?:the\s+)?(?:project\s+)?criteria|meets?\s+(?:project\s+)?criteria)\b",
+            r"(?:does|do)\s+(?:your|the|this|that)\s+recommended\s+(?:vendor|supplier|option)\s+(?:meet|satisfy|pass).{0,25}(?:criteria|requirements?)|"
+            r"meet\s+(?:all\s+(?:our\s+|the\s+)?)?(?:project\s+)?(?:criteria|requirements?)|meets?\s+(?:project\s+)?(?:criteria|requirements?))\b",
             low,
         )
     )
     is_offer_delivery_followup = bool(
-        resolved_ctx is not None
+        not is_offer_criteria_followup
+        and resolved_ctx is not None
         and (getattr(resolved_ctx, "resolved_po_preview", None) or getattr(resolved_ctx, "resolved_offer", None))
         and re.search(
             r"\b(will\s+(?:this|that|it|they|the\s+(?:vendor|supplier|offer|order|po))\s+(?:provide|deliver|arrive|ship)|"
@@ -284,6 +287,32 @@ def execute_unified_chat_job(
         and re.search(r"\b(compare\s+(?:the\s+)?delayed|delayed\s+(?:vendors?|suppliers?))\b", low)
         and re.search(r"\b(alternative|alternatives|cheaper|compare|lower|switch)\b", low)
     )
+    wants_project_ecosystem_comparison = bool(
+        getattr(cls, "intent", None) == "vendor_decision"
+        and not (
+            wants_project_vendor_ranking
+            or is_ranking_followup
+            or is_risk_followup
+            or wants_project_risk_assessment
+            or wants_standalone_mitigation
+            or is_offer_criteria_followup
+            or is_offer_delivery_followup
+            or wants_grouped_delayed_alternatives
+        )
+        and not any(
+            k in low
+            for k in (
+                "send rfq", "rfq", "payment approval", "quotation of the products",
+                "exact specifications", "resume work", "bid leveling", "safety",
+                "inspection", "complete it in time", "finish on time", "idea", "ideas",
+            )
+        )
+        and re.search(
+            r"\b(alternative\s+(?:vendors?|suppliers?|options?)|find\s+(?:alternative|alternate|other|new)?\s*(?:vendors?|suppliers?)|"
+            r"compare\s+(?:them|alternative|alternate|compatible|this\s+vendor|vendors?|suppliers?)|existing\s+(?:supplier|vendor)|current\s+(?:supplier|vendor))\b",
+            low,
+        )
+    )
 
     if (
         is_offer_criteria_followup
@@ -291,11 +320,12 @@ def execute_unified_chat_job(
         or (is_ranking_followup and ranking_mem)
         or (is_risk_followup and risk_mem)
         or wants_standalone_mitigation
+        or wants_project_ecosystem_comparison
     ):
         early_ranking_res: Optional[dict[str, Any]] = None
         early_risk_res: Optional[dict[str, Any]] = None
-        if is_offer_delivery_followup:
-            rf = evaluate_offer_delivery_feasibility(
+        if is_offer_criteria_followup:
+            rf = evaluate_referenced_offers_criteria(
                 q,
                 resolved_ctx,
                 data_dir=service.data_dir,
@@ -303,8 +333,8 @@ def execute_unified_chat_job(
             )
             if rf.get("handled"):
                 early_risk_res = rf
-        elif is_offer_criteria_followup:
-            rf = evaluate_referenced_offers_criteria(
+        elif is_offer_delivery_followup:
+            rf = evaluate_offer_delivery_feasibility(
                 q,
                 resolved_ctx,
                 data_dir=service.data_dir,
@@ -344,6 +374,164 @@ def execute_unified_chat_job(
             )
             if rf.get("handled"):
                 early_risk_res = rf
+        elif wants_project_ecosystem_comparison:
+            raw_t = str(getattr(cls, "target_entity", None) or "").upper()
+            probe_mid = (
+                raw_t
+                if raw_t.startswith(("MAT-", "ECO-MAT-"))
+                else (
+                    str(resolved_ctx.resolved_material_id).upper()
+                    if (resolved_ctx is not None and resolved_ctx.resolved_material_id)
+                    else None
+                )
+            )
+            if not probe_mid and isinstance(risk_mem, dict) and risk_mem.get("prioritized_risks"):
+                if re.search(r"\b(?:affected|delayed|referenced|this|that)\s+material\b|\bthis\s+risk\b", low):
+                    r_eid = str((risk_mem["prioritized_risks"][0] or {}).get("entity_id") or "").upper()
+                    if r_eid.startswith(("MAT-", "ECO-MAT-")):
+                        probe_mid = r_eid
+            probe_vid = (
+                raw_t
+                if raw_t.startswith(("VND-", "ECO-VND-"))
+                else (
+                    str(resolved_ctx.resolved_vendor_id).upper()
+                    if (resolved_ctx is not None and resolved_ctx.resolved_vendor_id and not probe_mid)
+                    else None
+                )
+            )
+            # Prefer effective sourcing clock max(project baseline, live today) only if not passed deterministically
+            di = investigate_delivery_delay(
+                service.store,
+                service.data_dir,
+                material_id=probe_mid,
+                vendor_id=probe_vid,
+                query=q,
+                session_id=session_id,
+                as_of_date=as_of_date,
+            )
+            resolved_mid = (
+                di["material"]["material_id"]
+                if di.get("found")
+                else probe_mid
+            )
+            if not resolved_mid and not probe_vid:
+                early_risk_res = {
+                    "handled": True,
+                    "intent": "vendor_decision",
+                    "needs_clarification": True,
+                    "clarifying_question": "Which project material would you like me to evaluate alternative vendors for? Please specify the Material ID (e.g., `MAT-013`, `MAT-014`) or technical requirements.",
+                    "answer_text": "Which specific project material or equipment would you like me to find alternative vendors for? Please specify the Material ID (e.g., `MAT-013`, `MAT-014`) or technical specs.",
+                    "confidence_score": 0.65,
+                    "vendors_table": [],
+                    "citations": [],
+                }
+            else:
+                vc = compare_compatible_vendors(
+                    service.store,
+                    service.data_dir,
+                    material_id=resolved_mid,
+                    vendor_id=probe_vid,
+                    query=q,
+                    budget_limit_inr=constraints.get("budget_limit_inr"),
+                    target_delivery_date=constraints.get("deadline_date"),
+                    session_id=session_id,
+                    as_of_date=as_of_date,
+                )
+                if vc.get("found"):
+                    sr_eval = vc.get("sourcing_result") or {}
+                    req_d = sr_eval.get("requirement") or {}
+                    feas = list(sr_eval.get("feasible_candidates") or [])
+                    unv = list(sr_eval.get("unverified_candidates") or [])
+                    excl = list(sr_eval.get("excluded_candidates") or [])
+                    inc = vc.get("incumbent_vendor")
+                    if inc is None:
+                        inc = next((c for c in (vc.get("candidates") or []) if c.get("is_current_vendor")), None)
+                    qty_v = vc.get("required_quantity") or req_d.get("quantity") or 1
+                    unit_v = vc.get("unit") or req_d.get("unit") or "unit"
+                    bud_v = vc.get("budget_limit_inr")
+                    excl_tax = bool(vc.get("budget_excludes_tax", True))
+                    dl_v = vc.get("target_delivery_date")
+                    specs_s = ", ".join(f"{k}={v}" for k, v in (req_d.get("specs") or {}).items()) or "Project spec"
+                    certs_s = ", ".join(req_d.get("required_certifications") or [])
+                    bud_s = f"{format_inr(int(bud_v))} ({'excl. GST' if excl_tax else 'incl. GST'})" if bud_v else "Not capped"
+                    dl_s = format_indian_date(dl_v) if dl_v else "Flexible"
+
+                    sec_lines = [
+                        f"### Alternative Vendor Evaluation — {vc.get('material_name')} (`{vc.get('material_id')}`)",
+                        f"- **Requirements:** **{qty_v} {unit_v}(s)** · Equipment Type: `{req_d.get('equipment_type') or 'Material spec'}` · Specs: `{specs_s}`"
+                        + (f" · Compliance: `{certs_s}`" if certs_s else "")
+                        + f" · Budget: **{bud_s}** · Required Delivery: **{dl_s}**",
+                    ]
+                    if di.get("found") or inc:
+                        di_v = (di.get("vendor") or {}) if di.get("found") else {}
+                        inc_name = (inc or {}).get("vendor_name") or di_v.get("vendor_name") or "Existing Supplier"
+                        inc_id = (inc or {}).get("vendor_id") or di_v.get("vendor_id") or "N/A"
+                        inc_cost = (inc or {}).get("pre_tax_total_inr") or (inc or {}).get("estimated_landed_cost_inr")
+                        inc_dl = (inc or {}).get("estimated_delivery_date") or (di.get("purchase_order") or {}).get("expected_delivery_likely")
+                        inc_stat = (
+                            "Misses required deadline (incumbent requiring mitigation)"
+                            if inc and not inc.get("mandatory_passed")
+                            else "Meets deadline & project criteria"
+                        )
+                        sec_lines.append(
+                            f"- **Existing Supplier Status:** **{inc_name} (`{inc_id}`)** · Contracted Cost: {format_inr(int(inc_cost)) if inc_cost else 'Pending'} (excl. GST) · "
+                            f"Expected Delivery: **{format_indian_date(inc_dl) if inc_dl else 'Unknown'}** · Status: **{inc_stat}**"
+                        )
+                    sec_lines.append(
+                        f"- **Catalog Evaluation Summary:** Evaluated **{sr_eval.get('total_catalog_skus_evaluated', 0)} ecosystem SKU(s)** across "
+                        f"**{sr_eval.get('vendors_evaluated_count', 0)} vendor(s)** "
+                        f"(**{len(feas)} fully feasible**, **{len(unv)} pending verification**, **{len(excl)} excluded**)."
+                    )
+                    if feas:
+                        sec_lines.append("\n**Fully Feasible Alternative Vendors (Verified Compliance, Budget & Delivery):**")
+                        for idx_f, fc in enumerate(feas, start=1):
+                            fc_c = fc.get("cost") or {}
+                            fc_d = fc.get("delivery") or {}
+                            fc_sp = fc.get("spec_match") or {}
+                            tag = "Recommended Top Choice" if idx_f == 1 else f"Feasible Option #{idx_f}"
+                            sec_lines.append(
+                                f"- **{tag} — {fc['vendor_name']} (`{fc['vendor_id']}` / `{fc['sku_id']}`)**: "
+                                f"Score **{fc['weighted_score']}/100** · {fc_sp.get('classification_label')} · "
+                                f"Excl. GST: **{format_inr(int(fc_c.get('pre_tax_total_inr') or 0))}** · "
+                                f"Incl. GST Landed: **{format_inr(int(fc_c.get('total_landed_cost_inr') or 0))}** · "
+                                f"Est. Delivery: **{format_indian_date(fc_d.get('estimated_delivery_date'))}** (`{fc_d.get('delivery_confidence')}`) · "
+                                f"On-time: {fc.get('on_time_delivery_pct')}%"
+                            )
+                    else:
+                        sec_lines.append("\n**No Fully Feasible Alternative Vendor Satisfies All Mandatory Gates:**")
+                    if unv:
+                        sec_lines.append("\n**Pending Technical / Commercial Verification:**")
+                        for uv in unv[:4]:
+                            sec_lines.append(
+                                f"- **{uv['vendor_name']} (`{uv['sku_id']}`)**: Missing mandatory evidence: `{', '.join(uv.get('unverified_mandatory_specs') or [])}`"
+                            )
+                    if excl:
+                        sec_lines.append("\n**Excluded Vendors (Mandatory Gate Failures):**")
+                        for ex in excl[:5]:
+                            sec_lines.append(
+                                f"- **{ex['vendor_name']} (`{ex['sku_id']}` — {ex.get('product_name', '')[:42]})**: {'; '.join(ex.get('failed_constraints') or [])}"
+                            )
+                    sec_lines.append("\n*Read-only comparison: no RFQ, purchase order, or vendor email was created or sent.*")
+
+                    v_table = []
+                    if inc:
+                        v_table.append(inc)
+                    for vc_row in vc.get("candidates") or []:
+                        if vc_row.get("is_current_vendor"):
+                            continue
+                        if vc_row.get("source") == "eco_vendor_catalog":
+                            v_table.append(vc_row)
+
+                    early_risk_res = {
+                        "handled": True,
+                        "intent": "vendor_decision",
+                        "answer_text": "\n".join(sec_lines),
+                        "vendors_table": v_table[:10],
+                        "sourcing_result": sr_eval or None,
+                        "citations": vc.get("citations") or [],
+                        "needs_human_review": not bool(feas),
+                        "confidence_score": 0.94 if feas else 0.85,
+                    }
 
         if early_ranking_res is not None or early_risk_res is not None:
             active_res = early_ranking_res or early_risk_res or {}
@@ -388,6 +576,9 @@ def execute_unified_chat_job(
             from src.chat.stream_context import emit_stream_event
 
             emit_stream_event("delta", {"text": early_ans})
+            eff_conf = float(active_res.get("confidence_score") or 0.92)
+            from src.project.service import confidence_word
+
             return ChatQueryResponse(
                 currency="INR",
                 query_id=query_id,
@@ -399,18 +590,21 @@ def execute_unified_chat_job(
                 answer_text=early_ans,
                 details_text="\n".join(f"- {c}" for c in early_checks),
                 vendors_table=early_vendors,
+                sourcing_result=active_res.get("sourcing_result"),
                 email_drafts=early_drafts,
+                needs_clarification=bool(active_res.get("needs_clarification")),
+                clarifying_question=active_res.get("clarifying_question"),
                 steps_taken=early_checks,
                 pending_count=service.get_pending(session_id).count,
                 citations=early_cits,
                 confidence=ConfidenceAssessment(
-                    score=0.92,
-                    rationale="Resolved contextual follow-up directly from verified conversation memory and workspace records.",
+                    score=eff_conf,
+                    rationale="Resolved deterministically against verified conversation memory, BOM constraints, and Supabase eco_* catalog records.",
                     missing_data=[],
-                    requires_human_handoff=bool(early_ranking_res and early_ranking_res.get("needs_human_review")),
+                    requires_human_handoff=bool(active_res.get("needs_human_review")),
                 ),
-                confidence_label="High confidence",
-                needs_human_review=bool(early_ranking_res and early_ranking_res.get("needs_human_review")),
+                confidence_label=confidence_word(eff_conf),
+                needs_human_review=bool(active_res.get("needs_human_review")),
                 log_id=q_log_id,
             )
 

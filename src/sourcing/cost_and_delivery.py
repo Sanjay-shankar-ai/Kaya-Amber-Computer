@@ -4,6 +4,43 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Optional
 
+_DISCRETE_UOMS = {
+    "unit", "set", "section", "panel", "assembly", "run", "cabinet",
+    "lineup", "zone", "skid", "breaker", "transformer", "pc", "piece", "no",
+}
+
+
+def resolve_unit_conversion(
+    quantity: int,
+    requested_unit: Optional[str],
+    catalog_unit: Optional[str],
+) -> tuple[int, bool, Optional[str]]:
+    """Verify unit compatibility between client UOM and catalog UOM, converting metric units safely."""
+    rq = max(1, int(quantity))
+    u_req = (requested_unit or "unit").strip().lower().rstrip("s")
+    u_cat = (catalog_unit or "unit").strip().lower().rstrip("s")
+    if u_req == "tonne":
+        u_req = "tonne"
+    if u_cat == "tonne":
+        u_cat = "tonne"
+    if u_req == u_cat:
+        return rq, True, None
+    if u_req in _DISCRETE_UOMS and u_cat in _DISCRETE_UOMS:
+        return rq, True, None
+    # Exact metric mass conversions
+    if u_req == "tonne" and u_cat == "kg":
+        return rq * 1000, True, f"Converted {rq} tonne(s) -> {rq * 1000} kg"
+    if u_req == "kg" and u_cat == "tonne":
+        if rq % 1000 == 0:
+            return max(1, rq // 1000), True, f"Converted {rq} kg -> {rq // 1000} tonne(s)"
+        return rq, False, f"Unit mismatch ({requested_unit} vs catalog pricing unit {catalog_unit})"
+    # Exact length conversions
+    if u_req == "cm" and u_cat == "m":
+        return max(1, int(round(rq / 100.0))), (rq % 100 == 0), f"Length unit comparison ({requested_unit} vs {catalog_unit})"
+    if u_req == "m" and u_cat == "cm":
+        return rq * 100, True, f"Converted {rq} m -> {rq * 100} cm"
+    return rq, False, f"Unit mismatch: requested '{requested_unit}' vs catalog '{catalog_unit}'"
+
 
 def _parse_dt(val: Optional[str], fallback: date) -> date:
     if not val:
@@ -32,6 +69,7 @@ def evaluate_landed_cost(
     quantity: int,
     *,
     max_budget_inr: Optional[int] = None,
+    budget_excludes_tax: bool = False,
     include_expedite: bool = False,
     active_quote: Optional[dict[str, Any]] = None,
     as_of_date: str = "2026-08-10",
@@ -61,20 +99,25 @@ def evaluate_landed_cost(
     discounted_subtotal = int(round(gross_subtotal * (1.0 - disc_pct / 100.0)))
     tax_inr = int(round(discounted_subtotal * (tax_pct / 100.0)))
     exp_fee = int(sku.get("expedited_surcharge_inr") or 0) if (include_expedite and sku.get("expedited_available")) else 0
-    total_landed = discounted_subtotal + tax_inr + freight + install + exp_fee
+    pre_tax_total = discounted_subtotal + freight + install + exp_fee
+    total_landed = pre_tax_total + tax_inr
 
     within_budget: Optional[bool] = None
     remaining_budget: Optional[int] = None
     budget_util_pct: Optional[float] = None
     budget_delta: Optional[int] = None
+    compared_cost = pre_tax_total if budget_excludes_tax else total_landed
+    budget_basis = "EXCLUDING_GST" if budget_excludes_tax else "INCLUDING_GST"
     if max_budget_inr is not None and max_budget_inr > 0:
-        within_budget = total_landed <= int(max_budget_inr)
-        remaining_budget = int(max_budget_inr) - total_landed
-        budget_util_pct = round((total_landed / int(max_budget_inr)) * 100.0, 1)
-        budget_delta = total_landed - int(max_budget_inr)
+        within_budget = compared_cost <= int(max_budget_inr)
+        remaining_budget = int(max_budget_inr) - compared_cost
+        budget_util_pct = round((compared_cost / int(max_budget_inr)) * 100.0, 1)
+        budget_delta = compared_cost - int(max_budget_inr)
 
     return {
+        "quantity": int(quantity),
         "unit_price_inr": unit_price,
+        "gross_subtotal_inr": gross_subtotal,
         "discount_pct": disc_pct,
         "discounted_subtotal_inr": discounted_subtotal,
         "tax_rate_pct": tax_pct,
@@ -82,7 +125,11 @@ def evaluate_landed_cost(
         "transportation_charge_inr": freight,
         "installation_charge_inr": install,
         "expedited_surcharge_inr": exp_fee,
+        "pre_tax_total_inr": pre_tax_total,
         "total_landed_cost_inr": total_landed,
+        "budget_excludes_tax": budget_excludes_tax,
+        "budget_basis": budget_basis,
+        "budget_compared_cost_inr": compared_cost,
         "within_budget": within_budget,
         "remaining_budget_inr": remaining_budget,
         "budget_utilization_pct": budget_util_pct,
@@ -102,20 +149,23 @@ def evaluate_delivery_and_stock(
     use_expedite: bool = False,
     active_quote: Optional[dict[str, Any]] = None,
     as_of_date: str = "2026-08-10",
+    requested_unit: Optional[str] = None,
+    catalog_unit: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Evaluate stock sufficiency, MOQ, max capacity, standard/expedited delivery dates & partial options."""
+    """Evaluate stock sufficiency, MOQ, max capacity, unit compatibility, and delivery estimates."""
     asof_dt = _parse_dt(as_of_date, date(2026, 8, 10))
+    eff_qty, unit_ok, unit_note = resolve_unit_conversion(quantity, requested_unit, catalog_unit)
     avail = int(sku.get("available_stock") or 0)
     reserved = int(sku.get("reserved_stock") or 0)
     net_stock = max(0, avail - reserved)
     moq = max(1, int(sku.get("moq") or 1))
     max_cap = max(avail, int(sku.get("max_supply_capacity") or avail))
 
-    moq_ok = quantity >= moq
-    cap_ok = quantity <= max_cap
-    full_stock_ok = net_stock >= quantity
+    moq_ok = eff_qty >= moq
+    cap_ok = eff_qty <= max_cap
+    full_stock_ok = net_stock >= eff_qty
     partial_allowed = bool(sku.get("partial_delivery_allowed", 1))
-    partial_feasible = bool(allow_partial and partial_allowed and net_stock > 0 and net_stock < quantity and cap_ok)
+    partial_feasible = bool(allow_partial and partial_allowed and net_stock > 0 and net_stock < eff_qty and cap_ok)
 
     # Lead time: if stock covers quantity -> transit/order processing; else add production lead time
     base_lead = int((active_quote or {}).get("lead_time_days") or sku.get("lead_time_days") or 14)
@@ -125,27 +175,27 @@ def evaluate_delivery_and_stock(
         eff_lead = base_lead + 7
 
     std_date_dt = asof_dt + timedelta(days=eff_lead)
-    std_date = std_date_dt.isoformat()
     exp_avail = bool(sku.get("expedited_available"))
     exp_lead = int(sku.get("expedited_lead_time_days") or max(2, eff_lead - 4))
     exp_date_dt = (asof_dt + timedelta(days=exp_lead)) if exp_avail else None
     exp_date = exp_date_dt.isoformat() if exp_date_dt else None
 
-    # Validate supplier quotation promised date (never silently accept a past delivery date)
+    # Only treat delivery as supplier-confirmed when backed by an actual supplier quotation record
     past_quote_date = False
-    delivery_source = "Estimated delivery date (calculated from stock & lead time)"
-    if active_quote and active_quote.get("promised_delivery_date"):
+    is_supplier_confirmed = False
+    delivery_source = "Estimated delivery date (calculated from catalog stock & lead time — supplier confirmation required)"
+    if active_quote and active_quote.get("promised_delivery_date") and str(active_quote.get("status") or "").upper() != "REJECTED":
         q_dt = _parse_dt(str(active_quote["promised_delivery_date"]), std_date_dt)
         if q_dt < asof_dt:
             past_quote_date = True
             delivery_source = "Expired/past promised delivery date (requires supplier reconfirmation)"
             chosen_date_dt = q_dt
         else:
+            is_supplier_confirmed = True
             chosen_date_dt = q_dt
             delivery_source = "Supplier-confirmed commitment (active quotation)"
         chosen_date = chosen_date_dt.isoformat()
     else:
-        # Catalog estimate: ensure returned estimate is NEVER in the past relative to reference date
         raw_est = sku.get("estimated_delivery_date")
         if raw_est and not full_stock_ok:
             raw_dt = _parse_dt(str(raw_est), std_date_dt)
@@ -156,8 +206,6 @@ def evaluate_delivery_and_stock(
             chosen_date_dt = exp_date_dt
         chosen_date = chosen_date_dt.isoformat()
 
-    chosen_lead = exp_lead if (use_expedite and exp_avail) else eff_lead
-
     meets_deadline: Optional[bool] = None
     meets_with_expedite = False
     if required_delivery_date:
@@ -167,6 +215,9 @@ def evaluate_delivery_and_stock(
             meets_with_expedite = date.fromisoformat(exp_date) <= req_dt
 
     return {
+        "effective_quantity": eff_qty,
+        "unit_compatible": unit_ok,
+        "unit_note": unit_note,
         "available_stock": avail,
         "reserved_stock": reserved,
         "net_free_stock": net_stock,
@@ -176,10 +227,11 @@ def evaluate_delivery_and_stock(
         "capacity_met": cap_ok,
         "full_stock_available": full_stock_ok,
         "partial_delivery_feasible": partial_feasible,
-        "immediate_partial_qty": net_stock if partial_feasible else (quantity if full_stock_ok else 0),
-        "remaining_backorder_qty": max(0, quantity - net_stock) if partial_feasible else 0,
+        "immediate_partial_qty": net_stock if partial_feasible else (eff_qty if full_stock_ok else 0),
+        "remaining_backorder_qty": max(0, eff_qty - net_stock) if partial_feasible else 0,
         "standard_lead_time_days": eff_lead,
         "estimated_delivery_date": chosen_date,
+        "supplier_confirmed": is_supplier_confirmed,
         "delivery_date_source": delivery_source,
         "past_delivery_date_rejected": past_quote_date,
         "expedited_available": exp_avail,
@@ -190,10 +242,6 @@ def evaluate_delivery_and_stock(
         "delivery_confidence": (
             "PAST_COMMITMENT_INVALID"
             if past_quote_date
-            else (
-                "CONFIRMED_COMMITMENT"
-                if (active_quote and full_stock_ok)
-                else str(sku.get("delivery_confidence") or "ESTIMATED_SCHEDULE")
-            )
+            else ("CONFIRMED_COMMITMENT" if is_supplier_confirmed else "ESTIMATED_SCHEDULE")
         ),
     }

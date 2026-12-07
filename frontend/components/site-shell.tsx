@@ -349,7 +349,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               onClick={() => openAuthModal("login")}
               data-testid="header-login-btn"
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-control px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-150 cursor-pointer",
+                "inline-flex h-8 items-center gap-1.5 rounded-control px-3 text-xs font-medium whitespace-nowrap transition-all duration-150 cursor-pointer",
                 authUser
                   ? "border border-gold/60 bg-beige text-navy hover:bg-sand/40"
                   : "border border-navy bg-paper text-navy hover:bg-navy hover:text-white"

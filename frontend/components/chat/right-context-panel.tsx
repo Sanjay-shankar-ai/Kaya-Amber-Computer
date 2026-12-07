@@ -38,7 +38,7 @@ export function renderReminderText(text: string): React.ReactNode {
       return (
         <span
           key={idx}
-          className="rounded bg-white/80 px-1 py-0.5 font-mono text-[10.5px] font-semibold text-navy"
+          className="inline-block rounded border border-gold/40 bg-paper px-1.5 py-px font-mono text-[10.5px] font-semibold text-navy"
         >
           {part.slice(1, -1)}
         </span>
@@ -79,20 +79,20 @@ export function BudgetAlertsCards({
         return (
           <div
             key={alert.alert_id}
-            className="rounded-control border border-gold/50 bg-white p-2.5 shadow-soft text-xs"
+            className="rounded-control border border-gold/45 bg-white p-2.5 shadow-soft text-xs space-y-1.5"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold text-navy truncate">{alert.vendor_name}</p>
                 <p className="text-[11px] text-ink-muted truncate">{alert.product_or_scope}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-status-risk-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-status-risk">
+              <span className="shrink-0 rounded-full bg-status-risk-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-status-risk whitespace-nowrap">
                 {incStr}
               </span>
             </div>
 
-            <p className="mt-1.5 text-[11px] text-ink">
-              Sent:{" "}
+            <p className="text-[11px] text-ink">
+              Sent{" "}
               <span className="font-mono font-medium">{formatInrCompact(alert.sent_budget_inr)}</span>{" "}
               →{" "}
               <span className="font-mono font-semibold text-status-risk">
@@ -101,14 +101,14 @@ export function BudgetAlertsCards({
             </p>
 
             {alert.reason && (
-              <p className="mt-1 text-[11px] text-ink-muted leading-snug">{alert.reason}</p>
+              <p className="text-[11px] text-ink-muted leading-snug">{alert.reason}</p>
             )}
 
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center justify-end gap-1.5 pt-0.5">
               <button
                 type="button"
                 onClick={() => onCompareCheaper(alert)}
-                className="rounded-control border border-navy/30 bg-beige px-2 py-1 text-[11px] font-semibold text-navy hover:bg-sand/50 cursor-pointer"
+                className="rounded-control border border-navy/30 bg-beige px-2 py-1 text-[11px] font-semibold text-navy hover:bg-sand/50 cursor-pointer whitespace-nowrap"
               >
                 Compare Cheaper
               </button>
@@ -116,7 +116,7 @@ export function BudgetAlertsCards({
                 type="button"
                 disabled={ackingAlertId === alert.alert_id}
                 onClick={() => onAck(alert.alert_id)}
-                className="rounded-control bg-navy px-2 py-1 text-[11px] font-semibold text-white hover:bg-navy-deep disabled:opacity-50 cursor-pointer"
+                className="rounded-control bg-navy px-2 py-1 text-[11px] font-semibold text-white hover:bg-navy-deep disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 {ackingAlertId === alert.alert_id ? "Saving..." : "Acknowledge"}
               </button>
@@ -380,30 +380,33 @@ export function ChatbotRightSidebar({
         {showBriefingBanner && briefingReminders.length > 0 && (
           <div
             data-testid="right-sidebar-briefing-reminder"
-            className="rounded-card border border-gold/50 bg-status-warning-bg/85 p-3 shadow-soft text-xs"
+            className="rounded-card border border-gold/50 bg-status-warning-bg/85 p-3.5 shadow-soft text-xs space-y-2"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-1.5 font-semibold text-navy">
-                <Bell className="h-3.5 w-3.5 shrink-0 text-gold-ink" />
+              <div className="flex items-center gap-2 font-semibold text-navy">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper border border-gold/40">
+                  <Bell className="h-3 w-3 text-gold-ink" />
+                </span>
                 <span>While you were away</span>
               </div>
               {onDismissBriefing && (
                 <button
                   type="button"
                   onClick={onDismissBriefing}
-                  className="shrink-0 text-[11px] font-medium text-ink-muted hover:text-navy cursor-pointer"
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium text-ink-muted hover:text-navy hover:bg-paper/60 cursor-pointer"
                 >
                   Dismiss
                 </button>
               )}
             </div>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-ink">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gold-ink">
               Amber Status Reminder
             </p>
-            <ul className="mt-1.5 space-y-1">
+            <ul className="space-y-1.5 border-t border-gold/30 pt-2">
               {briefingReminders.map((rem, idx) => (
-                <li key={idx} className="text-[11px] text-ink leading-snug">
-                  • {renderReminderText(rem)}
+                <li key={idx} className="flex items-start gap-1.5 text-[11px] text-ink leading-relaxed">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+                  <span>{renderReminderText(rem)}</span>
                 </li>
               ))}
             </ul>
@@ -443,7 +446,7 @@ export function ChatbotRightSidebar({
               </span>
             </button>
             {budgetOpen && (
-              <div className="border-t border-sand bg-paper/60 p-2 max-h-64 overflow-y-auto">
+              <div className="border-t border-sand bg-paper/60 p-2.5 max-h-80 overflow-y-auto">
                 <BudgetAlertsCards
                   alerts={pendingBudgetAlerts}
                   ackingAlertId={ackingAlertId}

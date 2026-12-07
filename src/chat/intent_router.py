@@ -328,7 +328,8 @@ def _heuristic_classify(
         re.search(
             r"\b(did\s+(?:these|those|the)\s+(?:two|2|three|3)?\s*(?:vendors?|suppliers?|options?|recommendations?)\s+(?:meet|pass|satisfy)|"
             r"(?:these|those|the)\s+(?:two|2)\s+(?:vendors?|suppliers?|options?).{0,20}\b(?:criteria|requirements?|eligible|qualify)|"
-            r"meet\s+(?:the\s+)?(?:project\s+)?criteria|meets?\s+(?:project\s+)?criteria)\b",
+            r"(?:does|do)\s+(?:your|the|this|that)\s+recommended\s+(?:vendor|supplier|option)\s+(?:meet|satisfy|pass).{0,25}(?:criteria|requirements?)|"
+            r"meet\s+(?:all\s+(?:our\s+|the\s+)?)?(?:project\s+)?(?:criteria|requirements?)|meets?\s+(?:project\s+)?(?:criteria|requirements?))\b",
             q,
         )
     )
@@ -500,10 +501,38 @@ def _heuristic_classify(
     )
     has_sourcing_product_tok = bool(
         re.search(
-            r"\b(motor|motors|tefc|ie2|ie3|ie4|industrial\s+pumps?|centrifugal\s+pumps?|booster\s+pumps?|dosing\s+pumps?|steel\s+plates?|structural\s+steel|i-beams?|tmt\s+rebar|igbt|plc\s+controller|safety\s+relays?|arc[- ]?flash|fall\s+arrest|scba|safety\s+helmets?|ppe\s+kits?|eco-mat-\d+)\b",
+            r"\b(motor|motors|tefc|ie2|ie3|ie4|industrial\s+pumps?|centrifugal\s+pumps?|booster\s+pumps?|dosing\s+pumps?|steel\s+plates?|structural\s+steel|i-beams?|tmt\s+rebar|igbt|plc\s+controller|safety\s+relays?|arc[- ]?flash|fall\s+arrest|scba|safety\s+helmets?|ppe\s+kits?|main\s+switchgear|switchgear\s+lineup|automatic\s+transfer\s+switch|transfer\s+switch|load\s*bank|busway|busduct|panelboard|\brpp\b|\bpdu\b|crah|chiller|chillers|diesel\s+generator|fm[- ]?200|vesda|fire\s+suppression|seismic\s+bracing|eco-mat-\d+)\b",
             q,
         )
     )
+    is_comparative_project_sourcing = bool(
+        re.search(r"\b(existing\s+(?:supplier|vendor)|current\s+(?:supplier|vendor)|compare\s+(?:them|alternative|alternate).{0,25}(?:existing|current))\b", q)
+    )
+    is_unresolved_material_ref_q = bool(
+        re.search(r"\b(alternative\s+(?:vendors?|suppliers?)|alternatives?|other\s+(?:vendors?|suppliers?)|source|find\s+vendors?)\b", q)
+        and re.search(r"\b(affected\s+material|the\s+material|this\s+material|that\s+material|delayed\s+material)\b", q)
+        and not target
+        and not ctx_target
+        and not has_sourcing_product_tok
+        and not (
+            resolved_context is not None
+            and getattr(resolved_context, "resolved_material_id", None)
+        )
+        and not has_risk_ctx
+        and not has_sourcing_ctx
+    )
+    if is_unresolved_material_ref_q:
+        return IntentClassification(
+            intent="vendor_decision",
+            confidence=0.68,
+            scope_summary="Unresolved material reference in sourcing request — ask targeted clarification",
+            needs_clarification=True,
+            clarifying_question=(
+                "Which specific material or equipment would you like me to find alternative vendors for? "
+                "Please provide the Material ID (e.g., `MAT-013`, `MAT-014`), equipment type (e.g., `480V Main Switchgear Lineup`), or key technical requirements."
+            ),
+            normalized_query=norm_query,
+        )
     is_delayed_vendor_cmp = bool(
         re.search(r"\b(compare\s+(?:the\s+)?delayed|delayed\s+(?:vendors?|suppliers?))\b", q)
         and not has_sourcing_product_tok
@@ -517,7 +546,7 @@ def _heuristic_classify(
         )
         or (
             re.search(r"\b(need|buy|purchase|procure|source|order)\s+\d{1,5}\s+", q)
-            and re.search(r"\b(hp|kw|volt|415v|three[- ]?phase|single[- ]?phase|rpm|bar|m3/h|lpm|grade|mpa|certif|warranty|delivered\s+before)\b", q)
+            and re.search(r"\b(hp|kw|volt|415v|480v|three[- ]?phase|single[- ]?phase|rpm|bar|m3/h|lpm|grade|mpa|certif|warranty|delivered\s+before)\b", q)
         )
     )
     is_sourcing_followup = bool(
@@ -537,14 +566,22 @@ def _heuristic_classify(
             )
         )
     )
-    # Route to product_sourcing ONLY when current sourcing context targets an ECO catalog item or explicit sourcing params (not Project Alpha vendor_decision)
+    # Route to product_sourcing ONLY when current sourcing targets an ECO catalog query (never hijacking Project Alpha incumbent comparison)
     sourcing_is_project_alpha = bool(
-        mem_obj is not None
-        and getattr(mem_obj, "last_intent", None) == "vendor_decision"
-        and not getattr(mem_obj, "last_sourcing_evaluation", None)
-        and not getattr(mem_obj, "last_po_preview", None)
+        is_comparative_project_sourcing
+        or (has_risk_ctx and re.search(r"\b(affected\s+material|this\s+material|delayed\s+material)\b", q))
+        or (
+            mem_obj is not None
+            and getattr(mem_obj, "last_intent", None) == "vendor_decision"
+            and not getattr(mem_obj, "last_sourcing_evaluation", None)
+            and not getattr(mem_obj, "last_po_preview", None)
+        )
     )
-    if (is_explicit_sourcing or (is_sourcing_followup and not sourcing_is_project_alpha)) and not re.search(r"\b(project\s+alpha|submittal|delay\s+delivery|why\s+is\s+the\s+project|mat-\d+|purchase\s+history|vendor\s+reliability)\b", q):
+    if (
+        (is_explicit_sourcing or is_sourcing_followup)
+        and not sourcing_is_project_alpha
+        and not (is_criteria_followup_q and has_offer_or_po_ctx)
+    ) and not re.search(r"\b(project\s+alpha|submittal|delay\s+delivery|why\s+is\s+the\s+project|mat-\d+|purchase\s+history|vendor\s+reliability)\b", q):
         return IntentClassification(
             intent="product_sourcing",
             confidence=0.96,
@@ -556,12 +593,13 @@ def _heuristic_classify(
     # 2a. Context-aware procurement alternatives, eligibility criteria, offer delivery feasibility, budget-constrained sourcing, or mitigation strategy
     if (
         re.search(
-            r"\b(another\s+way|other\s+way|other\s+options?|alternatives?|any\s+other\s+(?:way|vendor|supplier|option)|"
+            r"\b(another\s+way|other\s+way|other\s+options?|alternatives?|alternative\s+(?:vendors?|suppliers?)|any\s+other\s+(?:way|vendor|supplier|option)|"
             r"which\s+(?:one|vendor|supplier|option)\s+(?:is|would\s+be)\s+better|which\s+is\s+better|"
             r"what\s+would\s+you\s+recommend|within\s+(?:our\s+|the\s+)?budget|under\s+(?:our\s+)?budget|"
             r"need\s+it\s+tomorrow|by\s+tomorrow|get\s+it\s+earlier|earlier\s+delivery|faster\s+delivery|expedite\s+(?:it|delivery|this))\b",
             q,
         )
+        or is_comparative_project_sourcing
         or is_mitigation_request
         or (has_offer_or_po_ctx and (is_offer_delivery_q or is_criteria_followup_q))
     ) and not re.search(r"\b(reports?|pdf|docx|word)\b", q):

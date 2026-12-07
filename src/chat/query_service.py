@@ -461,6 +461,29 @@ class QueryDrivenChatService(
         # 5s. Intelligent Product Sourcing, Unit-Normalized Spec Matching & Multi-Criteria Vendor Ranking
         if cls.intent == "product_sourcing":
             from src.sourcing.chat_handler import execute_product_sourcing_turn
+            from src.sourcing.decision_engine import enrich_requirement_from_catalog, format_sourcing_markdown
+            from src.sourcing.requirement_parser import PurchaseRequirement
+            from src.storage.ecosystem_store import EcosystemStore
+
+            if resolved_ctx is not None and resolved_ctx.memory.active_sourcing_req is None and resolved_ctx.resolved_material_id:
+                rmid = str(resolved_ctx.resolved_material_id).upper()
+                try:
+                    eco_s = EcosystemStore(self.store, self.data_dir)
+                    eco_mats = {str(m["material_id"]).upper(): m for m in eco_s.list_materials() if m.get("material_id")}
+                    bom_rec = next((m for m in known_materials if str(m.get("material_id") or "").upper() == rmid), None)
+                    seed_req = PurchaseRequirement(
+                        material_id=rmid,
+                        product_name=str((bom_rec or {}).get("item") or rmid),
+                        quantity=int((bom_rec or {}).get("qty_needed") or 0) or None,
+                        unit=str((bom_rec or {}).get("unit") or "unit"),
+                        max_budget_inr=resolved_ctx.budget_limit_inr or (int(bom_rec["total_cost_inr"]) if bom_rec and bom_rec.get("total_cost_inr") else None),
+                        budget_excludes_tax=bool(bom_rec),
+                        required_delivery_date=resolved_ctx.target_delivery_date or (str(bom_rec["required_on_site_date"]) if bom_rec and bom_rec.get("required_on_site_date") else None),
+                    )
+                    enriched = enrich_requirement_from_catalog(seed_req, eco_mats)
+                    resolved_ctx.memory.active_sourcing_req = enriched.model_dump()
+                except Exception:
+                    pass
 
             resp = execute_product_sourcing_turn(
                 self,
@@ -475,6 +498,48 @@ class QueryDrivenChatService(
                 q_log_id=q_log_id,
                 resolved_ctx=resolved_ctx,
             )
+            if re.search(r"\b(read[- ]?only|do\s+not\s+(?:create|send|issue))\b", effective_q.lower()):
+                resp.email_drafts = []
+            sr = getattr(resp, "sourcing_result", None)
+            if isinstance(sr, dict):
+                if (
+                    "feasible_candidates" not in sr
+                    and not resp.needs_clarification
+                    and isinstance(sr.get("requirement"), dict)
+                ):
+                    from src.sourcing.decision_engine import evaluate_sourcing_request
+
+                    try:
+                        full_eval = evaluate_sourcing_request(
+                            EcosystemStore(self.store, self.data_dir),
+                            PurchaseRequirement.model_validate(sr["requirement"]),
+                            as_of_date=str(sr.get("as_of_date") or as_of_date),
+                        )
+                        sr["feasible_candidates"] = full_eval.get("feasible_candidates") or []
+                        sr["unverified_candidates"] = full_eval.get("unverified_candidates") or []
+                        sr["excluded_candidates"] = full_eval.get("excluded_candidates") or []
+                        sr["unverified_count"] = full_eval.get("unverified_count", 0)
+                        sr["excluded_count"] = full_eval.get("excluded_count", len(sr["excluded_candidates"]))
+                        sr["outcome_status"] = full_eval.get("outcome_status")
+                        sr["feasible_count"] = full_eval.get("feasible_count", sr.get("feasible_count", 0))
+                    except Exception:
+                        pass
+                tot_eval = int(sr.get("total_catalog_skus_evaluated") or 0)
+                if tot_eval == 0 and not resp.needs_clarification:
+                    resp.answer_text = format_sourcing_markdown(sr)
+                    resp.needs_human_review = True
+                    resp.confidence = ConfidenceAssessment(
+                        score=0.65,
+                        rationale="Zero matching catalog SKUs evaluated; returned transparent outcome without claiming vendor rejection.",
+                        missing_data=["Matching catalog SKUs or material identification required."],
+                        requires_human_handoff=True,
+                    )
+                    resp.confidence_label = confidence_word(0.65)
+                elif tot_eval > 0 and (
+                    sr.get("unverified_count", 0) > 0
+                    or (sr.get("requirement") or {}).get("budget_excludes_tax")
+                ) and not re.search(r"\b(second|2nd|option\s*2|cheaper|lower\s+cost|draft|email|rfq)\b", effective_q.lower()):
+                    resp.answer_text = format_sourcing_markdown(sr)
             return _finish(resp)
 
         # 5b. Autonomous Vendor Comparison, Cost/Delay Decision & Human-Gated Approval Draft

@@ -20,7 +20,7 @@ interface RiskAssessmentCardProps {
 
 const SEV_STYLES: Record<string, string> = {
   CRITICAL: "bg-status-risk-bg text-status-risk border border-status-risk/20",
-  HIGH: "bg-[#FFF7ED] text-[#C2410C] border border-[#FDBA74]/50",
+  HIGH: "risk-badge-high",
   MEDIUM: "bg-status-warning-bg text-status-warning-ink border border-status-warning/25",
   LOW: "bg-status-success-bg text-status-success border border-status-success/25",
 };

@@ -290,10 +290,13 @@
 /* Dark Backgrounds (Sidebar / Shell = #171717, Main Canvas = #212121, Cards/Pill = #2B2B2B) */
 [data-chat-theme="dark"] .bg-beige,
 [data-chat-theme="dark"] .bg-beige-subtle,
+[data-chat-theme="dark"] .bg-beige-subtle\/60,
 [data-chat-theme="dark"] .bg-beige\/30,
+[data-chat-theme="dark"] .bg-beige\/35,
 [data-chat-theme="dark"] .bg-beige\/40,
 [data-chat-theme="dark"] .bg-beige\/45,
 [data-chat-theme="dark"] .bg-beige\/50,
+[data-chat-theme="dark"] .bg-beige\/55,
 [data-chat-theme="dark"] .bg-beige\/60,
 [data-chat-theme="dark"] .bg-beige\/65,
 [data-chat-theme="dark"] .bg-beige\/70,
@@ -304,6 +307,7 @@
 
 [data-chat-theme="dark"] .bg-paper,
 [data-chat-theme="dark"] .bg-paper\/55,
+[data-chat-theme="dark"] .bg-paper\/60,
 [data-chat-theme="dark"] .bg-paper\/70,
 [data-chat-theme="dark"] .bg-paper\/75,
 [data-chat-theme="dark"] .bg-paper\/80,
@@ -315,6 +319,14 @@
 [data-chat-theme="dark"] .bg-white\/80,
 [data-chat-theme="dark"] .bg-white\/90 {
   background-color: #2B2B2B;
+}
+
+[data-chat-theme="dark"] .bg-sand,
+[data-chat-theme="dark"] .bg-sand\/40,
+[data-chat-theme="dark"] .bg-sand\/50,
+[data-chat-theme="dark"] .bg-sand\/60,
+[data-chat-theme="dark"] .bg-sand\/70 {
+  background-color: #2E3138;
 }
 
 [data-chat-theme="dark"] .bg-navy {
@@ -330,8 +342,14 @@
   background-color: #262626;
 }
 
-[data-chat-theme="dark"] .hover\:bg-paper:hover {
-  background-color: #2F2F2F;
+[data-chat-theme="dark"] .hover\:bg-paper:hover,
+[data-chat-theme="dark"] .hover\:bg-paper\/60:hover {
+  background-color: #2A2D34;
+}
+
+[data-chat-theme="dark"] .hover\:bg-sand\/40:hover,
+[data-chat-theme="dark"] .hover\:bg-sand\/50:hover {
+  background-color: #343842;
 }
 
 [data-chat-theme="dark"] .hover\:bg-white:hover,
@@ -344,6 +362,11 @@
   background-color: #3F597C;
 }
 
+[data-chat-theme="dark"] .disabled\:bg-sand:disabled {
+  background-color: #2E3138;
+  color: #6B7280;
+}
+
 [data-chat-theme="dark"] .bg-navy\/10 {
   background-color: rgba(148, 163, 184, 0.16);
 }
@@ -353,9 +376,18 @@
   background-color: rgba(243, 244, 246, 0.72);
 }
 
+/* Elevation Shadows in Dark Mode */
+[data-chat-theme="dark"] .shadow-soft {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+[data-chat-theme="dark"] .shadow-card {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+
 /* Borders */
 [data-chat-theme="dark"] .border-sand,
 [data-chat-theme="dark"] .border-sand\/50,
+[data-chat-theme="dark"] .border-sand\/60,
 [data-chat-theme="dark"] .border-sand\/70,
 [data-chat-theme="dark"] .border-sand\/75,
 [data-chat-theme="dark"] .border-sand\/80,
@@ -367,7 +399,19 @@
   border-color: #42454E;
 }
 
+[data-chat-theme="dark"] .border-gold,
+[data-chat-theme="dark"] .border-gold\/30,
+[data-chat-theme="dark"] .border-gold\/40,
+[data-chat-theme="dark"] .border-gold\/50,
+[data-chat-theme="dark"] .border-gold\/55,
+[data-chat-theme="dark"] .border-gold\/60,
+[data-chat-theme="dark"] .border-gold\/80 {
+  border-color: rgba(226, 189, 107, 0.36);
+}
+
 [data-chat-theme="dark"] .border-navy,
+[data-chat-theme="dark"] .border-navy\/20,
+[data-chat-theme="dark"] .border-navy\/25,
 [data-chat-theme="dark"] .border-navy\/30,
 [data-chat-theme="dark"] .border-navy\/35,
 [data-chat-theme="dark"] .border-navy\/40,
@@ -375,23 +419,28 @@
   border-color: #4B5563;
 }
 
-/* Semantic Status Pills in Dark Mode */
+/* Semantic Status Pills & Reminder Cards in Dark Mode */
 [data-chat-theme="dark"] .bg-status-success-bg,
 [data-chat-theme="dark"] .bg-status-success-bg\/35,
 [data-chat-theme="dark"] .bg-status-success-bg\/55 {
   background-color: rgba(47, 125, 91, 0.22);
 }
-[data-chat-theme="dark"] .text-status-success {
+[data-chat-theme="dark"] .text-status-success,
+[data-chat-theme="dark"] .text-status-ok {
   color: #6EE7B7;
 }
 [data-chat-theme="dark"] .bg-status-warning-bg,
+[data-chat-theme="dark"] .bg-status-warning-bg\/25,
 [data-chat-theme="dark"] .bg-status-warning-bg\/35,
 [data-chat-theme="dark"] .bg-status-warning-bg\/40,
+[data-chat-theme="dark"] .bg-status-warning-bg\/45,
 [data-chat-theme="dark"] .bg-status-warning-bg\/50,
 [data-chat-theme="dark"] .bg-status-warning-bg\/70,
 [data-chat-theme="dark"] .bg-status-warning-bg\/75,
+[data-chat-theme="dark"] .bg-status-warning-bg\/85,
 [data-chat-theme="dark"] .bg-status-warning-bg\/90 {
-  background-color: rgba(201, 138, 27, 0.2);
+  background-color: #241E14;
+  background-image: linear-gradient(145deg, rgba(226, 189, 107, 0.14), rgba(201, 138, 27, 0.05));
 }
 [data-chat-theme="dark"] .text-status-warning-ink {
   color: #FCD34D;
@@ -400,11 +449,23 @@
 [data-chat-theme="dark"] .bg-status-risk-bg\/25,
 [data-chat-theme="dark"] .bg-status-risk-bg\/45,
 [data-chat-theme="dark"] .bg-status-risk-bg\/50,
-[data-chat-theme="dark"] .bg-status-risk-bg\/55 {
+[data-chat-theme="dark"] .bg-status-risk-bg\/55,
+[data-chat-theme="dark"] .bg-status-risk-bg\/60,
+[data-chat-theme="dark"] .bg-status-risk\/10 {
   background-color: rgba(180, 64, 47, 0.24);
 }
 [data-chat-theme="dark"] .text-status-risk {
   color: #FCA5A5;
+}
+.risk-badge-high {
+  background-color: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid rgba(253, 186, 116, 0.5);
+}
+[data-chat-theme="dark"] .risk-badge-high {
+  background-color: rgba(234, 88, 12, 0.22);
+  color: #FDBA74;
+  border-color: rgba(253, 186, 116, 0.35);
 }
 
 /* Inputs, Placeholders & Buttons */

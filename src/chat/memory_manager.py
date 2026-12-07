@@ -17,13 +17,15 @@ from src.storage.db import StateStore
 
 _FOLLOWUP_PRONOUN_RE = re.compile(
     r"\b(it|its|this|that|them|they|their|these|those|this vendor|this supplier|this material|that vendor|that material|"
+    r"affected\s+material|the\s+material|delayed\s+material|this\s+risk|recommended\s+(?:vendor|supplier|option|alternative)|"
     r"these\s+(?:two|2|three|3)?\s*(?:vendors?|suppliers?|options?|recommendations?|offers?)|"
     r"those\s+(?:two|2|three|3)?\s*(?:vendors?|suppliers?|options?|recommendations?|offers?)|"
     r"the\s+two\s+(?:vendors?|suppliers?|options?|recommendations?)|"
     r"this\s+(?:offer|order|po|recommendation|option)|selected\s+(?:vendor|offer|po)|"
     r"(?:first|1st|second|2nd|third|3rd)\s+(?:recommendation|option|offer|vendor)|"
     r"(?:previous|prior)\s+material|same\s+specifications?|"
-    r"meet\s+(?:the\s+)?(?:project\s+)?criteria|on\s+time|deliver\s+on\s+time|provide\s+the\s+materials|"
+    r"(?:meet|satisfy|comply\s+with).{0,25}(?:project\s+)?(?:criteria|requirements?|specs?)|"
+    r"on\s+time|deliver\s+on\s+time|provide\s+the\s+materials|exceeding\s+(?:the\s+)?budget|"
     r"another way|other way|alternative|alternatives|other vendors?|better vendor|which one|which vendor|which risk|"
     r"missing approvals?|resolve first|without increasing|budget[- ]?neutral|"
     r"mitigat(?:e|ion|ions|ing)|remediat(?:e|ion)|countermeasures?|"
@@ -91,7 +93,8 @@ _PLURAL_CONTEXT_RE = re.compile(
 _SINGULAR_CONTEXT_RE = re.compile(
     r"\b(?:this\s+(?:material|item|product|vendor|supplier|po|order|offer)|"
     r"that\s+(?:material|item|product|vendor|supplier|po|order|offer|one)|"
-    r"its?\b|it\b|same\s+material)\b",
+    r"(?:the\s+)?(?:affected|delayed|referenced|same)\s+material|"
+    r"its?\b|it\b)\b",
     re.IGNORECASE,
 )
 
@@ -325,7 +328,7 @@ def load_conversation_context(
     if raw_mem:
         mem = ConversationMemoryState.model_validate(raw_mem)
         mem.user_id = uid
-        # Backfill newer out-of-band action payloads (PO preview / sourcing / RFQ) from recent messages if memory lags behind
+        # Backfill newer out-of-band action payloads (PO preview / sourcing / risk / ranking) from recent messages if memory lags
         for m in reversed(msgs):
             payload = m.get("payload") or {}
             if not isinstance(payload, dict):
@@ -343,6 +346,7 @@ def load_conversation_context(
                     "unit": pp.get("unit"),
                     "promised_delivery_date": pp.get("promised_delivery_date"),
                     "delivery_date_source": pp.get("delivery_date_source"),
+                    "pre_tax_total_inr": pp.get("pre_tax_total_inr"),
                     "total_landed_cost_inr": pp.get("total_landed_cost_inr"),
                     "net_free_stock": pp.get("net_free_stock"),
                     "spec_classification_label": pp.get("spec_classification_label"),
@@ -354,7 +358,15 @@ def load_conversation_context(
                     mem.active_vendor_names = _dedup_tail(mem.active_vendor_names, [str(pp["vendor_name"])], limit=6)
                 if pp.get("material_id"):
                     mem.active_material_ids = _dedup_tail(mem.active_material_ids, [str(pp["material_id"]).upper()], limit=6)
-                break
+            if isinstance(payload.get("sourcing_result"), dict) and payload["sourcing_result"].get("options") and not mem.last_sourcing_evaluation:
+                sr_p = payload["sourcing_result"]
+                mem.last_sourcing_evaluation = sr_p
+                if isinstance(sr_p.get("requirement"), dict) and not mem.active_sourcing_req:
+                    mem.active_sourcing_req = sr_p["requirement"]
+            if isinstance(payload.get("risk_assessment"), dict) and payload["risk_assessment"].get("prioritized_risks") and not mem.last_risk_assessment:
+                mem.last_risk_assessment = payload["risk_assessment"]
+            if isinstance(payload.get("vendor_ranking"), dict) and payload["vendor_ranking"].get("ranked_vendors") and not mem.last_vendor_ranking:
+                mem.last_vendor_ranking = payload["vendor_ranking"]
         return mem, msgs
 
     # Bootstrap memory gracefully from existing persisted messages if memory table wasn't populated yet
@@ -562,9 +574,13 @@ def resolve_follow_up_context(
     ref_role: Optional[str] = None
 
     if not (explicit_mats or explicit_vids):
-        if re.search(r"\b(these\s+(?:two|2)|those\s+(?:two|2)|the\s+two)\b.{0,20}\b(vendors?|suppliers?|options?|recommendations?)\b|\bmeet\s+(?:the\s+)?(?:project\s+)?criteria\b", low):
+        if re.search(
+            r"\b(these\s+(?:two|2)|those\s+(?:two|2)|the\s+two)\b.{0,20}\b(vendors?|suppliers?|options?|recommendations?)\b"
+            r"|\b(?:meet|satisfy|pass|comply\s+with)\s+(?:all\s+(?:our\s+|the\s+)?)?(?:project\s+)?(?:criteria|requirements?|specs?|specifications?)\b",
+            low,
+        ):
             if ordered_offers:
-                resolved_offers_subset = ordered_offers[:2]
+                resolved_offers_subset = ordered_offers[:2] if re.search(r"\b(two|2|these|those|both)\b", low) else ordered_offers[:3]
                 resolved_offer = ordered_offers[0]
                 ref_role = "recommended"
         elif re.search(r"\b(second|2nd|option\s*2)\b", low) and len(ordered_offers) >= 2:
@@ -575,7 +591,7 @@ def resolve_follow_up_context(
             resolved_offer = ordered_offers[2]
             resolved_offers_subset = [ordered_offers[2]]
             ref_role = "recommended"
-        elif re.search(r"\b(first|1st|option\s*1|cheaper\s+alternative|recommended\s+vendor)\b", low) and ordered_offers:
+        elif re.search(r"\b(first|1st|option\s*1|cheaper\s+alternative|recommended\s+(?:vendor|supplier|option)|your\s+recommended)\b", low) and ordered_offers:
             resolved_offer = ordered_offers[0]
             resolved_offers_subset = [ordered_offers[0]]
             ref_role = "recommended"
@@ -585,6 +601,27 @@ def resolve_follow_up_context(
             ref_role = "selected" if active_sel_offer else "recommended"
 
     allow_single_mem_fallback = delay_scope.scope_mode == "single"
+    recent_focus_mid: Optional[str] = None
+    if allow_single_mem_fallback and not explicit_mats and is_followup:
+        for rm in reversed(recent_messages[-4:]):
+            pl = rm.get("payload") or {}
+            if isinstance(pl, dict):
+                sr_p = pl.get("sourcing_result") or {}
+                sr_mid = (sr_p.get("requirement") or {}).get("material_id") if isinstance(sr_p, dict) else None
+                if sr_mid and str(sr_mid).upper().startswith(("MAT-", "ECO-MAT-")):
+                    recent_focus_mid = str(sr_mid).upper()
+                    break
+            txt = str(rm.get("content") or "")
+            found_m = [t.upper() for t in _ID_RE.findall(txt) if t.upper().startswith(("MAT-", "ECO-MAT-"))]
+            uniq_m = list(dict.fromkeys(found_m))
+            if len(uniq_m) == 1:
+                recent_focus_mid = uniq_m[0]
+                break
+        if recent_focus_mid is None and isinstance(memory.last_risk_assessment, dict):
+            pr_top = (memory.last_risk_assessment.get("prioritized_risks") or [None])[0]
+            if isinstance(pr_top, dict) and str(pr_top.get("entity_id") or "").upper().startswith(("MAT-", "ECO-MAT-")):
+                recent_focus_mid = str(pr_top["entity_id"]).upper()
+
     fallback_vid = (
         (resolved_offer.get("vendor_id") if resolved_offer else None)
         or (memory.recommended_vendor_ids[0] if (memory.recommended_vendor_ids and ref_role == "recommended") else None)
@@ -596,6 +633,7 @@ def resolve_follow_up_context(
     )
     fallback_mid = (
         (resolved_offer.get("material_id") if resolved_offer else None)
+        or recent_focus_mid
         or (memory.active_material_ids[0] if (allow_single_mem_fallback and memory.active_material_ids) else None)
     )
 
@@ -790,6 +828,12 @@ def persist_turn_memory(
 
     # Separate role-tagged offers when sourcing_result, po_preview, or vendor_decision candidates are returned
     sr_payload = getattr(resp, "sourcing_result", None)
+    if isinstance(sr_payload, dict) and isinstance(sr_payload.get("requirement"), dict):
+        memory.active_sourcing_req = sr_payload["requirement"]
+        if sr_payload["requirement"].get("material_id"):
+            mats.append(str(sr_payload["requirement"]["material_id"]).upper())
+    if isinstance(sr_payload, dict) and sr_payload.get("total_catalog_skus_evaluated", 0) > 0:
+        memory.last_sourcing_evaluation = sr_payload
     if isinstance(sr_payload, dict) and sr_payload.get("options"):
         for idx_o, opt in enumerate(sr_payload.get("options") or [], start=1):
             c = opt.get("candidate") if isinstance(opt, dict) else None
@@ -813,17 +857,22 @@ def persist_turn_memory(
                     "material_id": c.get("material_id"),
                     "sku_id": c.get("sku_id"),
                     "product_name": c.get("product_name"),
+                    "pre_tax_total_inr": (c.get("cost") or {}).get("pre_tax_total_inr"),
                     "total_landed_cost_inr": (c.get("cost") or {}).get("total_landed_cost_inr"),
+                    "budget_excludes_tax": (c.get("cost") or {}).get("budget_excludes_tax"),
                     "estimated_delivery_date": (c.get("delivery") or {}).get("estimated_delivery_date"),
                     "delivery_date_source": (c.get("delivery") or {}).get("delivery_date_source"),
+                    "supplier_confirmed": (c.get("delivery") or {}).get("supplier_confirmed"),
                     "meets_deadline": (c.get("delivery") or {}).get("meets_deadline"),
+                    "spec_classification": (c.get("spec_match") or {}).get("classification"),
                     "spec_classification_label": (c.get("spec_match") or {}).get("classification_label"),
+                    "unverified_specs": (c.get("spec_match") or {}).get("unverified_specs") or [],
                     "mandatory_passed": c.get("mandatory_passed"),
                     "on_time_delivery_pct": c.get("on_time_delivery_pct"),
                     "role": "recommended",
                 }
             )
-        for ex in sr_payload.get("excluded_candidates") or []:
+        for ex in (sr_payload.get("excluded_candidates") or []) + (sr_payload.get("unverified_candidates") or []):
             if isinstance(ex, dict) and ex.get("vendor_id"):
                 evid = str(ex["vendor_id"]).upper()
                 orig_vids.append(evid)
@@ -835,6 +884,8 @@ def persist_turn_memory(
                 continue
             uv = str(vrow.get("vendor_id") or "").upper()
             vn = str(vrow.get("vendor_name") or "")
+            if vrow.get("material_id"):
+                mats.append(str(vrow["material_id"]).upper())
             if vrow.get("is_current_vendor") or vrow.get("role") == "original":
                 if uv:
                     orig_vids.append(uv)
@@ -854,11 +905,16 @@ def persist_turn_memory(
                         "material_id": vrow.get("material_id"),
                         "sku_id": vrow.get("sku_id"),
                         "product_name": vrow.get("product_name") or vrow.get("material_name"),
-                        "total_landed_cost_inr": vrow.get("estimated_landed_cost_inr") or vrow.get("total_landed_cost_inr"),
+                        "pre_tax_total_inr": vrow.get("pre_tax_total_inr") or vrow.get("base_cost_inr"),
+                        "total_landed_cost_inr": vrow.get("total_landed_cost_inr") or vrow.get("estimated_landed_cost_inr"),
+                        "budget_excludes_tax": vrow.get("budget_excludes_tax"),
                         "estimated_delivery_date": vrow.get("estimated_delivery_date"),
                         "delivery_date_source": vrow.get("delivery_date_source"),
+                        "supplier_confirmed": vrow.get("supplier_confirmed"),
                         "meets_deadline": vrow.get("meets_deadline"),
+                        "spec_classification": vrow.get("spec_classification"),
                         "spec_classification_label": vrow.get("spec_notes") or vrow.get("spec_classification"),
+                        "unverified_specs": vrow.get("unverified_specs") or [],
                         "mandatory_passed": vrow.get("mandatory_passed"),
                         "on_time_delivery_pct": vrow.get("on_time_delivery_pct") or (int(float(vrow["on_time_rate"]) * 100) if vrow.get("on_time_rate") is not None else None),
                         "failed_constraints": vrow.get("failed_constraints") or [],
@@ -869,6 +925,28 @@ def persist_turn_memory(
                 vids.append(uv)
             if vn:
                 vnames.append(vn)
+
+        # Also harvest focused entity_id from risk_assessment or single-target follow-up citations/text
+        ra_p = getattr(resp, "risk_assessment", None)
+        if isinstance(ra_p, dict) and ra_p.get("prioritized_risks"):
+            r0 = ra_p["prioritized_risks"][0]
+            if isinstance(r0, dict):
+                r_eid = str(r0.get("entity_id") or "").upper()
+                if r_eid.startswith("MAT-"):
+                    mats.append(r_eid)
+                for cr in r0.get("correlated_records") or []:
+                    cru = str(cr).upper()
+                    if cru.startswith("VND-"):
+                        orig_vids.append(cru)
+        if not mats:
+            for c_obj in resp.citations or []:
+                loc = str(getattr(c_obj, "locator", None) or (c_obj.get("locator") if isinstance(c_obj, dict) else "") or "")
+                for tok in _ID_RE.findall(loc):
+                    tu = tok.upper()
+                    if tu.startswith("MAT-") and tu not in mats:
+                        mats.append(tu)
+                    elif tu.startswith("VND-") and tu not in orig_vids and "vendor" in loc.lower():
+                        orig_vids.append(tu)
     elif resp.intent != "vendor_info":
         for vrow in resp.vendors_table or []:
             if isinstance(vrow, dict):
@@ -925,7 +1003,7 @@ def persist_turn_memory(
     memory.active_package_ids = _dedup_tail(memory.active_package_ids, pkgs, limit=4)
     memory.pending_approval_ids = _dedup_tail(existing_pending, pending_ids, limit=6)
 
-    if resp.intent == "product_sourcing" and isinstance(memory.active_sourcing_req, dict):
+    if isinstance(memory.active_sourcing_req, dict) and resp.intent in ("product_sourcing", "vendor_decision"):
         if memory.active_sourcing_req.get("max_budget_inr") is not None:
             memory.budget_limit_inr = int(memory.active_sourcing_req["max_budget_inr"])
         if memory.active_sourcing_req.get("required_delivery_date"):

@@ -21,8 +21,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.schemas.common import SourceCitation
+from src.sourcing.decision_engine import evaluate_sourcing_request
+from src.sourcing.requirement_parser import infer_equipment_type, parse_purchase_requirement
 from src.specialists.bid_leveling_server import level_bids_for_package, level_uploaded_bids
 from src.storage.db import StateStore
+from src.storage.ecosystem_store import EcosystemStore
 from src.storage.pg_workspace import ws_exists, ws_list_rel, ws_read_json, ws_read_text
 from src.tools.workspace import read_delayed_deliveries
 from src.utils.formatting import format_indian_date, format_inr
@@ -434,7 +437,7 @@ def compare_compatible_vendors(
     session_id: str = "CHAT-ALPHA-MAIN",
     as_of_date: str = "2026-08-10",
 ) -> dict[str, Any]:
-    """Compare all compatible vendors with strict separation of Mandatory Constraints vs Weighted Preferences."""
+    """Compare all compatible vendors across Project Alpha records and Supabase eco_vendor_catalog."""
     mat, _ = _resolve_material_record(data_dir, material_id=material_id, vendor_id=vendor_id, query=query)
     if mat is None:
         return {"found": False, "reason": "Material not found for vendor comparison.", "candidates": []}
@@ -449,25 +452,192 @@ def compare_compatible_vendors(
         eff_weights.update(weights)
 
     vendors_all = ws_read_json(data_dir, "vendors.json", []) or []
+    inc_po = next(
+        (
+            po
+            for po in (ws_read_json(data_dir, "purchase_orders.json", []) or [])
+            if str(po.get("material_id") or "").upper() == mid
+        ),
+        None,
+    )
+    inc_delay = next(
+        (
+            d
+            for d in (ws_read_json(data_dir, "delay_events.json", []) or [])
+            if isinstance(d, dict)
+            and (
+                str(d.get("material_id") or "").upper() == mid
+                or (cur_vid and str(d.get("vendor_id") or "").upper() == cur_vid and not d.get("material_id"))
+            )
+        ),
+        None,
+    )
+    inc_po_expected = str(
+        (inc_delay or {}).get("forecast_likely")
+        or (inc_po or {}).get("expected_delivery_likely")
+        or mat.get("expected_delivery_likely")
+        or ""
+    )
     uploaded_contacts = store.list_vendor_contacts_memory(session_id)
     citations: list[SourceCitation] = []
-
     candidates: list[dict[str, Any]] = []
 
-    # Case 1: Full 8-bid PDF leveling for PKG-SWG-480V (MAT-013)
-    if pkg_id == "PKG-SWG-480V":
-        bid_rep = level_bids_for_package("PKG-SWG-480V", data_dir=data_dir)
-        eff_budget = budget_limit_inr if budget_limit_inr is not None else int(bid_rep.budget_limit_inr or mat.get("total_cost_inr") or 122000000)
-        v_lookup = {str(v.get("vendor_id") or "").upper(): v for v in vendors_all}
+    # Determine authoritative Project Alpha package budget (excl. GST by default on project packages/BOM)
+    bid_rep = level_bids_for_package("PKG-SWG-480V", data_dir=data_dir) if pkg_id == "PKG-SWG-480V" else None
+    if budget_limit_inr is not None:
+        eff_budget = int(budget_limit_inr)
+    elif bid_rep is not None and bid_rep.budget_limit_inr:
+        eff_budget = int(bid_rep.budget_limit_inr)
+    else:
+        eff_budget = int(mat.get("total_cost_inr") or 0)
+
+    q_low = (query or "").lower()
+    budget_excl_gst = False if re.search(r"\b(?:incl(?:uding|\.)?|with)\s*gst\b", q_low) else True
+
+    # 1. Unified Supabase Ecosystem Catalog Evaluation (reusing evaluate_sourcing_request)
+    eco_eval: Optional[dict[str, Any]] = None
+    eco_m: Optional[dict[str, Any]] = None
+    try:
+        eco = EcosystemStore(store, data_dir)
+        eco.ensure_seeded()
+        eco_m = next(
+            (m for m in eco.list_materials() if str(m.get("material_id") or "").upper() == mid),
+            None,
+        )
+        parsed_q = parse_purchase_requirement(query, as_of_date=as_of_date) if query else parse_purchase_requirement(str(mat.get("item") or ""), as_of_date=as_of_date)
+        parsed_q.material_id = mid
+        if required_quantity is not None:
+            parsed_q.quantity = int(required_quantity)
+        elif parsed_q.quantity is None:
+            parsed_q.quantity = req_qty
+        if not parsed_q.unit or parsed_q.unit == "unit":
+            parsed_q.unit = str(mat.get("unit") or (eco_m or {}).get("unit") or "unit")
+        if eco_m:
+            parsed_q.product_name = str(eco_m.get("material_name") or mat.get("item") or mid)
+            parsed_q.category = eco_m.get("category")
+            parsed_q.equipment_sub_category = eco_m.get("sub_category")
+            parsed_q.equipment_type = infer_equipment_type(
+                eco_m.get("sub_category") or eco_m.get("material_name"),
+                category=eco_m.get("category"),
+                sub_category=eco_m.get("sub_category"),
+            )
+            merged_specs = dict(eco_m.get("specifications") or {})
+            merged_specs.update(parsed_q.specs or {})
+            parsed_q.specs = merged_specs
+            if eco_m.get("certifications_required"):
+                parsed_q.required_certifications = list(
+                    dict.fromkeys(list(eco_m["certifications_required"]) + list(parsed_q.required_certifications or []))
+                )
+        else:
+            parsed_item = parse_purchase_requirement(str(mat.get("item") or ""), as_of_date=as_of_date)
+            parsed_q.product_name = str(mat.get("item") or parsed_item.product_name or mid)
+            parsed_q.category = parsed_q.category or parsed_item.category
+            parsed_q.equipment_type = parsed_q.equipment_type or parsed_item.equipment_type
+            parsed_q.specs = {**(parsed_item.specs or {}), **(parsed_q.specs or {})}
+        if eff_budget:
+            parsed_q.max_budget_inr = eff_budget
+        parsed_q.budget_excludes_tax = budget_excl_gst
+        if eff_target_date:
+            parsed_q.required_delivery_date = eff_target_date
+        parsed_q.explicit_quantity_unrecognized = False
+        eco_eval = evaluate_sourcing_request(eco, parsed_q, as_of_date=as_of_date)
+        req_qty = int(eco_eval["requirement"].get("quantity") or req_qty)
+    except Exception:
+        eco_eval = None
+
+    eco_skus_evaluated = (eco_eval or {}).get("total_catalog_skus_evaluated", 0)
+    if eco_eval and eco_skus_evaluated > 0:
+        for bucket_key, is_feas_flag in (
+            ("feasible_candidates", True),
+            ("unverified_candidates", False),
+            ("excluded_candidates", False),
+        ):
+            for s in eco_eval.get(bucket_key) or []:
+                s_cost = s.get("cost") or {}
+                s_del = s.get("delivery") or {}
+                s_spec = s.get("spec_match") or {}
+                fails = list(s.get("failed_constraints") or [])
+                if bucket_key == "unverified_candidates" and s.get("unverified_mandatory_specs"):
+                    fails = [f"Pending mandatory verification: {', '.join(s['unverified_mandatory_specs'])}"]
+                eff_lead = int(
+                    (s_del.get("expedited_lead_time_days") if s.get("used_expedite") else s_del.get("standard_lead_time_days"))
+                    or s_del.get("standard_lead_time_days")
+                    or 30
+                )
+                candidates.append(
+                    {
+                        "vendor_id": s["vendor_id"],
+                        "vendor_name": s["vendor_name"],
+                        "sku_id": s["sku_id"],
+                        "material_id": s["material_id"],
+                        "product_name": s["product_name"],
+                        "model_number": s["model_number"],
+                        "source": "eco_vendor_catalog",
+                        "is_current_vendor": False,
+                        "spec_compliant": is_feas_flag,
+                        "spec_classification": s_spec.get("classification"),
+                        "spec_notes": s_spec.get("explanation_summary") or s_spec.get("classification_label"),
+                        "unverified_specs": list(s_spec.get("unverified_specs") or []),
+                        "base_cost_inr": s_cost.get("pre_tax_total_inr"),
+                        "pre_tax_total_inr": s_cost.get("pre_tax_total_inr"),
+                        "exclusions_add_inr": 0,
+                        "estimated_landed_cost_inr": s_cost.get("pre_tax_total_inr") if budget_excl_gst else s_cost.get("total_landed_cost_inr"),
+                        "total_landed_cost_inr": s_cost.get("total_landed_cost_inr"),
+                        "budget_excludes_tax": budget_excl_gst,
+                        "cost_certainty": s_cost.get("price_certainty") or "ESTIMATED_CATALOG",
+                        "estimated_delivery_date": s_del.get("estimated_delivery_date"),
+                        "delivery_date_source": s_del.get("delivery_date_source"),
+                        "supplier_confirmed": bool(s_del.get("supplier_confirmed")),
+                        "meets_deadline": s_del.get("meets_deadline"),
+                        "lead_time_days": eff_lead,
+                        "on_time_rate": round(float(s.get("on_time_delivery_pct") or 80.0) / 100.0, 3),
+                        "on_time_delivery_pct": float(s.get("on_time_delivery_pct") or 80.0),
+                        "quality_and_scope_pct": float(s_spec.get("spec_score_pct") or 0.0),
+                        "stock_availability": f"{s_del.get('net_free_stock', 0)} free in stock" if s_del.get("full_stock_available") else "Built to order / partial stock",
+                        "moq_met": bool(s_del.get("moq_met", True)),
+                        "expedite_available": bool(s_del.get("expedited_available")),
+                        "expedite_cost_inr": int(s_cost.get("expedited_surcharge_inr") or 0),
+                        "expedite_days_saved": max(0, eff_lead - int(s_del.get("expedited_lead_time_days") or eff_lead)),
+                        "email": "",
+                        "risk_notes": s.get("risk_classification") or "MEDIUM",
+                        "evaluation_bucket": s.get("evaluation_bucket"),
+                        "mandatory_passed": bool(s.get("mandatory_passed")),
+                        "failed_constraints": fails,
+                        "eco_weighted_score": float(s.get("weighted_score") or 0.0),
+                    }
+                )
+                citations.append(
+                    SourceCitation(
+                        source_type="postgres",
+                        document="eco_vendor_catalog",
+                        locator=f"sku_id={s['sku_id']}",
+                        excerpt=(
+                            f"{s['vendor_name']} ({s['sku_id']}): Excl. GST {format_inr(s_cost.get('pre_tax_total_inr') or 0)}, "
+                            f"Incl. GST {format_inr(s_cost.get('total_landed_cost_inr') or 0)}, "
+                            f"{s_spec.get('classification_label')}, Est. {s_del.get('estimated_delivery_date')}"
+                        ),
+                        verified=True,
+                    )
+                )
+
+    # 2. Evaluate Project Alpha Baseline Bids (PKG-SWG-480V) & Current Incumbent Supplier
+    v_lookup = {str(v.get("vendor_id") or "").upper(): v for v in vendors_all}
+    if bid_rep is not None:
         for b in bid_rep.leveled_bids:
             vmeta = v_lookup.get(b.vendor_id.upper(), {})
             rp = vmeta.get("reply_profile") or {}
+            is_incumbent = b.vendor_id.upper() == cur_vid
             del_days = _days_between(as_of_date, b.quoted_delivery_date)
             if del_days is None:
                 del_days = int(vmeta.get("avg_lead_time_days") or 210)
             est_date = b.quoted_delivery_date or (
                 (date.fromisoformat(as_of_date[:10]) + timedelta(days=del_days)).isoformat()
             )
+            # For current supplier on PO, incorporate authoritative schedule forecast if delayed
+            if is_incumbent and inc_po_expected:
+                est_date = inc_po_expected
+                del_days = _days_between(as_of_date, est_date) or del_days
+
             failed_gates: list[str] = []
             spec_ok = not bool(b.spec_flags)
             if not spec_ok:
@@ -478,27 +648,41 @@ def compare_compatible_vendors(
                 failed_gates.append("Missing complete pricing")
             elif eff_budget and b.leveled_price_inr > eff_budget:
                 failed_gates.append(f"Exceeds budget ceiling ({format_inr(b.leveled_price_inr)} > {format_inr(eff_budget)})")
+            dl_ok = True
             if eff_target_date and _parse_iso(est_date) and _parse_iso(eff_target_date):
                 if _parse_iso(est_date) > _parse_iso(eff_target_date):  # type: ignore[operator]
+                    dl_ok = False
                     failed_gates.append(
-                        f"Misses target delivery deadline ({format_indian_date(est_date)} > {format_indian_date(eff_target_date)})"
+                        f"{'Incumbent supplier delayed — misses' if is_incumbent else 'Misses'} target delivery deadline ({format_indian_date(est_date)} > {format_indian_date(eff_target_date)})"
                     )
             if not vmeta.get("email"):
                 failed_gates.append("Missing verified vendor contact email")
 
+            inc_tax = int(round((b.leveled_price_inr or 0) * 1.18)) if b.leveled_price_inr is not None else None
             candidates.append(
                 {
                     "vendor_id": b.vendor_id,
                     "vendor_name": b.vendor_name,
+                    "sku_id": None,
+                    "material_id": mid,
+                    "product_name": mat.get("item"),
                     "model_number": b.model_number,
-                    "is_current_vendor": b.vendor_id.upper() == cur_vid,
+                    "source": "bid_leveled",
+                    "is_current_vendor": is_incumbent,
+                    "role": "original" if is_incumbent else "bid",
                     "spec_compliant": spec_ok,
                     "spec_notes": "; ".join(b.spec_flags) or "Compliant with SPEC-26-24-13",
                     "base_cost_inr": b.base_price_inr,
+                    "pre_tax_total_inr": b.leveled_price_inr,
                     "exclusions_add_inr": b.total_exclusions_inr,
                     "estimated_landed_cost_inr": b.leveled_price_inr,
+                    "total_landed_cost_inr": inc_tax,
+                    "budget_excludes_tax": True,
                     "cost_certainty": "SUPPLIER_QUOTED" if b.total_exclusions_inr == 0 else "LEVELED_ESTIMATE",
                     "estimated_delivery_date": est_date,
+                    "delivery_date_source": "Current PO forecast (delayed)" if (is_incumbent and not dl_ok) else "Vendor bid schedule",
+                    "supplier_confirmed": bool(b.total_exclusions_inr == 0 and b.quoted_delivery_date),
+                    "meets_deadline": dl_ok,
                     "lead_time_days": del_days,
                     "on_time_rate": float(vmeta.get("on_time_delivery_rate") or 0.78),
                     "quality_and_scope_pct": float(b.scope_completeness_pct or 100.0),
@@ -509,86 +693,148 @@ def compare_compatible_vendors(
                     "expedite_days_saved": int(rp.get("expedite_days_saved") or 0),
                     "email": vmeta.get("email") or "",
                     "risk_notes": rp.get("reliability_notes") or "",
+                    "evaluation_bucket": "FEASIBLE" if len(failed_gates) == 0 else "EXCLUDED",
                     "mandatory_passed": len(failed_gates) == 0,
                     "failed_constraints": failed_gates,
                 }
             )
             citations.extend(b.citations[:2])
     else:
-        # Compatible vendors in vendors.json matching trade/category OR same package/material + uploaded docs
-        eff_budget = budget_limit_inr if budget_limit_inr is not None else int(mat.get("total_cost_inr") or 0)
-        cur_v = next((v for v in vendors_all if str(v.get("vendor_id") or "").upper() == cur_vid), {})
-        cur_trade = str(cur_v.get("trade") or "").lower()
-        cur_cat = str(cur_v.get("category") or "").lower()
-        item_words = {w for w in str(mat.get("item") or "").lower().split() if len(w) >= 4}
-
-        compat = []
-        for v in vendors_all:
-            v_trade = f"{v.get('trade','')} {v.get('category','')}".lower()
-            overlap = len(item_words & set(v_trade.split()))
-            if (
-                str(v.get("vendor_id") or "").upper() == cur_vid
-                or (cur_trade and cur_trade in v_trade)
-                or (cur_cat and cur_cat in v_trade)
-                or overlap >= 1
-            ):
-                compat.append(v)
-
-        for v in compat:
-            vid_i = str(v.get("vendor_id") or "").upper()
-            rp = v.get("reply_profile") or {}
-            lead_days = int(v.get("avg_lead_time_days") or mat.get("lead_time_likely_days") or 60)
-            est_dt = (date.fromisoformat(as_of_date[:10]) + timedelta(days=lead_days)).isoformat()
-            base_cost = int(mat.get("total_cost_inr") or 0) if vid_i == cur_vid else None
-            approved_models = v.get("approved_models") or []
+        # Include current incumbent supplier record AND (only when no eco SKUs found) compatible vendors.json entries
+        cur_v = v_lookup.get(cur_vid, {})
+        if cur_v or cur_vid:
+            rp = cur_v.get("reply_profile") or {}
+            est_dt = inc_po_expected
+            lead_days = _days_between(as_of_date, est_dt) if est_dt else int(cur_v.get("avg_lead_time_days") or mat.get("lead_time_likely_days") or 60)
+            if not est_dt:
+                est_dt = (date.fromisoformat(as_of_date[:10]) + timedelta(days=lead_days)).isoformat()
+            base_cost = int(mat.get("total_cost_inr") or 0) or None
             failed_gates = []
-            if vid_i != cur_vid and not approved_models:
-                failed_gates.append("Spec qualification unverified (no pre-approved model on record)")
+            dl_ok = True
             if eff_target_date and _parse_iso(est_dt) and _parse_iso(eff_target_date):
                 if _parse_iso(est_dt) > _parse_iso(eff_target_date):  # type: ignore[operator]
+                    dl_ok = False
                     failed_gates.append(
-                        f"Cannot meet target deadline ({format_indian_date(est_dt)} > {format_indian_date(eff_target_date)}; avg {lead_days}d lead)"
+                        f"Incumbent supplier delayed — misses target deadline ({format_indian_date(est_dt)} > {format_indian_date(eff_target_date)})"
                     )
-            if not v.get("email"):
+            if eff_budget and base_cost is not None and base_cost > eff_budget:
+                failed_gates.append(f"Exceeds budget ceiling ({format_inr(base_cost)} > {format_inr(eff_budget)})")
+            if cur_v and not cur_v.get("email"):
                 failed_gates.append("Verified email contact missing")
             candidates.append(
                 {
-                    "vendor_id": vid_i,
-                    "vendor_name": v.get("vendor_name"),
-                    "model_number": ", ".join(approved_models[:2]) if approved_models else "Unlisted",
-                    "is_current_vendor": vid_i == cur_vid,
-                    "spec_compliant": bool(vid_i == cur_vid or approved_models),
-                    "spec_notes": f"Pre-qualified models: {', '.join(approved_models)}" if approved_models else "Requires engineering submittal check",
+                    "vendor_id": cur_vid,
+                    "vendor_name": cur_v.get("vendor_name") or mat.get("vendor_name") or cur_vid,
+                    "sku_id": None,
+                    "material_id": mid,
+                    "product_name": mat.get("item"),
+                    "model_number": ", ".join((cur_v.get("approved_models") or [])[:2]) or "Contracted Spec",
+                    "source": "incumbent_po",
+                    "is_current_vendor": True,
+                    "role": "original",
+                    "spec_compliant": True,
+                    "spec_notes": "Contracted Project Alpha specification",
                     "base_cost_inr": base_cost,
+                    "pre_tax_total_inr": base_cost,
                     "exclusions_add_inr": 0,
                     "estimated_landed_cost_inr": base_cost,
-                    "cost_certainty": "PO_COMMITTED" if (vid_i == cur_vid and base_cost) else "QUOTE_REQUIRED",
+                    "total_landed_cost_inr": int(round(base_cost * 1.18)) if base_cost else None,
+                    "budget_excludes_tax": True,
+                    "cost_certainty": "PO_COMMITTED" if base_cost else "QUOTE_REQUIRED",
                     "estimated_delivery_date": est_dt,
+                    "delivery_date_source": "Current PO forecast (delayed)" if not dl_ok else "Contracted PO schedule",
+                    "supplier_confirmed": True,
+                    "meets_deadline": dl_ok,
                     "lead_time_days": lead_days,
-                    "on_time_rate": float(v.get("on_time_delivery_rate") or 0.80),
-                    "quality_and_scope_pct": 100.0 if vid_i == cur_vid else 85.0,
-                    "stock_availability": "Requires supplier stock confirmation" if vid_i != cur_vid else mat.get("plain_status"),
+                    "on_time_rate": float(cur_v.get("on_time_delivery_rate") or 0.80),
+                    "quality_and_scope_pct": 100.0,
+                    "stock_availability": mat.get("plain_status"),
                     "moq_met": True,
                     "expedite_available": bool(rp.get("expedite_available")),
                     "expedite_cost_inr": int(rp.get("expedite_cost_inr") or 0),
                     "expedite_days_saved": int(rp.get("expedite_days_saved") or 0),
-                    "email": v.get("email") or "",
+                    "email": cur_v.get("email") or "",
                     "risk_notes": rp.get("reliability_notes") or "",
+                    "evaluation_bucket": "FEASIBLE" if len(failed_gates) == 0 else "EXCLUDED",
                     "mandatory_passed": len(failed_gates) == 0,
                     "failed_constraints": failed_gates,
                 }
             )
             citations.append(
                 SourceCitation(
-                    source_type="vendor_registry",
-                    document="vendors.json",
-                    locator=f"vendor_id={vid_i}",
-                    excerpt=f"{v.get('vendor_name')} ({v.get('trade')}): on-time={int((v.get('on_time_delivery_rate') or 0.8)*100)}%, avg_lead={lead_days}d",
+                    source_type="json",
+                    document="materials_bom.json",
+                    locator=f"material_id={mid}",
+                    excerpt=f"Incumbent {mat.get('vendor_name')} ({cur_vid}): cost={format_inr(base_cost or 0)}, est_delivery={est_dt}",
                     verified=True,
                 )
             )
 
-    # Also incorporate user-uploaded vendor offers matching the material/trade
+        if eco_skus_evaluated == 0:
+            cur_trade = str(cur_v.get("trade") or "").lower()
+            cur_cat = str(cur_v.get("category") or "").lower()
+            item_words = {w for w in str(mat.get("item") or "").lower().split() if len(w) >= 4}
+            for v in vendors_all:
+                vid_i = str(v.get("vendor_id") or "").upper()
+                if vid_i == cur_vid:
+                    continue
+                v_trade = f"{v.get('trade','')} {v.get('category','')}".lower()
+                overlap = len(item_words & set(v_trade.split()))
+                if not ((cur_trade and cur_trade in v_trade) or (cur_cat and cur_cat in v_trade) or overlap >= 1):
+                    continue
+                rp = v.get("reply_profile") or {}
+                lead_days = int(v.get("avg_lead_time_days") or mat.get("lead_time_likely_days") or 60)
+                est_dt = (date.fromisoformat(as_of_date[:10]) + timedelta(days=lead_days)).isoformat()
+                approved_models = v.get("approved_models") or []
+                failed_gates = ["Missing verified unit pricing & catalog quotation (RFQ required)"]
+                if not approved_models:
+                    failed_gates.append("Spec qualification unverified (no pre-approved model on record)")
+                if eff_target_date and _parse_iso(est_dt) and _parse_iso(eff_target_date):
+                    if _parse_iso(est_dt) > _parse_iso(eff_target_date):  # type: ignore[operator]
+                        failed_gates.append(f"Cannot meet target deadline ({format_indian_date(est_dt)} > {format_indian_date(eff_target_date)}; avg {lead_days}d lead)")
+                if not v.get("email"):
+                    failed_gates.append("Verified email contact missing")
+                candidates.append(
+                    {
+                        "vendor_id": vid_i,
+                        "vendor_name": v.get("vendor_name"),
+                        "model_number": ", ".join(approved_models[:2]) if approved_models else "Unlisted",
+                        "is_current_vendor": False,
+                        "spec_compliant": bool(approved_models),
+                        "spec_notes": f"Pre-qualified models: {', '.join(approved_models)}" if approved_models else "Requires engineering submittal check",
+                        "base_cost_inr": None,
+                        "exclusions_add_inr": 0,
+                        "estimated_landed_cost_inr": None,
+                        "cost_certainty": "QUOTE_REQUIRED",
+                        "estimated_delivery_date": est_dt,
+                        "delivery_date_source": "Vendor profile average lead time estimate",
+                        "supplier_confirmed": False,
+                        "lead_time_days": lead_days,
+                        "on_time_rate": float(v.get("on_time_delivery_rate") or 0.80),
+                        "quality_and_scope_pct": 85.0,
+                        "stock_availability": "Requires supplier stock confirmation",
+                        "moq_met": True,
+                        "expedite_available": bool(rp.get("expedite_available")),
+                        "expedite_cost_inr": int(rp.get("expedite_cost_inr") or 0),
+                        "expedite_days_saved": int(rp.get("expedite_days_saved") or 0),
+                        "email": v.get("email") or "",
+                        "risk_notes": rp.get("reliability_notes") or "",
+                        "evaluation_bucket": "PENDING_VERIFICATION",
+                        "mandatory_passed": False,
+                        "failed_constraints": failed_gates,
+                    }
+                )
+                citations.append(
+                    SourceCitation(
+                        source_type="vendor_registry",
+                        document="vendors.json",
+                        locator=f"vendor_id={vid_i}",
+                        excerpt=f"{v.get('vendor_name')} ({v.get('trade')}): on-time={int((v.get('on_time_delivery_rate') or 0.8)*100)}%, avg_lead={lead_days}d",
+                        verified=True,
+                    )
+                )
+
+    # Incorporate user-uploaded vendor offers matching the material/trade
     uploaded_rows = None
     if uploaded_contacts:
         try:
@@ -633,6 +879,8 @@ def compare_compatible_vendors(
                 "estimated_landed_cost_inr": q_inr,
                 "cost_certainty": "UPLOADED_QUOTE" if q_inr is not None else "QUOTE_REQUIRED",
                 "estimated_delivery_date": est_dt,
+                "delivery_date_source": "Uploaded quote estimate",
+                "supplier_confirmed": False,
                 "lead_time_days": lt,
                 "on_time_rate": 0.75,
                 "quality_and_scope_pct": 70.0,
@@ -643,28 +891,34 @@ def compare_compatible_vendors(
                 "expedite_days_saved": 0,
                 "email": uc.get("email") or "",
                 "risk_notes": uc.get("notes") or "",
+                "evaluation_bucket": "PENDING_VERIFICATION",
                 "mandatory_passed": False,
                 "failed_constraints": failed_gates,
             }
         )
 
-    # Weighted multi-criteria scoring across feasible candidates (then non-feasible below)
-    costs = [c["estimated_landed_cost_inr"] for c in candidates if isinstance(c.get("estimated_landed_cost_inr"), int) and c["estimated_landed_cost_inr"] > 0]
+    # Weighted multi-criteria scoring across verified feasible candidates (or all if none)
+    feasible_pool = [c for c in candidates if c["mandatory_passed"]]
+    norm_pool = feasible_pool if feasible_pool else candidates
+    costs = [c["estimated_landed_cost_inr"] for c in norm_pool if isinstance(c.get("estimated_landed_cost_inr"), int) and c["estimated_landed_cost_inr"] > 0]
     min_c, max_c = (min(costs), max(costs)) if costs else (1, 1)
-    leads = [c["lead_time_days"] for c in candidates if isinstance(c.get("lead_time_days"), int)]
+    leads = [c["lead_time_days"] for c in norm_pool if isinstance(c.get("lead_time_days"), int)]
     min_l, max_l = (min(leads), max(leads)) if leads else (1, 1)
 
     for c in candidates:
+        if c.get("eco_weighted_score") is not None:
+            c["weighted_score"] = float(c["eco_weighted_score"])
+            continue
         cost_val = c.get("estimated_landed_cost_inr")
         if isinstance(cost_val, int) and cost_val > 0:
-            c_score = 1.0 if max_c == min_c else 1.0 - (cost_val - min_c) / max(1, max_c - min_c)
+            c_score = 1.0 if max_c == min_c else max(0.0, min(1.0, 1.0 - (cost_val - min_c) / max(1, max_c - min_c)))
         else:
-            c_score = 0.4  # Unquoted needs RFQ (not penalized below failing gates)
+            c_score = 0.4
         lt_val = c.get("lead_time_days")
-        l_score = (1.0 if max_l == min_l else 1.0 - (lt_val - min_l) / max(1, max_l - min_l)) if isinstance(lt_val, int) else 0.3
+        l_score = (1.0 if max_l == min_l else max(0.0, min(1.0, 1.0 - (lt_val - min_l) / max(1, max_l - min_l)))) if isinstance(lt_val, int) else 0.3
         ot_score = float(c.get("on_time_rate") or 0.75)
         q_score = (float(c.get("quality_and_scope_pct") or 70.0) / 100.0) if c.get("spec_compliant") else 0.2
-        r_score = 0.9 if c.get("email") else 0.3
+        r_score = 0.9 if (c.get("email") or c.get("source") == "eco_vendor_catalog") else 0.3
 
         weighted = (
             eff_weights["cost_competitiveness"] * c_score
@@ -677,7 +931,9 @@ def compare_compatible_vendors(
 
     candidates.sort(key=lambda c: (not c["mandatory_passed"], -c["weighted_score"], c.get("lead_time_days") or 9999))
     feasible = [c for c in candidates if c["mandatory_passed"]]
-    recommended = feasible[0] if feasible else None
+    feasible_alternatives = [c for c in feasible if not c.get("is_current_vendor")]
+    recommended = feasible_alternatives[0] if feasible_alternatives else (feasible[0] if feasible else None)
+    incumbent = next((c for c in candidates if c.get("is_current_vendor")), None)
 
     return {
         "found": True,
@@ -685,16 +941,19 @@ def compare_compatible_vendors(
         "material_name": mat.get("item"),
         "package_id": pkg_id,
         "required_quantity": req_qty,
-        "unit": mat.get("unit", "unit"),
+        "unit": str((eco_eval or {}).get("requirement", {}).get("unit") or mat.get("unit") or "unit"),
         "budget_limit_inr": eff_budget or None,
+        "budget_excludes_tax": budget_excl_gst,
         "target_delivery_date": eff_target_date or None,
         "weights_used": eff_weights,
+        "incumbent_vendor": incumbent,
         "candidates": candidates,
         "feasible_count": len(feasible),
         "no_feasible_vendor": len(feasible) == 0,
         "recommended_vendor": recommended,
+        "sourcing_result": eco_eval,
         "uploaded_bid_summary": uploaded_rows.get("recommendation_rationale") if isinstance(uploaded_rows, dict) else None,
-        "citations": [c.model_dump() for c in citations[:15]],
+        "citations": [c.model_dump() for c in citations[:20]],
     }
 
 
@@ -964,16 +1223,53 @@ def evaluate_referenced_offers_criteria(
     """Evaluate displayed recommended vendor offers against applicable mandatory project criteria."""
     q_low = (query or "").lower()
     offers = list(getattr(resolved_ctx, "resolved_offers_ordered", None) or [])
-    if not offers:
-        mem = getattr(resolved_ctx, "memory", None)
-        offers = list(getattr(mem, "recommended_offers", None) or []) if mem is not None else []
+    mem = getattr(resolved_ctx, "memory", None)
+    if not offers and mem is not None:
+        offers = list(getattr(mem, "recommended_offers", None) or [])
+    if not offers and mem is not None and isinstance(getattr(mem, "last_sourcing_evaluation", None), dict):
+        for idx_o, opt in enumerate(mem.last_sourcing_evaluation.get("options") or [], start=1):
+            c = opt.get("candidate") if isinstance(opt, dict) else None
+            if isinstance(c, dict):
+                offers.append(
+                    {
+                        "rank": idx_o,
+                        "vendor_id": c.get("vendor_id"),
+                        "vendor_name": c.get("vendor_name"),
+                        "material_id": c.get("material_id"),
+                        "sku_id": c.get("sku_id"),
+                        "product_name": c.get("product_name"),
+                        "pre_tax_total_inr": (c.get("cost") or {}).get("pre_tax_total_inr"),
+                        "total_landed_cost_inr": (c.get("cost") or {}).get("total_landed_cost_inr"),
+                        "budget_excludes_tax": (c.get("cost") or {}).get("budget_excludes_tax"),
+                        "estimated_delivery_date": (c.get("delivery") or {}).get("estimated_delivery_date"),
+                        "delivery_date_source": (c.get("delivery") or {}).get("delivery_date_source"),
+                        "supplier_confirmed": (c.get("delivery") or {}).get("supplier_confirmed"),
+                        "spec_classification_label": (c.get("spec_match") or {}).get("classification_label"),
+                        "unverified_specs": (c.get("spec_match") or {}).get("unverified_specs") or [],
+                        "mandatory_passed": c.get("mandatory_passed"),
+                        "on_time_delivery_pct": c.get("on_time_delivery_pct"),
+                        "failed_constraints": c.get("failed_constraints") or [],
+                    }
+                )
     if not offers:
         return {"handled": False}
 
-    target_offers = offers[:2] if re.search(r"\b(two|2|these|those|both)\b", q_low) else offers[:3]
-    mem = getattr(resolved_ctx, "memory", None)
-    budget_cap = getattr(resolved_ctx, "budget_limit_inr", None) or (getattr(mem, "budget_limit_inr", None) if mem else None)
-    deadline_cap = getattr(resolved_ctx, "target_delivery_date", None) or (getattr(mem, "delivery_deadline", None) if mem else None)
+    target_offers = (
+        offers[:1]
+        if re.search(r"\b(your\s+recommended\s+vendor|recommended\s+vendor|that\s+vendor)\b", q_low) and not re.search(r"\b(two|2|these|those|both|all)\b", q_low)
+        else (offers[:2] if re.search(r"\b(two|2|these|those|both)\b", q_low) else offers[:3])
+    )
+    active_sr = (getattr(mem, "active_sourcing_req", None) if mem else None) or {}
+    budget_cap = (
+        getattr(resolved_ctx, "budget_limit_inr", None)
+        or (getattr(mem, "budget_limit_inr", None) if mem else None)
+        or active_sr.get("max_budget_inr")
+    )
+    deadline_cap = (
+        getattr(resolved_ctx, "target_delivery_date", None)
+        or (getattr(mem, "delivery_deadline", None) if mem else None)
+        or active_sr.get("required_delivery_date")
+    )
     bom_by_id = {str(m.get("material_id") or "").upper(): m for m in (ws_read_json(data_dir, "materials_bom.json", []) or [])}
 
     blocks: list[str] = []
@@ -981,64 +1277,85 @@ def evaluate_referenced_offers_criteria(
     for idx, off in enumerate(target_offers, start=1):
         vname = str(off.get("vendor_name") or off.get("vendor_id") or "Vendor")
         vid = str(off.get("vendor_id") or "")
-        mid = str(off.get("material_id") or "").upper()
+        mid = str(off.get("material_id") or active_sr.get("material_id") or "").upper()
         pname = str(off.get("product_name") or (bom_by_id.get(mid) or {}).get("item") or mid or "Material")
         mat_rec = bom_by_id.get(mid) or {}
         eff_dl = deadline_cap or str(mat_rec.get("required_on_site_date") or "")
         eff_bud = budget_cap or (int(mat_rec["total_cost_inr"]) if mat_rec.get("total_cost_inr") else None)
+        excl_gst = bool(
+            off.get("budget_excludes_tax")
+            if off.get("budget_excludes_tax") is not None
+            else (active_sr.get("budget_excludes_tax") if active_sr else bool(mat_rec))
+        )
         fails = [str(f) for f in (off.get("failed_constraints") or [])]
+        unv_specs = [str(u) for u in (off.get("unverified_specs") or [])]
 
         spec_lbl = str(off.get("spec_classification_label") or "")
-        if any("spec" in f.lower() or "submittal" in f.lower() or "unverified" in f.lower() for f in fails):
-            spec_st = "**Unverified / Fail** (" + "; ".join(f for f in fails if "spec" in f.lower() or "unverified" in f.lower()) + ")"
+        if any("spec" in f.lower() or "equipment" in f.lower() or "bus " in f.lower() or "kaic" in f.lower() or "submittal" in f.lower() or "unverified" in f.lower() for f in fails):
+            spec_st = "**Fail / Unverified** (" + "; ".join(fails[:2]) + ")"
+        elif unv_specs:
+            spec_st = "**Unverified** (" + ", ".join(unv_specs) + ")"
         elif spec_lbl:
             spec_st = f"**Pass** ({spec_lbl})"
         else:
             spec_st = "**Unverified** (engineering spec confirmation required)"
 
-        cost_val = off.get("total_landed_cost_inr") or off.get("estimated_landed_cost_inr")
+        pre_tax_val = off.get("pre_tax_total_inr") or off.get("base_cost_inr")
+        incl_tax_val = off.get("total_landed_cost_inr") or off.get("estimated_landed_cost_inr")
+        comp_cost = pre_tax_val if (excl_gst and pre_tax_val is not None) else (incl_tax_val or pre_tax_val)
+        basis_txt = "excl. GST" if excl_gst else "incl. GST"
+        cost_detail = (
+            f"Excl. GST {format_inr(int(pre_tax_val))}, Incl. GST {format_inr(int(incl_tax_val))}"
+            if (pre_tax_val is not None and incl_tax_val is not None and pre_tax_val != incl_tax_val)
+            else (format_inr(int(comp_cost)) if comp_cost is not None else "Pending")
+        )
         if eff_bud is None:
-            bud_st = "**Not applicable** (no budget cap set)"
-        elif cost_val is None:
+            bud_st = f"**Not applicable** ({cost_detail}; no budget cap set)"
+        elif comp_cost is None:
             bud_st = "**Unverified** (formal RFQ quotation required)"
-        elif int(cost_val) <= int(eff_bud):
-            bud_st = f"**Pass** ({format_inr(int(cost_val))} <= {format_inr(int(eff_bud))})"
+        elif int(comp_cost) <= int(eff_bud):
+            bud_st = f"**Pass** ({format_inr(int(comp_cost))} {basis_txt} <= {format_inr(int(eff_bud))}; {cost_detail})"
         else:
-            bud_st = f"**Fail** ({format_inr(int(cost_val))} > {format_inr(int(eff_bud))})"
+            bud_st = f"**Fail** ({format_inr(int(comp_cost))} {basis_txt} > {format_inr(int(eff_bud))}; {cost_detail})"
 
         est_dt = str(off.get("estimated_delivery_date") or "")
+        del_src = "Supplier-confirmed commitment" if off.get("supplier_confirmed") else (off.get("delivery_date_source") or "Estimated from catalog stock & lead time — supplier confirmation required")
         if not eff_dl:
             dl_st = "**Not applicable** (no deadline set)"
         elif not est_dt:
             dl_st = "**Unverified** (delivery schedule not confirmed)"
         elif est_dt[:10] <= eff_dl[:10]:
-            dl_st = f"**Pass** (Est. {format_indian_date(est_dt)} <= {format_indian_date(eff_dl)})"
+            dl_st = f"**Pass** ({format_indian_date(est_dt)} <= {format_indian_date(eff_dl)}; *{del_src}*)"
         else:
-            dl_st = f"**Fail** (Est. {format_indian_date(est_dt)} misses {format_indian_date(eff_dl)})"
+            dl_st = f"**Fail** ({format_indian_date(est_dt)} misses {format_indian_date(eff_dl)}; *{del_src}*)"
 
-        contact_fail = [f for f in fails if "email" in f.lower() or "contact" in f.lower()]
-        sup_st = f"**Fail** ({'; '.join(contact_fail)})" if contact_fail else f"**Pass** (Active vendor record; {off.get('on_time_delivery_pct') or 'N/A'}% on-time history — history alone does not prove spec/deadline compliance)"
+        contact_fail = [f for f in fails if "email" in f.lower() or "contact" in f.lower() or "certification" in f.lower()]
+        sup_st = f"**Fail** ({'; '.join(contact_fail)})" if contact_fail else f"**Pass** (Active vendor record; {off.get('on_time_delivery_pct') or 'N/A'}% on-time history)"
 
-        if off.get("mandatory_passed") is True and "Unverified" not in spec_st and "Unverified" not in bud_st:
-            verdict = "**PASS — Meets Project Criteria**"
-        elif off.get("mandatory_passed") is False:
+        if off.get("mandatory_passed") is True and "**Pass**" in spec_st and "**Pass**" in bud_st and "**Pass**" in dl_st:
+            verdict = "**PASS — Meets All Project Requirements, Budget & On-Time Delivery**"
+        elif "**Fail**" in bud_st or "**Fail**" in dl_st or off.get("mandatory_passed") is False:
             verdict = "**FAIL / BLOCKED**"
         else:
-            verdict = "**PARTIAL / UNVERIFIED**"
+            verdict = "**PARTIAL / PENDING VERIFICATION**"
+
+        qty_show = active_sr.get("quantity") or mat_rec.get("qty_needed")
+        unit_show = active_sr.get("unit") or mat_rec.get("unit") or "unit"
+        qty_note = f"{qty_show} {unit_show}(s)" if qty_show else "Requested quantity"
 
         names_hdr.append(f"{vname} (`{vid}`)")
         blocks.append(
-            f"**{idx}. {vname} (`{vid}`)** — for *{pname}* (`{mid or 'N/A'}`) → {verdict}\n"
-            f"  - Technical Specifications & Compatibility: {spec_st}\n"
-            f"  - Quantity & Supply Capacity: {'**Pass**' if not any('moq' in f.lower() or 'capacity' in f.lower() or 'stock' in f.lower() for f in fails) else '**Fail**'}\n"
-            f"  - Maximum Budget: {bud_st}\n"
+            f"**{idx}. {vname} (`{vid}`" + (f" / `{off.get('sku_id')}`" if off.get("sku_id") else "") + f")** — *{pname}* (`{mid or 'N/A'}`, {qty_note}) -> {verdict}\n"
+            f"  - Technical Specifications & Functional Compatibility: {spec_st}\n"
+            f"  - Quantity & Supply Capacity: {'**Pass**' if not any('moq' in f.lower() or 'capacity' in f.lower() or 'stock' in f.lower() or 'unit' in f.lower() for f in fails) else '**Fail**'}\n"
+            f"  - Maximum Budget ({basis_txt}): {bud_st}\n"
             f"  - Required Delivery Deadline: {dl_st}\n"
             f"  - Certifications & Approved Supplier Status: {sup_st}"
         )
 
     ans = (
-        f"### Project Criteria Evaluation ({', '.join(names_hdr)})\n"
-        f"Evaluated the **{len(target_offers)} displayed recommended alternative(s)** (distinct from the original delayed suppliers):\n\n"
+        f"### Project Requirements, Budget & On-Time Delivery Check ({', '.join(names_hdr)})\n"
+        f"Evaluated the **{len(target_offers)} persisted recommended option(s)** against your retained requirements:\n\n"
         + "\n\n".join(blocks)
     )
     return {
