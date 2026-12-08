@@ -6,12 +6,12 @@
     },
     "backend": {
       "root": ".",
-      "entrypoint": "src.api.app:app",
+      "entrypoint": "src.api.vercel_app:app",
       "rewrites": [
         { "source": "/amber-api/:path(.*)?", "destination": "/:path" }
       ],
       "functions": {
-        "src/api/app.py": {
+        "src/api/vercel_app.py": {
           "excludeFiles": "{frontend/**,demo-video/**,tests/**,docs/**,logs/**,data/_backup_checkpoint/**,data/llm_cache/**,data/report_cache/**}"
         }
       }
