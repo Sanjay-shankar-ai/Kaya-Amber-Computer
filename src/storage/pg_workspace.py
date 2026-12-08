@@ -159,7 +159,7 @@ _LOCK = threading.RLock()
 _REGISTERED_WORKSPACES: dict[Path, PostgresPoolAdapter] = {}
 _INITIALIZED_DSNS: set[str] = set()
 _DEFAULT_ADAPTER: Optional[PostgresPoolAdapter] = None
-_CACHE_TTL_SEC = 30.0
+_CACHE_TTL_SEC = 120.0
 _CACHE: dict[tuple[str, str], tuple[float, Any]] = {}
 
 
@@ -195,10 +195,7 @@ def ensure_dataset_schema(adapter: PostgresPoolAdapter) -> None:
             return
         with adapter.pool.connection() as conn:
             with conn.transaction():
-                for stmt in POSTGRES_DATASET_SCHEMA_SQL.split(";"):
-                    s = stmt.strip()
-                    if s:
-                        conn.execute(s)
+                conn.execute(POSTGRES_DATASET_SCHEMA_SQL)
         _INITIALIZED_DSNS.add(cache_key)
 
 
@@ -246,33 +243,70 @@ def _cache_scope(pg: PostgresPoolAdapter) -> str:
     return f"{pg.dsn}::{getattr(pg, 'schema_name', None) or 'public'}"
 
 
+def _warm_project_emails(pg: PostgresPoolAdapter, scope: str) -> None:
+    """Batch-load all project_emails rows into short-lived cache in a single SQL round-trip."""
+    hit, _ = _cache_get(scope, "emails:warmed")
+    if hit:
+        return
+    conn = pg.connect()
+    try:
+        rows = conn.execute(
+            "SELECT rel_path, data_json FROM project_emails ORDER BY rel_path ASC"
+        ).fetchall()
+    finally:
+        conn.close()
+    inbox_paths: list[str] = []
+    outbox_paths: list[str] = []
+    for r in rows:
+        rel = _norm_rel(str(r.get("rel_path") or ""))
+        if not rel:
+            continue
+        _cache_set(scope, f"exists:{rel}", True)
+        if r.get("data_json") is not None:
+            _cache_set(scope, f"json:{rel}", str(r["data_json"]))
+        if rel.startswith("emails/inbox/"):
+            inbox_paths.append(rel)
+        elif rel.startswith("emails/outbox/"):
+            outbox_paths.append(rel)
+    _cache_set(scope, "list:emails/inbox/:.json", sorted(inbox_paths))
+    _cache_set(scope, "list:emails/outbox/:.json", sorted(outbox_paths))
+    _cache_set(scope, "emails:warmed", True)
+
+
+def _warm_workspace_doc_index(pg: PostgresPoolAdapter, scope: str) -> set[str]:
+    """Batch-load workspace_documents paths once per cache window instead of N exists/LIKE queries."""
+    hit, val = _cache_get(scope, "docs:index")
+    if hit and isinstance(val, (set, list, tuple)):
+        return set(val)
+    conn = pg.connect()
+    try:
+        rows = conn.execute("SELECT rel_path FROM workspace_documents ORDER BY rel_path ASC").fetchall()
+    finally:
+        conn.close()
+    paths = {_norm_rel(str(r["rel_path"])) for r in rows if r.get("rel_path")}
+    _cache_set(scope, "docs:index", sorted(paths))
+    return paths
+
+
 def ws_exists(data_dir: Path | str, rel_path: str | Path) -> bool:
     rel = _norm_rel(rel_path)
     pg = get_workspace_pg_adapter(data_dir)
     if pg is not None:
         scope = _cache_scope(pg)
         hit, val = _cache_get(scope, f"exists:{rel}")
-        if hit and val:
-            return True
-        conn = pg.connect()
-        try:
-            row = conn.execute(
-                "SELECT 1 AS ok FROM workspace_documents WHERE rel_path = ? LIMIT 1",
-                (rel,),
-            ).fetchone()
-            if row:
-                return bool(_cache_set(scope, f"exists:{rel}", True))
-            if rel.startswith("emails/"):
-                erow = conn.execute(
-                    "SELECT 1 AS ok FROM project_emails WHERE rel_path = ? LIMIT 1",
-                    (rel,),
-                ).fetchone()
-                if erow:
-                    return bool(_cache_set(scope, f"exists:{rel}", True))
-        finally:
-            conn.close()
+        if hit:
+            return bool(val)
+        if rel.startswith("emails/"):
+            _warm_project_emails(pg, scope)
+            hit_e, val_e = _cache_get(scope, f"exists:{rel}")
+            if hit_e and val_e:
+                return True
+        doc_paths = _warm_workspace_doc_index(pg, scope)
+        if rel in doc_paths:
+            return bool(_cache_set(scope, f"exists:{rel}", True))
         if (Path(data_dir) / rel).exists():
             return bool(_cache_set(scope, f"exists:{rel}", True))
+        _cache_set(scope, f"exists:{rel}", False)
         return False
     return (Path(data_dir) / rel).exists()
 
@@ -288,22 +322,21 @@ def ws_list_rel(data_dir: Path | str, prefix_dir: str, suffix: str = "") -> list
         if hit:
             db_out = list(val)
         else:
-            conn = pg.connect()
-            try:
-                rows = conn.execute(
-                    "SELECT rel_path FROM workspace_documents WHERE rel_path LIKE ? ORDER BY rel_path ASC",
-                    (prefix + "%",),
-                ).fetchall()
+            if prefix.startswith("emails/") and suffix == ".json":
+                _warm_project_emails(pg, scope)
+                hit2, val2 = _cache_get(scope, ckey)
+                if hit2 and val2:
+                    db_out = list(val2)
+            if not db_out:
+                doc_paths = _warm_workspace_doc_index(pg, scope)
                 db_out = sorted(
-                    str(r["rel_path"])
-                    for r in rows
-                    if "/" not in str(r["rel_path"])[len(prefix) :]
-                    and (not suffix or str(r["rel_path"]).endswith(suffix))
+                    p
+                    for p in doc_paths
+                    if p.startswith(prefix)
+                    and "/" not in p[len(prefix) :]
+                    and (not suffix or p.endswith(suffix))
                 )
-                if db_out:
-                    _cache_set(scope, ckey, db_out)
-            finally:
-                conn.close()
+                _cache_set(scope, ckey, db_out)
         if db_out and not getattr(pg, "schema_name", None):
             return db_out
 
@@ -360,6 +393,7 @@ def ws_read_bytes(data_dir: Path | str, rel_path: str | Path) -> bytes:
                 (rel,),
             ).fetchone()
             if row:
+                _cache_set(scope, f"exists:{rel}", True)
                 b = row.get("binary_content")
                 if b is not None:
                     return bytes(_cache_set(scope, f"bytes:{rel}", bytes(b)))
@@ -389,6 +423,7 @@ def ws_read_text(data_dir: Path | str, rel_path: str | Path) -> str:
                 (rel,),
             ).fetchone()
             if row:
+                _cache_set(scope, f"exists:{rel}", True)
                 if row.get("text_content") is not None:
                     return str(_cache_set(scope, f"text:{rel}", str(row["text_content"])))
                 if row.get("binary_content") is not None:
@@ -409,6 +444,11 @@ def ws_read_json(data_dir: Path | str, rel_path: str | Path, default: Any = None
         hit, val = _cache_get(scope, f"json:{rel}")
         if hit:
             return json.loads(val) if isinstance(val, str) else val
+        if rel.startswith("emails/"):
+            _warm_project_emails(pg, scope)
+            hit_e, val_e = _cache_get(scope, f"json:{rel}")
+            if hit_e:
+                return json.loads(val_e) if isinstance(val_e, str) else val_e
         conn = pg.connect()
         try:
             loaded: Any = None
@@ -451,6 +491,7 @@ def ws_read_json(data_dir: Path | str, rel_path: str | Path, default: Any = None
                     loaded, found = json.loads(str(doc_row["text_content"])), True
 
             if found:
+                _cache_set(scope, f"exists:{rel}", True)
                 _cache_set(scope, f"json:{rel}", json.dumps(loaded, ensure_ascii=False))
                 return loaded
         finally:

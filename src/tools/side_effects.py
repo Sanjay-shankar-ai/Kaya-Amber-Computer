@@ -131,7 +131,7 @@ def send_vendor_email(
     }
     ws_write_file(data_dir, f"emails/outbox/{email_id}.json", text_content=json.dumps(record, indent=2))
     # Sync outbound email directly into PostgreSQL `project_emails` for Vendor Mail portal
-    from src.storage.pg_workspace import get_workspace_pg_adapter
+    from src.storage.pg_workspace import get_workspace_pg_adapter, invalidate_workspace_cache
 
     pg = get_workspace_pg_adapter(data_dir)
     if pg is not None:
@@ -163,6 +163,7 @@ def send_vendor_email(
             )
         finally:
             conn.close()
+        invalidate_workspace_cache()
     return {
         "email_id": email_id,
         "delivery_mode": delivery_mode,

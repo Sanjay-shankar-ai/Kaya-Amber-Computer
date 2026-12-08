@@ -167,7 +167,35 @@ class LLMRouter(BaseLLMClient):
         self._lc_clients: dict[tuple[str, float], Any] = {}
         self._degradations: dict[str, list[dict[str, Any]]] = {}
         self._degradation_lock = threading.Lock()
+        self._provider_cooldown_until: dict[str, float] = {}
         self._validated_models: Optional[list[str]] = None
+
+    @staticmethod
+    def _is_quota_exhausted(err_s: str) -> bool:
+        """True only for daily quota exhaustion (retrying within seconds cannot succeed)."""
+        low = err_s.lower()
+        return any(
+            tok in low
+            for tok in (
+                "tokens per day",
+                "(tpd)",
+                "requests per day",
+                "(rpd)",
+                "per day",
+                "daily quota",
+            )
+        )
+
+    def _set_provider_cooldown(self, provider: str, seconds: float = 60.0) -> None:
+        with self._degradation_lock:
+            self._provider_cooldown_until[provider] = max(
+                self._provider_cooldown_until.get(provider, 0.0),
+                time.monotonic() + seconds,
+            )
+
+    def _is_provider_cooled_down(self, provider: str) -> bool:
+        with self._degradation_lock:
+            return self._provider_cooldown_until.get(provider, 0.0) > time.monotonic()
 
     def model_for_tier(self, tier: Tier) -> str:
         return self.settings.strong_model if tier == "strong" else self.settings.cheap_model
@@ -489,6 +517,10 @@ class LLMRouter(BaseLLMClient):
             except Exception as exc:
                 last_exc = exc
                 err_s = self._sanitize_error(str(exc))
+                active_provider = provider_override or self.settings.llm_provider
+                if self._is_quota_exhausted(err_s):
+                    self._set_provider_cooldown(active_provider, 60.0)
+                    raise
                 if attempt < max_retries and _is_retryable_status(err_s):
                     delay = min(8.0, (0.6 * (2**attempt)) + random.uniform(0.05, 0.25))
                     time.sleep(delay)
@@ -586,7 +618,37 @@ class LLMRouter(BaseLLMClient):
                 None,
             )
 
-        # 2. Primary model with exponential backoff on 429/5xx
+        # 2. If primary provider is in 429 quota cooldown, fail over immediately without wasting retry sleeps
+        if self._is_provider_cooled_down(self.settings.llm_provider):
+            fallback_model_cd: Optional[str] = None
+            fallback_provider_cd: Optional[str] = None
+            if self.settings.llm_provider == "groq" and self.settings.google_api_key:
+                fallback_provider_cd = "google"
+                fallback_model_cd = self.settings.fallback_model or "gemini-3.5-flash-lite"
+            elif self.settings.llm_provider == "google" and self.settings.groq_api_key:
+                fallback_provider_cd = "groq"
+                fallback_model_cd = "openai/gpt-oss-120b"
+            if fallback_model_cd is not None:
+                text, p_tok, c_tok, lat_ms = self._call_with_backoff(
+                    model_name=fallback_model_cd,
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt,
+                    temperature=temperature,
+                    json_mode=json_mode,
+                    response_schema=schema,
+                    provider_override=fallback_provider_cd,
+                )
+                self._record_degradation(
+                    job_id=job_id,
+                    step_id=step_id,
+                    node_name=node_name,
+                    requested_model=primary_model,
+                    fallback_model=fallback_model_cd,
+                    reason=f"Provider '{self.settings.llm_provider}' in 429 rate-limit cooldown",
+                )
+                return text, fallback_model_cd, p_tok, c_tok, lat_ms, False, primary_model
+
+        # 3. Primary model with exponential backoff on 5xx/timeouts (instant failover on 429)
         try:
             text, p_tok, c_tok, lat_ms = self._call_with_backoff(
                 model_name=primary_model,

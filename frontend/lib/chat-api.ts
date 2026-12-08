@@ -799,17 +799,31 @@ export const chatApi = {
       }
     };
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const blocks = buffer.split(/\r?\n\r?\n/);
-      buffer = blocks.pop() || "";
-      for (const blk of blocks) {
-        if (blk.trim()) processBlock(blk);
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const blocks = buffer.split(/\r?\n\r?\n/);
+        buffer = blocks.pop() || "";
+        for (const blk of blocks) {
+          if (blk.trim()) processBlock(blk);
+        }
+      }
+      if (buffer.trim()) processBlock(buffer);
+    } catch (streamReadErr) {
+      if (streamError) {
+        throw new Error(streamError);
+      }
+      if (finalResponse) {
+        return finalResponse;
+      }
+      try {
+        return await chatApi.query(query, sessionId, conversationId);
+      } catch {
+        throw streamReadErr;
       }
     }
-    if (buffer.trim()) processBlock(buffer);
     if (streamError) {
       throw new Error(streamError);
     }

@@ -74,7 +74,11 @@ class VendorMailStoreMixin:
                 ),
             )
             row = conn.execute("SELECT * FROM project_emails WHERE email_id = ?", (email_id,)).fetchone()
-            return self._row_to_email(row) if row else merged
+            out = self._row_to_email(row) if row else merged
+        from src.storage.pg_workspace import invalidate_workspace_cache
+
+        invalidate_workspace_cache()
+        return out
 
     @staticmethod
     def _row_to_email(row: Any) -> dict[str, Any]:

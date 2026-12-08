@@ -1005,6 +1005,7 @@ class PostgresPoolAdapter:
     """Pooled PostgreSQL backend powering StateStore against Supabase."""
 
     _active_adapters: weakref.WeakSet["PostgresPoolAdapter"] = weakref.WeakSet()
+    _initialized_schemas: set[str] = set()
 
     def __init__(self, dsn: str, schema_name: Optional[str] = None) -> None:
         self.dsn = dsn.strip()
@@ -1029,6 +1030,9 @@ class PostgresPoolAdapter:
         self._init_schema()
 
     def _init_schema(self) -> None:
+        schema_key = f"{self.dsn}::{self.schema_name or 'public'}"
+        if not self.schema_name and schema_key in PostgresPoolAdapter._initialized_schemas:
+            return
         with self.pool.connection() as conn:
             if self.schema_name:
                 if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", self.schema_name):
@@ -1036,10 +1040,8 @@ class PostgresPoolAdapter:
                 conn.execute(f"CREATE SCHEMA IF NOT EXISTS {self.schema_name}")
                 conn.execute(f"SET search_path TO {self.schema_name}, public")
             with conn.transaction():
-                for stmt in POSTGRES_SCHEMA_SQL.split(";"):
-                    s = stmt.strip()
-                    if s:
-                        conn.execute(s)
+                conn.execute(POSTGRES_SCHEMA_SQL)
+        PostgresPoolAdapter._initialized_schemas.add(schema_key)
 
     def connect(self) -> _PgCompatConn:
         raw = self.pool.getconn()

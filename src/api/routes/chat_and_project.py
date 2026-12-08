@@ -278,11 +278,17 @@ def build_chat_and_project_router(runtime: Any, cfg: Settings) -> APIRouter:
 
             task = asyncio.create_task(asyncio.to_thread(_run_pipeline))
             try:
+                last_ping = asyncio.get_running_loop().time()
                 while not task.done():
                     try:
                         ev_name, payload = await asyncio.wait_for(ev_queue.get(), timeout=0.35)
                         yield _fmt(ev_name, payload)
+                        last_ping = asyncio.get_running_loop().time()
                     except asyncio.TimeoutError:
+                        now_t = asyncio.get_running_loop().time()
+                        if (now_t - last_ping) >= 3.5:
+                            yield ": keepalive\n\n"
+                            last_ping = now_t
                         continue
                 while not ev_queue.empty():
                     ev_name, payload = ev_queue.get_nowait()

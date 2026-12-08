@@ -27,7 +27,7 @@ class GroundTruthVerifier:
         import time
 
         now = time.monotonic()
-        if not force_refresh and self._reg_cache is not None and (now - self._reg_cache_ts) < 5.0:
+        if not force_refresh and self._reg_cache is not None and (now - self._reg_cache_ts) < 120.0:
             return self._reg_cache
         vendors: dict[str, dict[str, Any]] = {}
         vendor_names: set[str] = set()
