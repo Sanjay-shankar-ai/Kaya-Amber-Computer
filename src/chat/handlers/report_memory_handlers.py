@@ -109,7 +109,15 @@ class ReportMemoryHandlersMixin:
                 proj_name = getattr(exec_data.meta, "project_name", "Project Alpha — 24MW Tier III Data Center")
 
                 cache_dir = self.data_dir / "report_cache"
-                cache_dir.mkdir(parents=True, exist_ok=True)
+                try:
+                    import tempfile
+
+                    cache_dir.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=cache_dir, prefix=".probe_", delete=True):
+                        pass
+                except OSError:
+                    cache_dir = Path("/tmp/amber/report_cache")
+                    cache_dir.mkdir(parents=True, exist_ok=True)
                 pdf_bytes = render_bid_comparison_pdf(
                     comp,
                     project_name=proj_name,

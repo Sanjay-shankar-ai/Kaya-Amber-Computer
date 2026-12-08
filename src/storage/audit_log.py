@@ -372,9 +372,15 @@ def sync_audit_markdown_document(
         limit=2000,
         usd_inr_rate=usd_inr_rate,
     )
-    audit_doc_path.parent.mkdir(parents=True, exist_ok=True)
-    audit_doc_path.write_text(md, encoding="utf-8")
-    return audit_doc_path
+    try:
+        audit_doc_path.parent.mkdir(parents=True, exist_ok=True)
+        audit_doc_path.write_text(md, encoding="utf-8")
+        return audit_doc_path
+    except OSError:
+        tmp_doc = Path("/tmp/amber/logs") / audit_doc_path.name
+        tmp_doc.parent.mkdir(parents=True, exist_ok=True)
+        tmp_doc.write_text(md, encoding="utf-8")
+        return tmp_doc
 
 
 def is_audit_log_question(text: str) -> bool:

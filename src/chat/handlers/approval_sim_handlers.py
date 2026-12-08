@@ -534,9 +534,18 @@ class ApprovalSimHandlersMixin:
             ),
             "attachments": [],
         }
-        inbox_dir = self.data_dir / "emails/inbox"
-        inbox_dir.mkdir(parents=True, exist_ok=True)
-        (inbox_dir / f"{eid}.json").write_text(json.dumps(email_obj, indent=2), encoding="utf-8")
+        try:
+            inbox_dir = self.data_dir / "emails/inbox"
+            inbox_dir.mkdir(parents=True, exist_ok=True)
+            (inbox_dir / f"{eid}.json").write_text(json.dumps(email_obj, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+        try:
+            from src.storage.pg_workspace import ws_write_file
+
+            ws_write_file(self.data_dir, f"emails/inbox/{eid}.json", text_content=json.dumps(email_obj, indent=2))
+        except Exception:
+            pass
 
         self.store.record_event_if_new(
             event_id=evt_id,

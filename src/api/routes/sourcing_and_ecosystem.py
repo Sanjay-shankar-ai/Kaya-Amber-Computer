@@ -402,6 +402,12 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
                     "rfq_id": rfq_rec["rfq_id"],
                     "approval_id": draft.approval_id,
                 }
+                vids = [str(cand["vendor_id"]).upper()] + [v for v in (mem_state.get("active_vendor_ids") or []) if v != str(cand["vendor_id"]).upper()]
+                vnames = [str(cand["vendor_name"])] + [vn for vn in (mem_state.get("active_vendor_names") or []) if vn != str(cand["vendor_name"])]
+                mids = [str(cand["material_id"]).upper()] + [m for m in (mem_state.get("active_material_ids") or []) if m != str(cand["material_id"]).upper()]
+                mem_state["active_vendor_ids"] = vids[:6]
+                mem_state["active_vendor_names"] = vnames[:6]
+                mem_state["active_material_ids"] = mids[:6]
                 lse = dict(mem_state.get("last_sourcing_evaluation") or {})
                 lse["selected_vendor_id"] = cand["vendor_id"]
                 mem_state["last_sourcing_evaluation"] = lse
@@ -429,32 +435,6 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
             )
             payload = resp.model_dump()
             if req.conversation_id:
-                mem_state = dict(mem) if isinstance(mem, dict) else {
-                    "conversation_id": req.conversation_id,
-                    "user_id": uid,
-                    "session_id": req.session_id,
-                }
-                mem_state["last_po_preview"] = po_preview
-                mem_state["selected_offer"] = po_preview
-                vids = [str(req.vendor_id).upper()] + [v for v in (mem_state.get("active_vendor_ids") or []) if v != str(req.vendor_id).upper()]
-                vnames = [str(po_preview["vendor_name"])] + [vn for vn in (mem_state.get("active_vendor_names") or []) if vn != str(po_preview["vendor_name"])]
-                mids = [str(req.material_id).upper()] + [m for m in (mem_state.get("active_material_ids") or []) if m != str(req.material_id).upper()]
-                mem_state["active_vendor_ids"] = vids[:6]
-                mem_state["active_vendor_names"] = vnames[:6]
-                mem_state["active_material_ids"] = mids[:6]
-                lse = dict(mem_state.get("last_sourcing_evaluation") or {})
-                lse["selected_vendor_id"] = req.vendor_id
-                mem_state["last_sourcing_evaluation"] = lse
-                pending_ids = list(mem_state.get("pending_approval_ids") or [])
-                if ap_id not in pending_ids:
-                    pending_ids.insert(0, ap_id)
-                mem_state["pending_approval_ids"] = pending_ids[:6]
-                runtime.orchestrator.store.upsert_conversation_memory(
-                    req.conversation_id,
-                    user_id=uid,
-                    session_id=req.session_id,
-                    state=mem_state,
-                )
                 runtime.orchestrator.store.append_message(
                     f"MSG-{uuid.uuid4().hex[:10].upper()}",
                     req.conversation_id,
@@ -671,6 +651,20 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
                 if po_res["duplicate_suppressed"]
                 else f"**Confirmed & Issued Purchase Order `{po_res['po_id']}`** to **{cand_sku.get('vendor_name') or req.vendor_id}** (`{req.sku_id}`) for **{qty} unit(s)** totaling **{format_inr(po_res['total_amount_inr'])}**, target delivery **{format_indian_date(del_res['estimated_delivery_date'])}**."
             )
+            confirmed_po_card = {
+                "po_id": po_res["po_id"],
+                "approval_id": ap_id,
+                "status": po_res["status"],
+                "duplicate_suppressed": po_res["duplicate_suppressed"],
+                "vendor_id": req.vendor_id,
+                "vendor_name": cand_sku.get("vendor_name") or req.vendor_id,
+                "material_id": req.material_id,
+                "sku_id": req.sku_id,
+                "product_name": cand_sku.get("product_name") or req.material_id,
+                "quantity": qty,
+                "total_landed_cost_inr": po_res["total_amount_inr"],
+                "promised_delivery_date": del_res["estimated_delivery_date"],
+            }
             resp = ChatQueryResponse(
                 currency="INR",
                 query_id=f"POCNF-{uuid.uuid4().hex[:8].upper()}",
@@ -680,18 +674,7 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
                 intent_confidence=0.99,
                 scope_note=f"po_confirmed|{po_res['po_id']}",
                 answer_text=msg_txt,
-                po_preview={
-                    "po_id": po_res["po_id"],
-                    "status": po_res["status"],
-                    "duplicate_suppressed": po_res["duplicate_suppressed"],
-                    "vendor_id": req.vendor_id,
-                    "vendor_name": cand_sku.get("vendor_name") or req.vendor_id,
-                    "material_id": req.material_id,
-                    "sku_id": req.sku_id,
-                    "quantity": qty,
-                    "total_landed_cost_inr": po_res["total_amount_inr"],
-                    "promised_delivery_date": del_res["estimated_delivery_date"],
-                },
+                po_preview=confirmed_po_card,
                 pending_count=_chat_svc().get_pending(req.session_id).count,
                 citations=[SourceCitation(source_type="postgres", document="eco_purchase_orders", locator=f"po_id={po_res['po_id']}", excerpt=msg_txt, verified=True)],
                 confidence=ConfidenceAssessment(score=0.98, rationale="Idempotent PO persisted to Supabase eco_purchase_orders with explicit user confirmation.", missing_data=[], requires_human_handoff=False),
@@ -704,10 +687,11 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
                     "user_id": uid,
                     "session_id": req.session_id,
                 }
-                mem_state["last_po_preview"] = po_preview
-                mem_state["selected_offer"] = po_preview
+                mem_state["last_po_preview"] = confirmed_po_card
+                mem_state["last_confirmed_po"] = confirmed_po_card
+                mem_state["selected_offer"] = confirmed_po_card
                 vids = [str(req.vendor_id).upper()] + [v for v in (mem_state.get("active_vendor_ids") or []) if v != str(req.vendor_id).upper()]
-                vnames = [str(po_preview["vendor_name"])] + [vn for vn in (mem_state.get("active_vendor_names") or []) if vn != str(po_preview["vendor_name"])]
+                vnames = [str(confirmed_po_card["vendor_name"])] + [vn for vn in (mem_state.get("active_vendor_names") or []) if vn != str(confirmed_po_card["vendor_name"])]
                 mids = [str(req.material_id).upper()] + [m for m in (mem_state.get("active_material_ids") or []) if m != str(req.material_id).upper()]
                 mem_state["active_vendor_ids"] = vids[:6]
                 mem_state["active_vendor_names"] = vnames[:6]
@@ -715,10 +699,7 @@ def build_sourcing_and_ecosystem_router(runtime: Any, cfg: Settings) -> APIRoute
                 lse = dict(mem_state.get("last_sourcing_evaluation") or {})
                 lse["selected_vendor_id"] = req.vendor_id
                 mem_state["last_sourcing_evaluation"] = lse
-                pending_ids = list(mem_state.get("pending_approval_ids") or [])
-                if ap_id not in pending_ids:
-                    pending_ids.insert(0, ap_id)
-                mem_state["pending_approval_ids"] = pending_ids[:6]
+                mem_state["pending_approval_ids"] = [pid for pid in (mem_state.get("pending_approval_ids") or []) if pid != ap_id][:6]
                 runtime.orchestrator.store.upsert_conversation_memory(
                     req.conversation_id,
                     user_id=uid,
