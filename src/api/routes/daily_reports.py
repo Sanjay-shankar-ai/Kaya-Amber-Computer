@@ -130,13 +130,37 @@ def build_daily_reports_router(runtime: Any, cfg: Settings) -> APIRouter:
             raise HTTPException(status_code=403, detail=str(exc))
 
         p = Path(meta["storage_location"])
-        if not p.exists():
-            raise HTTPException(status_code=404, detail="Generated PDF file missing from storage.")
+        pdf_bytes: Optional[bytes] = None
+        if p.exists():
+            pdf_bytes = p.read_bytes()
+        else:
+            import tempfile
+
+            tmp_alt = Path(tempfile.gettempdir()) / "amber" / "daily_reports" / p.name
+            if tmp_alt.exists():
+                pdf_bytes = tmp_alt.read_bytes()
+            else:
+                # Stateless serverless fallback: deterministically rebuild the dated daily PDF on demand
+                from src.reports.daily_analytics import build_daily_project_report_data
+                from src.reports.daily_pdf_renderer import render_daily_project_pdf
+                from src.storage.ecosystem_store import EcosystemStore
+
+                eco_store = EcosystemStore(runtime.orchestrator.store, cfg.data_dir)
+                rebuilt_data = build_daily_project_report_data(
+                    d_store,
+                    eco_store,
+                    project_id=str(meta.get("project_id") or "PRJ-ALPHA-DC"),
+                    timezone_name=str(meta.get("timezone_name") or "Asia/Kolkata"),
+                    explicit_date=str(meta.get("reporting_date") or ""),
+                    use_llm=False,
+                )
+                rendered = render_daily_project_pdf(rebuilt_data, output_path=tmp_alt)
+                pdf_bytes = rendered["pdf_bytes"]
         disp = "attachment" if download else "inline"
         headers = {
             "Content-Disposition": f'{disp}; filename="{meta["filename"]}"',
             "X-Amber-Report-Id": report_id,
         }
-        return Response(content=p.read_bytes(), media_type="application/pdf", headers=headers)
+        return Response(content=pdf_bytes, media_type="application/pdf", headers=headers)
 
     return router

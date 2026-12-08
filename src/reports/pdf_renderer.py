@@ -240,13 +240,22 @@ def _detect_section_pages(pdf_bytes: bytes) -> dict[str, int]:
 
 
 def render_executive_pdf(report: ExecutiveReport, charts: dict[str, str]) -> tuple[bytes, ExecutiveReport]:
-    """Render ExecutiveReport to multi-page print PDF with embedded fonts and accurate 2-pass TOC page numbers."""
+    """Render ExecutiveReport to multi-page print PDF with embedded fonts and accurate 2-pass TOC page numbers.
+
+    Uses Playwright/Chromium when installed locally, falls back to WeasyPrint if present,
+    and falls back natively to pure-ReportLab (A4, embedded TTF ₹ fonts + Matplotlib charts)
+    in serverless environments without a headless browser.
+    """
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             fut = pool.submit(_render_two_pass_pdf_playwright_sync, report, charts)
             return fut.result(timeout=90)
     except Exception:
-        # WeasyPrint fallback when Chromium is unavailable
+        pass
+
+    try:
+        import weasyprint  # type: ignore  # noqa: F401
+
         report.cover.toc = [
             TocEntry(section_num=num, title=title, page_num=i)
             for i, (num, title) in enumerate(SECTION_CATALOG, start=1)
@@ -261,3 +270,7 @@ def render_executive_pdf(report: ExecutiveReport, charts: dict[str, str]) -> tup
         html_pass2 = render_report_html(report, charts)
         pdf_pass2 = _render_html_to_pdf_bytes(html_pass2, report)
         return pdf_pass2, report
+    except Exception:
+        from src.reports.reportlab_executive_renderer import render_executive_pdf_reportlab
+
+        return render_executive_pdf_reportlab(report, charts)

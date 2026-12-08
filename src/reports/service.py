@@ -75,7 +75,11 @@ class ExecutiveReportService:
         self.data_dir = Path(data_dir)
         self.cache_dir = Path(cache_dir) if cache_dir else self.data_dir / "report_cache"
         try:
+            import tempfile
+
             self.cache_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=self.cache_dir, prefix=".probe_", delete=True):
+                pass
         except OSError:
             self.cache_dir = Path("/tmp/amber/report_cache")
             self.cache_dir.mkdir(parents=True, exist_ok=True)
