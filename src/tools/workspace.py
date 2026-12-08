@@ -7,7 +7,10 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:
+    fitz = None  # type: ignore[assignment]
 import openpyxl
 import pandas as pd
 import pdfplumber
@@ -289,19 +292,21 @@ def read_pdf(
     multimodal_pages: list[int] = []
 
     pdf_bytes = ws_read_bytes(data_dir, norm_rel)
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf") if fitz is not None else None
     try:
-        total_pages = doc.page_count
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+            total_pages = doc.page_count if doc is not None else len(pdf.pages)
             for idx in range(1, total_pages + 1):
                 if page is not None and idx != int(page):
                     continue
-                extraction_method = "pymupdf_fitz"
-                try:
-                    fitz_page = doc.load_page(idx - 1)
-                    text = (fitz_page.get_text("text") or "").strip()
-                except Exception:
-                    text = ""
+                extraction_method = "pymupdf_fitz" if doc is not None else "pdfplumber_local"
+                text = ""
+                if doc is not None:
+                    try:
+                        fitz_page = doc.load_page(idx - 1)
+                        text = (fitz_page.get_text("text") or "").strip()
+                    except Exception:
+                        text = ""
                 try:
                     plumber_page = pdf.pages[idx - 1]
                     if len(text) < 20:
@@ -312,20 +317,23 @@ def read_pdf(
                     tables = []
 
                 if len(text) < 25 and not tables and llm_client is not None:
-                    try:
-                        pix = doc.load_page(idx - 1).get_pixmap(dpi=150)
-                        mm_text = llm_client.extract_pdf_page_multimodal(
-                            image_bytes=pix.tobytes("png"),
-                            document=norm_rel,
-                            page_num=idx,
-                            job_id=job_id,
-                        )
-                        if mm_text:
-                            text = mm_text
-                            extraction_method = "gemini_multimodal_fallback"
-                            multimodal_pages.append(idx)
-                    except Exception:
-                        extraction_method = "pymupdf_empty"
+                    if doc is not None:
+                        try:
+                            pix = doc.load_page(idx - 1).get_pixmap(dpi=150)
+                            mm_text = llm_client.extract_pdf_page_multimodal(
+                                image_bytes=pix.tobytes("png"),
+                                document=norm_rel,
+                                page_num=idx,
+                                job_id=job_id,
+                            )
+                            if mm_text:
+                                text = mm_text
+                                extraction_method = "gemini_multimodal_fallback"
+                                multimodal_pages.append(idx)
+                        except Exception:
+                            extraction_method = "pymupdf_empty"
+                    else:
+                        extraction_method = "pdfplumber_empty"
 
                 pages_out.append(
                     {
@@ -346,7 +354,8 @@ def read_pdf(
                     ).model_dump()
                 )
     finally:
-        doc.close()
+        if doc is not None:
+            doc.close()
 
     return {
         "document": norm_rel,
