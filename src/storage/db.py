@@ -1250,6 +1250,170 @@ class StateStore(AuthStoreMixin, VendorMailStoreMixin):
         finally:
             conn.close()
 
+    def get_conversation_bundle(
+        self,
+        conversation_id: str,
+        *,
+        user_id: Optional[str] = None,
+        include_memory: bool = True,
+    ) -> tuple[Optional[dict[str, Any]], bool]:
+        """Fetch conversation, ordered messages, and optional memory in a single SQL round-trip.
+
+        Returns ``(bundle_dict_or_none, exists_for_other_user)``.
+        """
+        conn = self._connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT
+                    c.conversation_id, c.session_id, c.user_id, c.title,
+                    c.created_at, c.updated_at, c.deleted,
+                    COALESCE(
+                        (
+                            SELECT json_agg(
+                                json_build_object(
+                                    'message_id', m.message_id,
+                                    'conversation_id', m.conversation_id,
+                                    'role', m.role,
+                                    'content', m.content,
+                                    'payload_json', m.payload_json,
+                                    'created_at', m.created_at
+                                )
+                                ORDER BY m.created_at ASC,
+                                         CASE m.role WHEN 'user' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END,
+                                         m.ctid ASC
+                            )
+                            FROM messages m
+                            WHERE m.conversation_id = c.conversation_id
+                        ),
+                        '[]'::json
+                    ) AS messages_agg,
+                    CASE WHEN ? THEN (
+                        SELECT cm.state_json
+                        FROM conversation_memory cm
+                        WHERE cm.conversation_id = c.conversation_id
+                    ) ELSE NULL END AS memory_json
+                FROM conversations c
+                WHERE c.conversation_id = ? AND c.deleted = 0
+                """,
+                (bool(include_memory), conversation_id),
+            ).fetchone()
+            if not row:
+                return None, False
+            d = dict(row)
+            owner = (str(d.get("user_id") or "guest").strip() or "guest")
+            if user_id is not None:
+                uid = user_id.strip() or "guest"
+                if owner != uid:
+                    return None, True
+            raw_msgs = d.pop("messages_agg", None) or []
+            if isinstance(raw_msgs, str):
+                raw_msgs = json.loads(raw_msgs)
+            msgs: list[dict[str, Any]] = []
+            for m in raw_msgs:
+                md = dict(m)
+                pj = md.pop("payload_json", None)
+                md["payload"] = json.loads(pj) if pj else None
+                msgs.append(md)
+            mem_raw = d.pop("memory_json", None)
+            mem = json.loads(mem_raw) if (include_memory and mem_raw) else None
+            d["message_count"] = len(msgs)
+            return {"conversation": d, "messages": msgs, "memory": mem, "recovery_notice": None}, False
+        finally:
+            conn.close()
+
+    def get_conversations_batch(
+        self,
+        conversation_ids: list[str],
+        *,
+        user_id: Optional[str] = None,
+        include_memory: bool = False,
+    ) -> dict[str, dict[str, Any]]:
+        """Batch-fetch up to 10 conversations and their ordered messages in a single SQL query."""
+        clean_ids: list[str] = []
+        seen: set[str] = set()
+        for cid in conversation_ids:
+            s = str(cid or "").strip()
+            if s and s not in seen:
+                seen.add(s)
+                clean_ids.append(s)
+            if len(clean_ids) >= 10:
+                break
+        if not clean_ids:
+            return {}
+        uid = (user_id.strip() or "guest") if user_id is not None else None
+        placeholders = ", ".join("?" for _ in clean_ids)
+        params: list[Any] = [bool(include_memory), *clean_ids]
+        owner_clause = ""
+        if uid is not None:
+            if uid == "guest":
+                owner_clause = " AND COALESCE(c.user_id, 'guest') = 'guest'"
+            else:
+                owner_clause = " AND c.user_id = ?"
+                params.append(uid)
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    c.conversation_id, c.session_id, c.user_id, c.title,
+                    c.created_at, c.updated_at, c.deleted,
+                    COALESCE(
+                        (
+                            SELECT json_agg(
+                                json_build_object(
+                                    'message_id', m.message_id,
+                                    'conversation_id', m.conversation_id,
+                                    'role', m.role,
+                                    'content', m.content,
+                                    'payload_json', m.payload_json,
+                                    'created_at', m.created_at
+                                )
+                                ORDER BY m.created_at ASC,
+                                         CASE m.role WHEN 'user' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END,
+                                         m.ctid ASC
+                            )
+                            FROM messages m
+                            WHERE m.conversation_id = c.conversation_id
+                        ),
+                        '[]'::json
+                    ) AS messages_agg,
+                    CASE WHEN ? THEN (
+                        SELECT cm.state_json
+                        FROM conversation_memory cm
+                        WHERE cm.conversation_id = c.conversation_id
+                    ) ELSE NULL END AS memory_json
+                FROM conversations c
+                WHERE c.conversation_id IN ({placeholders}) AND c.deleted = 0{owner_clause}
+                """,
+                params,
+            ).fetchall()
+            out: dict[str, dict[str, Any]] = {}
+            for row in rows:
+                d = dict(row)
+                raw_msgs = d.pop("messages_agg", None) or []
+                if isinstance(raw_msgs, str):
+                    raw_msgs = json.loads(raw_msgs)
+                msgs: list[dict[str, Any]] = []
+                for m in raw_msgs:
+                    md = dict(m)
+                    pj = md.pop("payload_json", None)
+                    md["payload"] = json.loads(pj) if pj else None
+                    msgs.append(md)
+                mem_raw = d.pop("memory_json", None)
+                mem = json.loads(mem_raw) if (include_memory and mem_raw) else None
+                d["message_count"] = len(msgs)
+                cid_out = str(d["conversation_id"])
+                out[cid_out] = {
+                    "conversation": d,
+                    "messages": msgs,
+                    "memory": mem,
+                    "recovery_notice": None,
+                }
+            return out
+        finally:
+            conn.close()
+
     # ------------------------------------------------------------------
     # Waiting for Vendor Replies & Replanning State
     # ------------------------------------------------------------------

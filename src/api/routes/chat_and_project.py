@@ -553,22 +553,36 @@ def build_chat_and_project_router(runtime: Any, cfg: Settings) -> APIRouter:
             cid, session_id=req.session_id, title=req.title, user_id=uid
         )
 
-    @router.get("/api/conversations/{conversation_id}")
-    def get_conversation_detail(
-        conversation_id: str,
+    @router.get("/api/conversations/batch")
+    def get_conversations_batch(
+        ids: str = Query(default=""),
+        include_memory: bool = Query(default=False),
         authorization: Optional[str] = Header(default=None),
         x_user_id: Optional[str] = Header(default=None),
     ) -> dict[str, Any]:
         uid = _resolve_user_id(authorization, x_user_id)
-        conv = runtime.orchestrator.store.get_conversation(conversation_id, user_id=uid)
-        if not conv:
-            if runtime.orchestrator.store.get_conversation(conversation_id) is not None:
+        id_list = [part.strip() for part in (ids or "").split(",") if part.strip()][:10]
+        items = runtime.orchestrator.store.get_conversations_batch(
+            id_list, user_id=uid, include_memory=include_memory
+        )
+        return {"conversations": items}
+
+    @router.get("/api/conversations/{conversation_id}")
+    def get_conversation_detail(
+        conversation_id: str,
+        include_memory: bool = Query(default=True),
+        authorization: Optional[str] = Header(default=None),
+        x_user_id: Optional[str] = Header(default=None),
+    ) -> dict[str, Any]:
+        uid = _resolve_user_id(authorization, x_user_id)
+        bundle, other_owner = runtime.orchestrator.store.get_conversation_bundle(
+            conversation_id, user_id=uid, include_memory=include_memory
+        )
+        if not bundle:
+            if other_owner:
                 raise HTTPException(status_code=403, detail="Unauthorized for this conversation.")
             raise HTTPException(status_code=404, detail="Conversation not found")
-        msgs = runtime.orchestrator.store.list_messages(conversation_id)
-        conv["message_count"] = len(msgs)
-        mem = runtime.orchestrator.store.get_conversation_memory(conversation_id, user_id=uid)
-        return {"conversation": conv, "messages": msgs, "memory": mem, "recovery_notice": None}
+        return bundle
 
     @router.get("/api/conversations/{conversation_id}/memory")
     def get_conversation_memory_state(

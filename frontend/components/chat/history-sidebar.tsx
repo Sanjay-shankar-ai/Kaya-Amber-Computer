@@ -73,6 +73,7 @@ export function HistorySidebar({
   onToggleCollapse,
   onNewChat,
   onSelect,
+  onPrefetch,
   onRename,
   onDelete,
   mobileDrawer = false,
@@ -84,6 +85,7 @@ export function HistorySidebar({
   onToggleCollapse: () => void;
   onNewChat: () => void;
   onSelect: (id: string) => void;
+  onPrefetch?: (id: string) => void;
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   mobileDrawer?: boolean;
@@ -242,6 +244,8 @@ export function HistorySidebar({
                         <>
                           <button
                             type="button"
+                            onMouseEnter={() => onPrefetch?.(conv.conversation_id)}
+                            onFocus={() => onPrefetch?.(conv.conversation_id)}
                             onClick={() => {
                               onSelect(conv.conversation_id);
                               onCloseMobile?.();

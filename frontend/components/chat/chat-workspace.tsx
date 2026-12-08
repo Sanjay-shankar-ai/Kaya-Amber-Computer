@@ -29,6 +29,7 @@ import {
 import {
   BudgetAlertsListResponse,
   ChatQueryResponse,
+  ConversationDetailResponse,
   ConversationRecord,
   FloorDetail,
   FloorOverviewItem,
@@ -261,9 +262,11 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
   const { pushToast, setLandingIntroDone, authUser } = useApp();
   const prevAuthUidRef = useRef<string | null>(null);
 
-  // Persistent Conversations (SQLite) — switched via compact ConversationTopBar inside the chat pane
+  // Persistent Conversations — switched via compact ConversationTopBar or standalone left sidebar
   const [conversations, setConversations] = useState<ConversationRecord[]>([]);
+  const conversationsRef = useRef<ConversationRecord[]>([]);
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
+  const [switchingConv, setSwitchingConv] = useState(false);
   const openConvSeqRef = useRef(0);
 
   // Mobile Tab State ("chat" | "project") & standalone mobile sidebars
@@ -516,6 +519,7 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
   const refreshConversations = useCallback(async () => {
     try {
       const list = await chatApi.listConversations(SESSION_ID);
+      conversationsRef.current = list;
       setConversations(list);
       return list;
     } catch {
@@ -523,55 +527,97 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
     }
   }, []);
 
-  const openConversation = useCallback(async (convId: string) => {
-    const reqSeq = ++openConvSeqRef.current;
-    try {
-      const detail = await chatApi.getConversation(convId);
-      if (reqSeq !== openConvSeqRef.current) return;
+  const applyConversationDetail = useCallback((detail: ConversationDetailResponse) => {
+    const orderedMessages = detail.messages
+      .map((m, idx) => ({ m, idx }))
+      .sort((a, b) => {
+        const ta = a.m.created_at || "";
+        const tb = b.m.created_at || "";
+        if (ta !== tb) return ta < tb ? -1 : 1;
+        return a.idx - b.idx;
+      })
+      .map((entry) => entry.m);
+    const restoredDrafts: Record<string, VendorEmailDraftApproval> = {};
+    const restoredTurns: ChatTurnItem[] = orderedMessages.map((m) => {
+      if (m.role === "user") {
+        return {
+          id: m.message_id,
+          role: "user",
+          timestamp: isoToClock(m.created_at),
+          text: m.content,
+        };
+      }
+      if (m.payload?.email_drafts) {
+        for (const d of m.payload.email_drafts) {
+          restoredDrafts[d.approval_id] = d;
+        }
+      }
+      return {
+        id: m.message_id,
+        role: "assistant",
+        timestamp: isoToClock(m.created_at),
+        response: m.payload || undefined,
+        text: m.content,
+      };
+    });
+    setDraftStates(restoredDrafts);
+    setTurns(restoredTurns);
+  }, []);
+
+  const openConversation = useCallback(
+    async (convId: string) => {
+      const reqSeq = ++openConvSeqRef.current;
+      // Instant UI highlight & session tracking on click (0ms latency)
       setActiveConvId(convId);
+      setErrorMsg(null);
       if (typeof window !== "undefined") {
         window.sessionStorage.setItem(ACTIVE_CONV_KEY, convId);
       }
-      const orderedMessages = detail.messages
-        .map((m, idx) => ({ m, idx }))
-        .sort((a, b) => {
-          const ta = a.m.created_at || "";
-          const tb = b.m.created_at || "";
-          if (ta !== tb) return ta < tb ? -1 : 1;
-          return a.idx - b.idx;
-        })
-        .map((entry) => entry.m);
-      const restoredDrafts: Record<string, VendorEmailDraftApproval> = {};
-      const restoredTurns: ChatTurnItem[] = orderedMessages.map((m) => {
-        if (m.role === "user") {
-          return {
-            id: m.message_id,
-            role: "user",
-            timestamp: isoToClock(m.created_at),
-            text: m.content,
-          };
+
+      const cached = chatApi.getCachedConversation(convId);
+      if (cached) {
+        applyConversationDetail(cached);
+        setSwitchingConv(false);
+        const listMeta = conversationsRef.current.find((c) => c.conversation_id === convId);
+        // Only revalidate silently if server updated_at differs from cached copy
+        if (
+          listMeta?.updated_at &&
+          cached.conversation?.updated_at &&
+          listMeta.updated_at !== cached.conversation.updated_at
+        ) {
+          void chatApi
+            .getConversation(convId, { forceRefresh: true })
+            .then((fresh) => {
+              if (reqSeq === openConvSeqRef.current) {
+                applyConversationDetail(fresh);
+              }
+            })
+            .catch(() => {});
         }
-        if (m.payload?.email_drafts) {
-          for (const d of m.payload.email_drafts) {
-            restoredDrafts[d.approval_id] = d;
-          }
+        return;
+      }
+
+      setTurns([]);
+      setDraftStates({});
+      setSwitchingConv(true);
+      try {
+        const detail = await chatApi.getConversation(convId);
+        if (reqSeq !== openConvSeqRef.current) return;
+        applyConversationDetail(detail);
+      } catch {
+        // ignore if deleted
+      } finally {
+        if (reqSeq === openConvSeqRef.current) {
+          setSwitchingConv(false);
         }
-        return {
-          id: m.message_id,
-          role: "assistant",
-          timestamp: isoToClock(m.created_at),
-          response: m.payload || undefined,
-          text: m.content,
-        };
-      });
-      setDraftStates(restoredDrafts);
-      setTurns(restoredTurns);
-    } catch {
-      // ignore if deleted
-    }
-  }, []);
+      }
+    },
+    [applyConversationDetail]
+  );
 
   const startFreshChat = useCallback(() => {
+    openConvSeqRef.current += 1;
+    setSwitchingConv(false);
     setActiveConvId(null);
     setTurns([]);
     setDraftStates({});
@@ -639,15 +685,28 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
     void refreshConversations().then((list) => {
       if (wantsNewChat) {
         startFreshChat();
+        if (list.length > 0) {
+          void chatApi.prefetchConversationsBatch(list.slice(0, 6).map((c) => c.conversation_id));
+        }
         return;
       }
       const savedId =
         typeof window !== "undefined" ? window.sessionStorage.getItem(ACTIVE_CONV_KEY) : null;
+      let targetId: string | null = null;
       if (savedId && list.some((c) => c.conversation_id === savedId)) {
+        targetId = savedId;
         void openConversation(savedId);
       } else if (list.length > 0 && !wantsNewChat) {
         // Reload restores the most recent open conversation automatically
-        void openConversation(list[0].conversation_id);
+        targetId = list[0].conversation_id;
+        void openConversation(targetId);
+      }
+      const bgIds = list
+        .map((c) => c.conversation_id)
+        .filter((id) => id !== targetId)
+        .slice(0, 6);
+      if (bgIds.length > 0) {
+        void chatApi.prefetchConversationsBatch(bgIds);
       }
     });
   }, [
@@ -671,10 +730,16 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
     }
     if (prevAuthUidRef.current === uid) return;
     prevAuthUidRef.current = uid;
+    chatApi.invalidateConversationCache();
     startFreshChat();
     void refreshConversations().then((list) => {
       if (list.length > 0 && !wantsNewChat) {
-        void openConversation(list[0].conversation_id);
+        const firstId = list[0].conversation_id;
+        void openConversation(firstId);
+        const bgIds = list.slice(1, 7).map((c) => c.conversation_id);
+        if (bgIds.length > 0) {
+          void chatApi.prefetchConversationsBatch(bgIds);
+        }
       }
     });
   }, [authUser?.user_id, wantsNewChat, startFreshChat, refreshConversations, openConversation]);
@@ -916,6 +981,9 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
           response: res,
         };
         setTurns((prev) => [...prev, assistantTurn]);
+        if (convId) {
+          chatApi.invalidateConversationCache(convId);
+        }
         setLoading(false);
         setActiveLoadingSteps(null);
         setProgressChecklist([]);
@@ -1021,6 +1089,9 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
           setTurns((prev) => [...prev, userTurn]);
 
           const res = await chatApi.uploadDocument(f, SESSION_ID, convId || undefined);
+          if (convId) {
+            chatApi.invalidateConversationCache(convId);
+          }
           if (res.assistant_turn) {
             const assistantTurn: ChatTurnItem = {
               id: res.assistant_turn.query_id,
@@ -1339,6 +1410,7 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
                 activeId={activeConvId}
                 onNewChat={startFreshChat}
                 onSelect={(id) => void openConversation(id)}
+                onPrefetch={(id) => chatApi.prefetchConversation(id)}
                 onRename={handleRenameConversation}
                 onDelete={handleDeleteConversation}
               />
@@ -1357,6 +1429,7 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
                     activeId={activeConvId}
                     onNewChat={startFreshChat}
                     onSelect={(id) => void openConversation(id)}
+                    onPrefetch={(id) => chatApi.prefetchConversation(id)}
                     onRename={handleRenameConversation}
                     onDelete={handleDeleteConversation}
                     onCloseMobile={() => setMobileHistoryOpen(false)}
@@ -1454,6 +1527,7 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
               activeId={activeConvId}
               onNewChat={startFreshChat}
               onSelect={(id) => void openConversation(id)}
+              onPrefetch={(id) => chatApi.prefetchConversation(id)}
               onRename={handleRenameConversation}
               onDelete={handleDeleteConversation}
             />
@@ -1599,7 +1673,20 @@ function ChatWorkspaceInner({ mode }: { mode: ChatWorkspaceMode }) {
           {/* Chat Message Feed */}
           <div className="flex-1 overflow-y-auto px-4 pt-5 pb-6 scroll-pt-6">
             <div className={cn(isStandalone && "mx-auto w-full max-w-[760px]")}>
-            {turns.length === 0 ? (
+            {switchingConv && turns.length === 0 ? (
+              <div
+                data-testid="conversation-switch-skeleton"
+                className="space-y-4 py-6 animate-pulse"
+              >
+                <div className="ml-auto h-10 w-2/3 rounded-card bg-sand/60" />
+                <div className="space-y-2 rounded-card border border-sand bg-white/80 p-4">
+                  <div className="h-3.5 w-32 rounded bg-sand/70" />
+                  <div className="h-3 w-full rounded bg-sand/50" />
+                  <div className="h-3 w-5/6 rounded bg-sand/50" />
+                  <div className="h-3 w-2/3 rounded bg-sand/40" />
+                </div>
+              </div>
+            ) : turns.length === 0 ? (
               <div className={cn("mx-auto mt-8 text-center", isStandalone ? "max-w-md" : "max-w-sm")}>
                 <div className="mx-auto h-[2px] w-10 bg-gold" aria-hidden="true" />
                 <h2 className="mt-4 font-heading text-xl font-bold tracking-tight text-navy">

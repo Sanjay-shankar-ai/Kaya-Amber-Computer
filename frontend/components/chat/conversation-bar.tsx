@@ -71,6 +71,7 @@ function ConversationListBody({
   conversations,
   activeId,
   onSelect,
+  onPrefetch,
   onRename,
   onDelete,
   onAfterSelect,
@@ -78,6 +79,7 @@ function ConversationListBody({
   conversations: ConversationRecord[];
   activeId: string | null;
   onSelect: (id: string) => void;
+  onPrefetch?: (id: string) => void;
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onAfterSelect?: () => void;
@@ -166,6 +168,8 @@ function ConversationListBody({
                     <>
                       <button
                         type="button"
+                        onMouseEnter={() => onPrefetch?.(conv.conversation_id)}
+                        onFocus={() => onPrefetch?.(conv.conversation_id)}
                         onClick={() => {
                           setMenuOpenId(null);
                           onSelect(conv.conversation_id);
@@ -259,6 +263,7 @@ export function ConversationTopBar({
   activeId,
   onNewChat,
   onSelect,
+  onPrefetch,
   onRename,
   onDelete,
 }: {
@@ -266,6 +271,7 @@ export function ConversationTopBar({
   activeId: string | null;
   onNewChat: () => void;
   onSelect: (id: string) => void;
+  onPrefetch?: (id: string) => void;
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }) {
@@ -375,6 +381,7 @@ export function ConversationTopBar({
               conversations={conversations}
               activeId={activeId}
               onSelect={onSelect}
+              onPrefetch={onPrefetch}
               onRename={onRename}
               onDelete={onDelete}
               onAfterSelect={() => setOpen(false)}
@@ -394,6 +401,7 @@ export function ConversationHistorySidebar({
   activeId,
   onNewChat,
   onSelect,
+  onPrefetch,
   onRename,
   onDelete,
   onCloseMobile,
@@ -402,6 +410,7 @@ export function ConversationHistorySidebar({
   activeId: string | null;
   onNewChat: () => void;
   onSelect: (id: string) => void;
+  onPrefetch?: (id: string) => void;
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onCloseMobile?: () => void;
@@ -450,6 +459,7 @@ export function ConversationHistorySidebar({
           conversations={conversations}
           activeId={activeId}
           onSelect={onSelect}
+          onPrefetch={onPrefetch}
           onRename={onRename}
           onDelete={onDelete}
           onAfterSelect={onCloseMobile}

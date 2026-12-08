@@ -612,6 +612,37 @@ export function getAuthHeaders(): Record<string, string> {
   return {};
 }
 
+const CONVERSATION_CACHE_MAX = 30;
+const CONVERSATION_CACHE = new Map<string, ConversationDetailResponse>();
+const CONVERSATION_INFLIGHT = new Map<string, Promise<ConversationDetailResponse>>();
+
+function _convCacheScope(): string {
+  if (typeof window === "undefined") return "guest";
+  try {
+    const tok = window.localStorage.getItem("amber_auth_token");
+    return tok && tok.trim() ? `tok:${tok.trim().slice(-12)}` : "guest";
+  } catch {
+    return "guest";
+  }
+}
+
+function _convCacheKey(conversationId: string): string {
+  return `${_convCacheScope()}::${conversationId}`;
+}
+
+function _putConvCache(conversationId: string, detail: ConversationDetailResponse): void {
+  const key = _convCacheKey(conversationId);
+  if (CONVERSATION_CACHE.has(key)) {
+    CONVERSATION_CACHE.delete(key);
+  }
+  CONVERSATION_CACHE.set(key, detail);
+  while (CONVERSATION_CACHE.size > CONVERSATION_CACHE_MAX) {
+    const oldest = CONVERSATION_CACHE.keys().next().value;
+    if (oldest !== undefined) CONVERSATION_CACHE.delete(oldest);
+    else break;
+  }
+}
+
 async function reqJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -710,22 +741,92 @@ export const chatApi = {
       body: JSON.stringify({ session_id: sessionId, title }),
     }),
 
-  getConversation: (conversationId: string) =>
-    reqJson<ConversationDetailResponse>(
-      `/api/conversations/${encodeURIComponent(conversationId)}`
-    ),
+  getCachedConversation: (conversationId: string): ConversationDetailResponse | null => {
+    const key = _convCacheKey(conversationId);
+    return CONVERSATION_CACHE.get(key) ?? null;
+  },
 
-  renameConversation: (conversationId: string, title: string) =>
-    reqJson<ConversationRecord>(
+  invalidateConversationCache: (conversationId?: string): void => {
+    if (!conversationId) {
+      CONVERSATION_CACHE.clear();
+      CONVERSATION_INFLIGHT.clear();
+      return;
+    }
+    const key = _convCacheKey(conversationId);
+    CONVERSATION_CACHE.delete(key);
+    CONVERSATION_INFLIGHT.delete(key);
+  },
+
+  getConversation: (
+    conversationId: string,
+    opts?: { forceRefresh?: boolean }
+  ): Promise<ConversationDetailResponse> => {
+    const key = _convCacheKey(conversationId);
+    if (!opts?.forceRefresh) {
+      const cached = CONVERSATION_CACHE.get(key);
+      if (cached) return Promise.resolve(cached);
+      const pending = CONVERSATION_INFLIGHT.get(key);
+      if (pending) return pending;
+    }
+    const req = reqJson<ConversationDetailResponse>(
+      `/api/conversations/${encodeURIComponent(conversationId)}?include_memory=0`
+    )
+      .then((detail) => {
+        _putConvCache(conversationId, detail);
+        return detail;
+      })
+      .finally(() => {
+        CONVERSATION_INFLIGHT.delete(key);
+      });
+    CONVERSATION_INFLIGHT.set(key, req);
+    return req;
+  },
+
+  prefetchConversation: (conversationId: string): void => {
+    if (!conversationId) return;
+    const key = _convCacheKey(conversationId);
+    if (CONVERSATION_CACHE.has(key) || CONVERSATION_INFLIGHT.has(key)) return;
+    void chatApi.getConversation(conversationId).catch(() => {});
+  },
+
+  prefetchConversationsBatch: async (conversationIds: string[]): Promise<void> => {
+    const missing = conversationIds
+      .filter((id) => {
+        if (!id) return false;
+        const key = _convCacheKey(id);
+        return !CONVERSATION_CACHE.has(key) && !CONVERSATION_INFLIGHT.has(key);
+      })
+      .slice(0, 6);
+    if (missing.length === 0) return;
+    try {
+      const res = await reqJson<{ conversations: Record<string, ConversationDetailResponse> }>(
+        `/api/conversations/batch?ids=${encodeURIComponent(missing.join(","))}&include_memory=0`
+      );
+      if (res?.conversations) {
+        for (const [cid, detail] of Object.entries(res.conversations)) {
+          _putConvCache(cid, detail);
+        }
+      }
+    } catch {
+      // ignore background prefetch errors
+    }
+  },
+
+  renameConversation: (conversationId: string, title: string) => {
+    chatApi.invalidateConversationCache(conversationId);
+    return reqJson<ConversationRecord>(
       `/api/conversations/${encodeURIComponent(conversationId)}`,
       { method: "PATCH", body: JSON.stringify({ title }) }
-    ),
+    );
+  },
 
-  deleteConversation: (conversationId: string) =>
-    reqJson<{ deleted: boolean; conversation_id: string }>(
+  deleteConversation: (conversationId: string) => {
+    chatApi.invalidateConversationCache(conversationId);
+    return reqJson<{ deleted: boolean; conversation_id: string }>(
       `/api/conversations/${encodeURIComponent(conversationId)}`,
       { method: "DELETE" }
-    ),
+    );
+  },
 
   // Chat Query & Approvals
   query: (query: string, sessionId = "CHAT-ALPHA-MAIN", conversationId?: string) =>
