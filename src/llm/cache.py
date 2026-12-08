@@ -18,7 +18,14 @@ class DiskResponseCache:
         self.enabled = enabled
         self._lock = threading.Lock()
         if self.enabled:
-            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                self.cache_dir.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                self.cache_dir = Path("/tmp/amber/llm_cache")
+                try:
+                    self.cache_dir.mkdir(parents=True, exist_ok=True)
+                except OSError:
+                    self.enabled = False
 
     @staticmethod
     def build_key(
@@ -69,7 +76,10 @@ class DiskResponseCache:
     ) -> None:
         if not self.enabled:
             return
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return
         fp = self.cache_dir / f"{key}.json"
         tmp = self.cache_dir / f"{key}.tmp"
         record = {
@@ -80,5 +90,8 @@ class DiskResponseCache:
             "cached_at": utc_now_iso(),
         }
         with self._lock:
-            tmp.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
-            tmp.replace(fp)
+            try:
+                tmp.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+                tmp.replace(fp)
+            except OSError:
+                pass

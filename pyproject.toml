@@ -28,15 +28,18 @@ dependencies = [
     "google-genai>=1.10.0",
     "langchain-mcp-adapters>=0.1.0",
     "mcp>=1.6.0",
+    "apscheduler>=3.10.0",
     "httpx>=0.28.0",
     "aiosqlite>=0.20.0",
     "jinja2>=3.1.4",
     "matplotlib>=3.9.0",
-    "playwright>=1.49.0",
     "python-docx>=1.1.2",
 ]
 
 [project.optional-dependencies]
+browser = [
+    "playwright>=1.49.0",
+]
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",

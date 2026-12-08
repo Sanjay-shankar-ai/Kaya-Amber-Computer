@@ -498,9 +498,15 @@ class DocumentMemoryService:
         doc_id = f"DOC-{uuid.uuid4().hex[:8].upper()}"
         safe_base = _SAFE_NAME_RE.sub("_", orig_name)
         uploads_dir = self.data_dir / "uploads"
-        uploads_dir.mkdir(parents=True, exist_ok=True)
-        saved_path = uploads_dir / f"{doc_id}_{safe_base}"
-        saved_path.write_bytes(content_bytes)
+        try:
+            uploads_dir.mkdir(parents=True, exist_ok=True)
+            saved_path = uploads_dir / f"{doc_id}_{safe_base}"
+            saved_path.write_bytes(content_bytes)
+        except OSError:
+            uploads_dir = Path("/tmp/amber/uploads")
+            uploads_dir.mkdir(parents=True, exist_ok=True)
+            saved_path = uploads_dir / f"{doc_id}_{safe_base}"
+            saved_path.write_bytes(content_bytes)
 
         raw_text, page_count = self._extract_raw_text(
             file_path=saved_path,

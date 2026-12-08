@@ -118,6 +118,7 @@ class Settings(BaseSettings):
 
     def resolve_paths(self, root: Optional[Path] = None) -> "Settings":
         base = root or Path(os.getcwd())
+        on_vercel = bool(os.getenv("VERCEL"))
         for attr in (
             "data_dir",
             "state_db_path",
@@ -127,7 +128,10 @@ class Settings(BaseSettings):
             "llm_cache_dir",
         ):
             val = getattr(self, attr)
-            if not val.is_absolute():
+            if on_vercel and attr in ("action_log_jsonl_path", "llm_cache_dir") and not val.is_absolute():
+                sub = "logs/actions.jsonl" if attr == "action_log_jsonl_path" else "llm_cache"
+                setattr(self, attr, Path("/tmp/amber") / sub)
+            elif not val.is_absolute():
                 setattr(self, attr, (base / val).resolve())
         return self
 

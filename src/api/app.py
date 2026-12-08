@@ -125,12 +125,15 @@ def create_app(settings: Optional[Settings] = None, *, llm_client: Optional[Any]
 
     @asynccontextmanager
     async def _lifespan(_app: Starlette):
-        scheduler.start()
+        is_serverless = bool(os.getenv("VERCEL") or os.getenv("DISABLE_SCHEDULER"))
+        if not is_serverless:
+            scheduler.start()
         try:
             async with session_mgr.run():
                 yield
         finally:
-            scheduler.stop()
+            if not is_serverless:
+                scheduler.stop()
 
     static_dir = Path(__file__).parent / "static"
 

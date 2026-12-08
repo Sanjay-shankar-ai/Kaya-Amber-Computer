@@ -74,7 +74,11 @@ class ExecutiveReportService:
     ) -> None:
         self.data_dir = Path(data_dir)
         self.cache_dir = Path(cache_dir) if cache_dir else self.data_dir / "report_cache"
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.cache_dir = Path("/tmp/amber/report_cache")
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.store = store
         self.action_logger = action_logger
         self.llm_client = llm_client

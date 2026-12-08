@@ -398,8 +398,13 @@ def render_daily_project_pdf(
 
     if output_path is not None:
         out_p = Path(output_path)
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_bytes(pdf_bytes)
+        try:
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf_bytes)
+        except OSError:
+            out_p = Path("/tmp/amber/daily_reports") / out_p.name
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pdf_bytes)
 
     return {
         "filename": filename,

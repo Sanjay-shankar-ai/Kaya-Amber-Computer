@@ -16,7 +16,14 @@ class ActionLogger:
     def __init__(self, store: StateStore, jsonl_path: Path | str) -> None:
         self.store = store
         self.jsonl_path = Path(jsonl_path)
-        self.jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.jsonl_path = Path("/tmp/amber/logs") / self.jsonl_path.name
+            try:
+                self.jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
         self.audit_doc_path = self.jsonl_path.parent / "audit_log.md"
         self._file_lock = threading.Lock()
 
@@ -81,10 +88,14 @@ class ActionLogger:
             "created_at": now,
         }
         with self._file_lock:
-            with self.jsonl_path.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(record, default=str) + "\n")
-                fh.flush()
-            self._append_audit_markdown(record)
+            try:
+                self.jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+                with self.jsonl_path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(record, default=str) + "\n")
+                    fh.flush()
+                self._append_audit_markdown(record)
+            except OSError:
+                pass
         return log_id
 
     def _append_audit_markdown(self, record: dict[str, Any]) -> None:
