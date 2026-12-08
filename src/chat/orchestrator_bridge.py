@@ -23,6 +23,7 @@ from src.chat.procurement_intelligence import (
 from src.chat.risk_intelligence import (
     aggregate_project_risk_assessment,
     format_project_risk_markdown,
+    is_project_risk_assessment_query,
     resolve_material_mitigation_query,
     resolve_risk_and_approval_followup,
 )
@@ -65,8 +66,10 @@ _AGENTIC_MARKERS = (
 
 
 def _has_agentic_marker(low: str) -> bool:
-    return any(m in low for m in _AGENTIC_MARKERS) or (
-        "submittal" in low and ("chase" in low or "7 day" in low or "seven day" in low)
+    return (
+        any(m in low for m in _AGENTIC_MARKERS)
+        or is_project_risk_assessment_query(low)
+        or ("submittal" in low and ("chase" in low or "7 day" in low or "seven day" in low))
     )
 
 
@@ -211,11 +214,12 @@ def execute_unified_chat_job(
     has_ordinal_risk_marker = bool(
         re.search(r"\b(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+risk\b|\brisk\s*#?\s*[1-5]\b", low)
     )
+    is_proj_risk_q = is_project_risk_assessment_query(low)
     is_risk_followup = bool(
         not wants_project_vendor_ranking
         and not is_ranking_followup
+        and not is_proj_risk_q
         and (risk_mem or (resolved_ctx and getattr(resolved_ctx, "is_followup", False)))
-        and not re.search(r"\b(identify|analyze|top\s+five|five\s+most|project\s+risks|critical\s+risks)\b", low)
         and (
             re.search(
                 r"\b(missing\s+approvals?|which\s+risk|resolve\s+first|without\s+increasing|budget[- ]?neutral|another\s+way\s+to\s+resolve)\b",
@@ -231,7 +235,7 @@ def execute_unified_chat_job(
         and not is_risk_followup
         and not has_ordinal_risk_marker
         and (
-            re.search(r"\b(most\s+critical\s+risks?|five\s+most\s+critical|identify.{0,25}risks?|project\s+risks?|critical\s+project\s+risks?)\b", low)
+            is_proj_risk_q
             or (
                 re.search(r"\brisks?\b", low)
                 and re.search(r"\b(missing\s+approvals?|budget\s+overruns?|schedule\s+dependenc)\b", low)

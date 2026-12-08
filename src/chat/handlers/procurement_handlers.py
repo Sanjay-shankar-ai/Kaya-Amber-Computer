@@ -1100,7 +1100,9 @@ class ProcurementHandlersMixin:
                     log_id=q_log_id,
                 )
 
-        if re.search(r"\b(most\s+critical\s+risks?|five\s+most\s+critical|identify.{0,25}risks?|project\s+risks?)\b", q_low):
+        from src.chat.risk_intelligence import is_project_risk_assessment_query
+
+        if is_project_risk_assessment_query(q_low):
             r_assess = aggregate_project_risk_assessment(
                 self.store,
                 self.data_dir,

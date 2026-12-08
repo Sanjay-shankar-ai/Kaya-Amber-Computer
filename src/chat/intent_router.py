@@ -442,8 +442,11 @@ def _heuristic_classify(
     is_ordinal_risk_ref = bool(
         re.search(r"\b(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+risk\b|\brisk\s*#?\s*[1-5]\b", q)
     )
+    from src.chat.risk_intelligence import is_project_risk_assessment_query
+
+    is_proj_risk_q = is_project_risk_assessment_query(q)
     if (
-        re.search(r"\b(most\s+critical\s+risks?|five\s+most\s+critical|identify.{0,25}risks?|project\s+risks?)\b", q)
+        is_proj_risk_q
         or (
             re.search(r"\brisks?\b", q)
             and re.search(r"\b(missing\s+approvals?|budget\s+overruns?|schedule\s+dependenc|mitigat)\b", q)
@@ -464,7 +467,7 @@ def _heuristic_classify(
             intent="vendor_decision",
             confidence=0.96,
             scope_summary="Coordinate multi-agent project risk, approval, budget, and schedule dependency intelligence",
-            target_entity=target or ctx_target,
+            target_entity=target if is_proj_risk_q else (target or ctx_target),
             normalized_query=norm_query,
         )
 

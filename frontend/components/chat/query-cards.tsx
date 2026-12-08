@@ -584,13 +584,23 @@ export const ChatTurnView = React.memo(function ChatTurnView({
             ) : (
               <StructuredTextBulletin text={res.answer_text} editorial={editorial} />
             )}
-            {res.risk_assessment && (res.risk_assessment.financial_summary || res.risk_assessment.schedule_summary) ? (
-              <FinancialOverviewCard
-                projectName={res.risk_assessment.project_name}
-                financialSummary={res.risk_assessment.financial_summary}
-                scheduleSummary={res.risk_assessment.schedule_summary}
-                exposureBreakdown={res.risk_assessment.exposure_breakdown}
-              />
+            {res.risk_assessment && res.risk_assessment.prioritized_risks?.length ? (
+              <>
+                <RiskAssessmentCard
+                  assessment={res.risk_assessment}
+                  onFollowUp={onFollowUp}
+                  hideFinancialStrip={Boolean(res.risk_assessment.show_financial_overview)}
+                />
+                {res.risk_assessment.show_financial_overview &&
+                (res.risk_assessment.financial_summary || res.risk_assessment.schedule_summary) ? (
+                  <FinancialOverviewCard
+                    projectName={res.risk_assessment.project_name}
+                    financialSummary={res.risk_assessment.financial_summary}
+                    scheduleSummary={res.risk_assessment.schedule_summary}
+                    exposureBreakdown={res.risk_assessment.exposure_breakdown}
+                  />
+                ) : null}
+              </>
             ) : res.cost_summary ? (
               <FinancialOverviewCard costSummary={res.cost_summary} />
             ) : null}
@@ -916,7 +926,6 @@ export const ChatTurnView = React.memo(function ChatTurnView({
 
       <SourcingChatSection res={res} actions={sourcingActions} />
       <VendorRankingCard ranking={res.vendor_ranking} onFollowUp={onFollowUp} />
-      <RiskAssessmentCard assessment={res.risk_assessment} onFollowUp={onFollowUp} hideFinancialStrip />
 
       {/* On-Demand Report Card (Preview + Download PDF + Download DOCX) */}
       {res.report_card && (

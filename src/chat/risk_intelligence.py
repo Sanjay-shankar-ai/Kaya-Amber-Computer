@@ -127,6 +127,69 @@ def _evaluate_mitigation_for_cluster(
     return options[:4], best_rec, next_act
 
 
+_WORD_NUMS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+}
+
+_ORDINAL_SINGLE_RISK_RE = re.compile(
+    r"\b(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+risk\b|\brisk\s*#?\s*[1-5]\b",
+    re.IGNORECASE,
+)
+
+
+def extract_requested_risk_count(query: str, default: int = 5) -> int:
+    """Extract requested top-N risk count even with glued typos like '5most' or '5critical'."""
+    q_low = (query or "").lower()
+    m = re.search(
+        r"(?:(\d{1,2})\s*(?:most\s+)?(?:critical|major|key|top|biggest|highest|project)?\s*risks?|"
+        r"\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:most\s+)?(?:critical|major|key|top|biggest|highest|project)?\s*risks?|"
+        r"(?:top\s*)(\d{1,2})\s*(?:most\s+)?(?:critical|major|key|project)?\s*risks?|"
+        r"(\d{1,2})\s*most\s+critical|"
+        r"\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+most\s+critical)",
+        q_low,
+    )
+    if m:
+        for grp in (m.group(1), m.group(3), m.group(4)):
+            if grp:
+                return max(1, min(10, int(grp)))
+        for grp in (m.group(2), m.group(5)):
+            if grp and grp in _WORD_NUMS:
+                return _WORD_NUMS[grp]
+    return default
+
+
+def is_project_risk_assessment_query(query: str) -> bool:
+    """Detect project-wide risk analysis prompts robustly across typos, glued digits, and British/US spelling."""
+    q_low = (query or "").strip().lower()
+    if not q_low:
+        return False
+    # Never hijack ordinal follow-ups ("first risk", "risk #2") or vendor-ranking prompts
+    if _ORDINAL_SINGLE_RISK_RE.search(q_low):
+        return False
+    if re.search(r"\b(rank|ranking)\b", q_low) and re.search(r"\b(vendors?|suppliers?)\b", q_low):
+        return False
+    return bool(
+        re.search(
+            r"(?:(?:\d{1,2}|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)\s*(?:most\s+)?(?:critical|major|top|key|biggest|highest)\s*risks?|"
+            r"\b(?:most|top|major|key|biggest|highest)\s*\d*\s*(?:critical\s*)?risks?\b|"
+            r"\bcritical\s+(?:project\s+)?risks?\b|"
+            r"(?:\d{1,2}|\b(?:three|four|five|six|seven|eight|nine|ten)\b)\s*most\s+critical\b|"
+            r"\b(?:identify|analy[sz]e|show|list|summarize|summarise|what\s+are|give\s+me).{0,35}\brisks?\b|"
+            r"\bproject\s+risks?\b)",
+            q_low,
+        )
+    )
+
+
 def aggregate_project_risk_assessment(
     store: Any,
     data_dir: Path,
@@ -140,8 +203,10 @@ def aggregate_project_risk_assessment(
 ) -> dict[str, Any]:
     """Correlate, deduplicate, and rank unique project-level risks across all domains."""
     q_low = (query or "").lower()
-    if "five" in q_low or re.search(r"\b5\b", q_low):
-        top_n = 5
+    top_n = extract_requested_risk_count(query, default=top_n)
+    show_financial_overview = bool(
+        re.search(r"\b(budget|cost|overruns?|financial|spend|capex|expense|money|rupee|inr)\b", q_low)
+    )
 
     # Reuse already-executed verified step outputs from LangGraph
     step_outputs: dict[str, dict[str, Any]] = {}
@@ -466,6 +531,8 @@ def aggregate_project_risk_assessment(
         "missing_evidence_notes": missing_gaps,
         "total_risks_identified": len(normalized_risks),
         "raw_findings_count": len(raw_findings),
+        "requested_top_n": top_n,
+        "show_financial_overview": show_financial_overview,
         "prioritized_risks": selected,
         "all_risks": normalized_risks[:15],
         "financial_summary": financial_summary,
@@ -503,7 +570,9 @@ def format_project_risk_markdown(risk_payload: dict[str, Any]) -> str:
         f"{p['package_id']} (+{format_inr(p['overrun_inr'])})" for p in (fs.get("overrun_packages") or [])
     ) or "None directly on baseline"
     lines = [
-        f"Synthesized **{risk_payload['total_risks_identified']} distinct project-level risks** (correlated from {risk_payload.get('raw_findings_count', risk_payload['total_risks_identified'])} raw findings so overlapping material & submittal records are unified, never double-counted) for **{risk_payload['project_name']}**.",
+        f"Identified the **top {len(risks)} most critical project risks** for **{risk_payload['project_name']}** "
+        f"(synthesized from **{risk_payload['total_risks_identified']} distinct correlated risks** across "
+        f"{risk_payload.get('raw_findings_count', risk_payload['total_risks_identified'])} verified findings so overlapping material & submittal records are never double-counted).",
         f"**Financial Position (excl. GST):** Approved Budget **{format_inr(int(fs.get('total_budget_inr') or 0))}** | "
         f"Committed POs **{format_inr(int(fs.get('committed_po_inr') or 0))}** | Paid to Date **{format_inr(int(fs.get('spent_to_date_inr') or 0))}** | "
         f"Estimated Open/Unbought Scope **{format_inr(int(fs.get('remaining_estimated_costs_inr') or 0))}** out of **{format_inr(int(fs.get('uncommitted_budget_inr') or 0))}** uncommitted allocation *(not free savings)* | "
