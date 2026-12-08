@@ -51,7 +51,7 @@ def build_auth_router(runtime: Any) -> APIRouter:
     def login_user(req: LoginUserRequest) -> dict[str, Any]:
         user = runtime.orchestrator.store.authenticate_user(email=req.email, password=req.password)
         if not user:
-            raise HTTPException(status_code=401, detail="Invalid email or password.")
+            raise HTTPException(status_code=401, detail="Invalid username/email or password.")
         token = runtime.orchestrator.store.create_user_session(user["user_id"])
         return {"token": token, "user": user}
 

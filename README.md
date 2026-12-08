@@ -4,6 +4,14 @@
 Amber Computer is a durable, verifiable construction procurement agent built as **one custom LangGraph `StateGraph` orchestrator** backed by **SQLite as the source of truth** and **independent MCP specialist servers** (official `mcp` SDK + `langchain-mcp-adapters`).
 
 It delivers all three Track 1 capabilities inside a single unified system:
+
+## Web Application Access (Demo Login)
+- **Live Vercel App:** `https://kaya-amber-computer.vercel.app`
+- **Username:** `ProjectManager` *(or email `coordinator@carebridge.com`)*
+- **Password:** `CoordinatorPass123!`
+
+---
+
 - **1.1 Any Job End-to-End:** Accepts any plain-English construction procurement job, discovers workspace files & specialist manifests dynamically (zero built-in answers), executes across messy emails/CSVs/PDFs/schedules, gates irreversible actions behind human approval, and emits a strict Pydantic `JobReport` JSON + next-morning PM brief.
 - **1.2 The Conductor:** Decomposes complex goals (such as ordering the 480V Main Switchgear package `PKG-SWG-480V` by `15-03-2027` within `₹12,20,00,000` excl. GST) across plug-and-play MCP specialists, programmatically verifies every citation and entity, **catches disagreements between specialists instead of silently merging them**, and preserves a complete followable audit trail.
 - **1.3 Days, Not Minutes:** Persists durable job state in SQLite (`amber_state.db`) + LangGraph `SqliteSaver` checkpoints (`langgraph_checkpoints.db`), survives simulated multi-day events (late replies, slipped dates, missing documents, transient `HTTP 503` tool failures, and forced cold process restarts), replans dynamically, and **guarantees zero duplicate emails or orders** via code-enforced `BEGIN IMMEDIATE` idempotency locking.

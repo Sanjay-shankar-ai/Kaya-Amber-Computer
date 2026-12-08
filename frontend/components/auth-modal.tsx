@@ -44,7 +44,11 @@ export function AuthModal() {
     setError(null);
 
     const cleanEmail = email.trim();
-    if (!cleanEmail || !cleanEmail.includes("@")) {
+    if (!cleanEmail) {
+      setError(authModalTab === "login" ? "Please enter your username or email address." : "Please enter a valid email address.");
+      return;
+    }
+    if (authModalTab === "register" && !cleanEmail.includes("@")) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -263,15 +267,15 @@ export function AuthModal() {
 
                     <div>
                       <label className="mb-1 block text-xs font-medium text-navy" htmlFor="auth-email">
-                        Work Email
+                        {authModalTab === "login" ? "Username or Work Email" : "Work Email"}
                       </label>
                       <input
                         id="auth-email"
-                        type="email"
+                        type={authModalTab === "login" ? "text" : "email"}
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@company.com"
+                        placeholder={authModalTab === "login" ? "ProjectManager or coordinator@carebridge.com" : "you@company.com"}
                         className="w-full rounded-control border border-sand bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-navy focus:outline-none"
                       />
                     </div>
@@ -368,6 +372,29 @@ export function AuthModal() {
                       )}
                     </button>
                   </form>
+
+                  {authModalTab === "login" && (
+                    <div className="rounded-control border border-sand bg-beige/65 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-navy">Evaluator Demo Account</p>
+                        <p className="font-mono text-[11px] text-ink-muted truncate">
+                          User: <span className="text-ink font-medium">ProjectManager</span> · Pass:{" "}
+                          <span className="text-ink font-medium">CoordinatorPass123!</span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEmail("ProjectManager");
+                          setPassword("CoordinatorPass123!");
+                          setError(null);
+                        }}
+                        className="shrink-0 rounded border border-navy/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-navy hover:bg-beige cursor-pointer"
+                      >
+                        Auto-fill
+                      </button>
+                    </div>
+                  )}
 
                   <p className="text-center text-xs text-ink-muted">
                     {authModalTab === "login" ? (

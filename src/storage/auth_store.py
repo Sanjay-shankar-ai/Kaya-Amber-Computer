@@ -68,15 +68,47 @@ class AuthStoreMixin:
             return self._public_user(row)
 
     def authenticate_user(self, *, email: str, password: str) -> Optional[dict[str, Any]]:
-        norm_email = email.strip().lower()
+        ident = email.strip().lower()
+        if not ident:
+            return None
         conn = self._connect()  # type: ignore[attr-defined]
         try:
-            row = conn.execute("SELECT * FROM users WHERE email = ?", (norm_email,)).fetchone()
-            if not row or not self._verify_password(password, row["password_hash"]):
-                return None
-            return self._public_user(row)
+            rows = conn.execute(
+                "SELECT * FROM users WHERE LOWER(email) = ? OR LOWER(full_name) = ? ORDER BY CASE WHEN LOWER(email) = ? THEN 0 ELSE 1 END",
+                (ident, ident, ident),
+            ).fetchall()
+            for row in rows:
+                if self._verify_password(password, row["password_hash"]):
+                    return self._public_user(row)
+            return None
         finally:
             conn.close()
+
+    def ensure_demo_user(
+        self,
+        *,
+        full_name: str = "ProjectManager",
+        email: str = "coordinator@carebridge.com",
+        password: str = "CoordinatorPass123!",
+        role_title: str = "Project Manager",
+        company: str = "Atlas Cloud Infrastructure",
+    ) -> dict[str, Any]:
+        """Ensure the shared hackathon evaluator demo account exists with usable credentials."""
+        norm_email = email.strip().lower()
+        with self.transaction(immediate=True) as conn:  # type: ignore[attr-defined]
+            row = conn.execute(
+                "SELECT * FROM users WHERE LOWER(email) = ? OR LOWER(full_name) = ? ORDER BY CASE WHEN LOWER(email) = ? THEN 0 ELSE 1 END",
+                (norm_email, full_name.strip().lower(), norm_email),
+            ).fetchone()
+            if row:
+                return self._public_user(row)
+        return self.create_user(
+            full_name=full_name,
+            email=norm_email,
+            password=password,
+            role_title=role_title,
+            company=company,
+        )
 
     def create_user_session(self, user_id: str) -> str:
         token = secrets.token_urlsafe(32)

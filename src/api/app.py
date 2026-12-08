@@ -112,6 +112,10 @@ def create_app(settings: Optional[Settings] = None, *, llm_client: Optional[Any]
 
     cfg = settings or get_settings()
     runtime = AppRuntime(cfg, llm_client=llm_client)
+    try:
+        runtime.orchestrator.store.ensure_demo_user()
+    except Exception:
+        pass
     scheduler = AmberEventScheduler(runtime, interval_seconds=20)
     runtime.scheduler = scheduler  # type: ignore[attr-defined]
 
