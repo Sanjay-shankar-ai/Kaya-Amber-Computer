@@ -1,6 +1,7 @@
 """PostgreSQL (Supabase) compatibility adapter & schema for StateStore."""
 from __future__ import annotations
 
+import os
 import re
 import weakref
 from contextlib import contextmanager
@@ -1012,15 +1013,16 @@ class PostgresPoolAdapter:
         kwargs: dict[str, Any] = {
             "row_factory": dict_row,
             "autocommit": True,
-            "prepare_threshold": 0,
+            "prepare_threshold": None,
         }
         if self.schema_name:
             kwargs["options"] = f"-c search_path={self.schema_name},public"
         is_test_schema = bool(self.schema_name and self.schema_name.startswith("pytest_"))
+        is_vercel = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
         self.pool = ConnectionPool(
             conninfo=self.dsn,
-            min_size=1 if is_test_schema else 2,
-            max_size=2 if is_test_schema else 8,
+            min_size=1 if (is_test_schema or is_vercel) else 2,
+            max_size=2 if is_test_schema else (4 if is_vercel else 8),
             kwargs=kwargs,
         )
         PostgresPoolAdapter._active_adapters.add(self)

@@ -43,7 +43,7 @@ def build_amber_graph(
 
     conn_kwargs: dict[str, Any] = {
         "autocommit": True,
-        "prepare_threshold": 0,
+        "prepare_threshold": None,
         "row_factory": dict_row,
     }
     schema_clean = (pg_schema or "").strip()
